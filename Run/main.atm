@@ -98,31 +98,26 @@ task Enemy (x0, y0, xf, yf, kind) {
     val vy = (yf - y0) / ENEMY.travel
     var frame = 0
 
-    val func out_of_screen () {
-        (pub.rect.x - (pub.rect.w/2) > 1) || (pub.rect.x + (pub.rect.w/2) < 0) ||
-        (pub.rect.y - (pub.rect.h/2) > 1) || (pub.rect.y + (pub.rect.h/2) < 0)
-    }
-
-    watching :clock until out_of_screen() {
-        par {
-            loop us on :clock {
-                val dt = us / 1s
-                set pub.rect.x += vx * dt
-                set pub.rect.y += vy * dt
-            }
-        } with {
-            loop on ENEMY.anim {
-                set frame = (frame + 1) % 2
-            }
-        } with {
-            ;; offset so the sprite points along the movement angle
-            val angle = ((math.atan2(vy, vx) - (math.pi/2)) * 180) / math.pi
-            loop on :draw {
-                pico.set.layer(kind.layers[frame])
-                pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
-                pico.set.layer(pico.layer.world)
-                pico.output.draw.layer(kind.layers[frame], pub.rect)
-            }
+    par :any {
+        loop us on :clock {
+            val dt = us / 1s
+            set pub.rect.x += vx * dt
+            set pub.rect.y += vy * dt
+            until (pub.rect.x - (pub.rect.w/2) > 1) || (pub.rect.x + (pub.rect.w/2) < 0) ||
+                  (pub.rect.y - (pub.rect.h/2) > 1) || (pub.rect.y + (pub.rect.h/2) < 0)
+        }
+    } with {
+        loop on ENEMY.anim {
+            set frame = (frame + 1) % 2
+        }
+    } with {
+        ;; offset so the sprite points along the movement angle
+        val angle = ((math.atan2(vy, vx) - (math.pi/2)) * 180) / math.pi
+        loop on :draw {
+            pico.set.layer(kind.layers[frame])
+            pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
+            pico.set.layer(pico.layer.world)
+            pico.output.draw.layer(kind.layers[frame], pub.rect)
         }
     }
 }
