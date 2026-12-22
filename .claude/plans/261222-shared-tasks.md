@@ -1,7 +1,7 @@
 # Shared tasks, analogous to those of Phaser
 
-Status: `Run/engine.atm` has `Tween`, `Move`, `Animate`, and `Collisions`, with
-the minimum that `Run` needs. No game uses them yet, `Run` included.
+Status: `Run/engine.atm` has `Sprite`, `Tween`, `Move`, `Animate`, and
+`Collisions`, with the minimum that `Run` needs. No game uses them yet, `Run` included.
 Waits for the author to finish the review of `Run`.
 
 ## Goal
@@ -65,6 +65,36 @@ watching :clock until out(pub.rect) {               ;; outOfBoundsKill
     }
 }
 ```
+
+## Sprite
+
+Draws the one of `layers` at the index `obj.frame`, in `obj.rect`, rotated by
+`obj.angle`, in degrees, if it has one (`add.sprite`). It only reads `obj`: the
+other tasks change it (`Tween` and `Move` the `rect`, `Animate` the `frame`).
+
+```
+task Sprite (obj, layers) {
+    loop on :draw {
+        val layer = layers[obj.frame]
+        if obj.angle {
+            pico.set.layer(layer)
+            pico.set.effect <- [rotate=[angle=obj.angle//1, anchor=:C]]
+            pico.set.layer(pico.layer.world)
+        }
+        pico.output.draw.layer(layer, obj.rect)
+    }
+}
+```
+
+```
+await engine.Sprite(pub, player_layers)             ;; the player of Run
+await engine.Sprite(pub, kind.layers)               ;; the enemy, with pub.angle
+```
+
+- Out, since `Run` does not use them in a sprite: `alpha`, `flip`, and a layer
+  to draw on that is not the world. They come with the first game that needs
+  them.
+- Tried in a copy of `Run`: 400/400 frames equal.
 
 ## Tween
 

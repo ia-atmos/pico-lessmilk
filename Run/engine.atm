@@ -1,5 +1,19 @@
 import iter
 
+;; Draws the one of `layers` at the index `obj.frame`, in `obj.rect`, rotated by
+;; `obj.angle`, in degrees, if it has one.
+task Sprite (obj, layers) {
+    loop on :draw {
+        val layer = layers[obj.frame]
+        if obj.angle {
+            pico.set.layer(layer)
+            pico.set.effect <- [rotate=[angle=obj.angle//1, anchor=:C]]
+            pico.set.layer(pico.layer.world)
+        }
+        pico.output.draw.layer(layer, obj.rect)
+    }
+}
+
 ;; Takes the fields of `obj` that `dst` has, from their current values to those
 ;; of `dst`, in `dur`.
 task Tween (obj, dst, dur) {
@@ -58,6 +72,7 @@ task Collisions (as, bs) {
 }
 
 [
+    Sprite     = Sprite,
     Tween      = Tween,
     Move       = Move,
     Animate    = Animate,
