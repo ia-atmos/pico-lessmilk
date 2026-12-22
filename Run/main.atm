@@ -22,10 +22,6 @@ val ENEMY = &[
     interval = 500ms,
     anim     = 200ms,
     max      = 30,
-    size     = [
-        enemy1 = [w=0.09, h=0.1],
-        enemy2 = [w=0.08, h=0.1],
-    ],
 ]
 
 val SCORE_PERIOD = 1s
@@ -77,21 +73,27 @@ task Robot () {
     }
 }
 
-pin enemies_layers = [
-    enemy1 = pico.layer.images &[
-        path  = "media/enemy1.png",
-        sheet = ['#', w=2, h=1],
+pin ENEMIES = [
+    [
+        w      = 0.09,
+        h      = 0.1,
+        layers = pico.layer.images &[
+            path  = "media/enemy1.png",
+            sheet = ['#', w=2, h=1],
+        ],
     ],
-    enemy2 = pico.layer.images &[
-        path  = "media/enemy2.png",
-        sheet = ['#', w=2, h=1],
+    [
+        w      = 0.08,
+        h      = 0.1,
+        layers = pico.layer.images &[
+            path  = "media/enemy2.png",
+            sheet = ['#', w=2, h=1],
+        ],
     ],
 ]
 task Enemy (x0, y0, xf, yf, kind) {
-    val size = ENEMY.size[kind]
-    set pub.rect = ['%', x=x0, y=y0, w=size.w, h=size.h]
+    set pub.rect = ['%', x=x0, y=y0, w=kind.w, h=kind.h]
 
-    val sprites = enemies_layers[kind]
     val vx = (xf - x0) / ENEMY.travel
     val vy = (yf - y0) / ENEMY.travel
     var frame = 0
@@ -116,10 +118,10 @@ task Enemy (x0, y0, xf, yf, kind) {
             ;; offset so the sprite points along the movement angle
             val angle = ((math.atan2(vy, vx) - (math.pi/2)) * 180) / math.pi
             loop on :draw {
-                pico.set.layer(sprites[frame])
+                pico.set.layer(kind.layers[frame])
                 pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
                 pico.set.layer(pico.layer.world)
-                pico.output.draw.layer(sprites[frame], pub.rect)
+                pico.output.draw.layer(kind.layers[frame], pub.rect)
             }
         }
     }
@@ -193,8 +195,7 @@ task Play () {
                 2 => (math.random(), 0, math.random(), 1)   ;; up    -> down
                 3 => (math.random(), 1, math.random(), 0)   ;; down  -> up
             }
-            val kind = math.random &[:enemy1, :enemy2]
-            spawn @enemies Enemy(x0, y0, xf, yf, kind)
+            spawn @enemies Enemy(x0, y0, xf, yf, math.random(ENEMIES))
         }
     } with {
         loop on :clock {
