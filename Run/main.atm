@@ -87,19 +87,19 @@ task Over (score) {
     spawn kit.Texts([
         &[
             text = "Game Over",
-            rect = ['%', x=0.5, y=0.2, h=0.0857],
+            rect = ['%', x=0.5, y=0.2, h=0.09],
         ],
         [
             text = "Score: " ++ to.string(score),
-            rect = &['%', x=0.5, y=0.4, h=0.0857],
+            rect = &['%', x=0.5, y=0.4, h=0.09],
         ],
         &[
             text = "press the UP arrow key",
-            rect = ['%', x=0.5, y=0.6, h=0.0857],
+            rect = ['%', x=0.5, y=0.6, h=0.09],
         ],
         &[
             text = "to restart",
-            rect = ['%', x=0.5, y=0.7, h=0.0857],
+            rect = ['%', x=0.5, y=0.7, h=0.09],
         ],
     ])
     await 800ms
@@ -115,7 +115,7 @@ task Play () {
     spawn {
         pin hint = [
             text  = "use the arrow keys to move",
-            rect  = &['%', x=0.5, y=0.6, h=0.057],
+            rect  = &['%', x=0.5, y=0.6, h=0.06],
             alpha = 255,
         ]
 
@@ -133,7 +133,7 @@ task Play () {
     spawn {
         pin label = spawn kit.Text([
             text = "score:0",
-            rect = &['%', x=0.2, y=0.1, h=0.0743],
+            rect = &['%', x=0.2, y=0.1, h=0.07],
         ])
         loop on 1s {
             set score += 1
@@ -147,12 +147,12 @@ task Play () {
             val sprite = math.random(sprites.enemies)
             val dim = pico.get.image(sprite[0], '%')
             val w, h = (dim.w, dim.h)
-            ;; from the border, with 2 pixels inside, to out of the other one
+            ;; from out of the screen to out of the other side
             val src, dst = match math.random(4) {
-                0 => ([x=0.006-(w/2), y=math.random()], [x=1+w, y=math.random()])   ;; left  -> right
-                1 => ([x=0.994+(w/2), y=math.random()], [x=-w,  y=math.random()])   ;; right -> left
-                2 => ([x=math.random(), y=0.006-(h/2)], [x=math.random(), y=1+h])   ;; up    -> down
-                3 => ([x=math.random(), y=0.994+(h/2)], [x=math.random(), y=-h] )   ;; down  -> up
+                0 => ([x=-w, y=math.random()], [x=1+w, y=math.random()])    ;; left  -> right
+                1 => ([x=1+w, y=math.random()], [x=-w, y=math.random()])    ;; right -> left
+                2 => ([x=math.random(), y=-h], [x=math.random(), y=1+h])    ;; up    -> down
+                3 => ([x=math.random(), y=1+h], [x=math.random(), y=-h])    ;; down  -> up
             }
             spawn @enemies Enemy(sprite, src, dst)
         }
