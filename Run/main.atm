@@ -12,27 +12,12 @@ pico.set.pencil &[
     text  = [font="media/Arial.ttf"],
 ]
 
-val ROBOT = &[
-    speed = 0.85,
-    w     = 0.057,
-    h     = 0.068,
-]
-val ENEMY = &[
-    travel   = 3.0,
-    interval = 500ms,
-    anim     = 200ms,
-    max      = 30,
-]
-
-val SCORE_PERIOD = 1s
-val LABEL_FADE   = 800ms
-
 pin robot_layers = pico.layer.images &[
     path  = "media/player.png",
     sheet = ['#', w=2, h=4],
 ]
 task Robot () {
-    set pub.rect = ['%', x=0.5, y=0.5, w=ROBOT.w, h=ROBOT.h]
+    set pub.rect = ['%', x=0.5, y=0.5, w=0.057, h=0.068]
     var frame = 2
 
     watching :dead {
@@ -46,14 +31,13 @@ task Robot () {
                 }
                 watching :key.up [key=evt.key] {
                     loop us on :clock {
-                        val ds = (ROBOT.speed * us) / 1s
+                        val ds = (0.85 * us) / 1s
                         set pub.rect.x = (pub.rect.x + (dx*ds)) -> math.clamp(pub.rect.w/2, 1 - (pub.rect.w/2))
                         set pub.rect.y = (pub.rect.y + (dy*ds)) -> math.clamp(pub.rect.h/2, 1 - (pub.rect.h/2))
                     }
                 }
             }
         } with {
-            val COLS = 2
             val ROW = &[
                 .[:Arrow.Down]  = 0,
                 .[:Arrow.Right] = 1,
@@ -62,8 +46,8 @@ task Robot () {
             ]
             var col = 0
             loop evt on :key.dn &[key=:Arrow] {
-                set col = (col + 1) % COLS
-                set frame = (ROW[evt.key] * COLS) + col
+                set col = (col + 1) % 2
+                set frame = (ROW[evt.key] * 2) + col
             }
         } with {
             loop on :draw {
@@ -94,8 +78,8 @@ pin ENEMIES = [
 task Enemy (x0, y0, xf, yf, kind) {
     set pub.rect = ['%', x=x0, y=y0, w=kind.w, h=kind.h]
 
-    val vx = (xf - x0) / ENEMY.travel
-    val vy = (yf - y0) / ENEMY.travel
+    val vx = (xf - x0) / 3.0
+    val vy = (yf - y0) / 3.0
     var frame = 0
 
     par :any {
@@ -107,7 +91,7 @@ task Enemy (x0, y0, xf, yf, kind) {
                   (pub.rect.y - (pub.rect.h/2) > 1) || (pub.rect.y + (pub.rect.h/2) < 0)
         }
     } with {
-        loop on ENEMY.anim {
+        loop on 200ms {
             set frame = (frame + 1) % 2
         }
     } with {
@@ -138,7 +122,7 @@ task End (score) {
 }
 
 task Play () {
-    pin enemies = tasks(ENEMY.max)
+    pin enemies = tasks(30)
     pin player = spawn Robot()
     var score = 0
 
@@ -158,11 +142,11 @@ task Play () {
             }
         } with {
             await :key.dn &[key=:Arrow.Up]
-            watching(LABEL_FADE) {
+            watching 800ms {
                 var t = 0
                 loop us on :clock {
                     set t += us
-                    set alpha = 255 - ((255 * t) // LABEL_FADE)
+                    set alpha = 255 - ((255 * t) // 800ms)
                 }
             }
             set alpha = 0
@@ -175,7 +159,7 @@ task Play () {
                 dim  = ['!', h=26],
                 text = "score:" ++ to.string(score),
             ]
-            watching SCORE_PERIOD {
+            watching 1s {
                 loop on :draw {
                     pico.output.draw.layer(txt) <- &['%', x=0.2, y=0.1]
                 }
@@ -183,7 +167,7 @@ task Play () {
             set score += 1
         }
     } with {
-        loop on ENEMY.interval {
+        loop on 500ms {
             val x0, y0, xf, yf = match math.random(4) {
                 0 => (0, math.random(), 1, math.random())   ;; left  -> right
                 1 => (1, math.random(), 0, math.random())   ;; right -> left
