@@ -378,7 +378,7 @@ task Game () {
         var next_platform = 0.015
         loop on :clock {
             set CAM = math.min(CAM, player.rect.y - 0.5)
-            val s = (-CAM * 60) // 1
+            val s = math.floor(-CAM * 60)
             if s != score {
                 set score = s
                 emit :score
