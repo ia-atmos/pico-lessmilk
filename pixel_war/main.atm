@@ -69,7 +69,11 @@ task Player () {
             .[:Arrow.Left]  = [x=-1],
             .[:Arrow.Right] = [x=1],
         ]
-        loop evt on :key.dn until VEL[evt.key] {
+        loop {
+            ::still::
+            val evt = await :key.dn until VEL[it.key]
+
+            ::moving::
             watching :key.up [key=evt.key] {
                 await kit.Move(pub.rect, VEL[evt.key], lim)
             }
@@ -108,7 +112,7 @@ task Player () {
     }
 
     ;; loses its lives
-    loop _, lives in [2, 1, 0] {
+    loop _, lives in &[2, 1, 0] {
         await :collided until \(_, obj) { !(obj ?? :Bonus) }
         set evolution = 1
         emit @:global :lives, lives
@@ -182,8 +186,8 @@ task Bonus :Bonus () {
 
 task Play () {
     pin player   = spawn Player()
-    pin enemies1 = tasks(30)
-    pin enemies2 = tasks(30)
+    pin enemies  = tasks(30)
+    pin bullets  = tasks(30)
     pin bonuses  = tasks(3)
     pin booms    = tasks()
     var score = 0
@@ -211,26 +215,30 @@ task Play () {
         }
     }
 
-    ;; the enemies, the bullets, faster as the score grows, and the bonuses
+    ;; the enemies
     spawn {
         loop on 250ms {
-            spawn @enemies1 Enemy(booms)
+            spawn @enemies Enemy(booms)
         }
     }
+
+    ;; the bullets, faster as the score grows
     spawn {
         loop {
             await((1000 - (score//2)) * 1ms)
-            spawn @enemies2 Bullet()
+            spawn @bullets Bullet()
         }
     }
+
+    ;; the bonuses
     spawn {
         loop on 5s {
             spawn @bonuses Bonus()
         }
     }
 
-    spawn kit.Collisions([enemies1], [player.shots])
-    spawn kit.Collisions([enemies1, enemies2, bonuses], [[player]])
+    spawn kit.Collisions([enemies], [player.shots])
+    spawn kit.Collisions([enemies, bullets, bonuses], [[player]])
 
     await player
     pico.output.sound "media/dead.wav"
