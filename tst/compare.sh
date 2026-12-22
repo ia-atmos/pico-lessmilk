@@ -49,6 +49,9 @@ one () {
         PICO_ATM_SHOT=$(shots "$d/new") SOUND_LOG=$d/new/sound.log \
             LD_PRELOAD=$OUT/sound.so ./x
     ) > "$d/new.log" 2>&1
+    local s; for s in ref new; do
+        [ -e "$d/$s/sound.log" ] || { echo "$g: $s failed: $(grep -v iCCP "$d/$s.log" | head -5 | cut -c1-400)" > "$d/result"; return; }
+    done
     echo "$g: $(python3 "$ROOT/tst/diff.py" "$d/ref" "$d/new" $V 2>&1 | tail -n 40)" > "$d/result"
     grep -v "iCCP" "$d/new.log" | head -5 | cut -c1-400 >> "$d/result"
     grep -v "iCCP" "$d/ref.log" | head -5 | cut -c1-400 >> "$d/result"
