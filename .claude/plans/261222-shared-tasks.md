@@ -1,7 +1,8 @@
 # Shared tasks, analogous to those of Phaser
 
-Status: `Run/engine.atm` has `Sprite`, `Tween`, `Move`, `Animate`, and
+Status: `Run/kit.atm` has `Sprite`, `Tween`, `Move`, `Animate`, and
 `Collisions`, with the minimum that `Run` needs. No game uses them yet, `Run` included.
+The name is `kit`, decided by the author: `val kit = import "kit.atm"`.
 Waits for the author to finish the review of `Run`.
 
 ## Goal
@@ -53,13 +54,13 @@ Example: the body of `Enemy` in `Run`, decided by the author. What never ends go
 in a `spawn`, and what decides the end is the `await`, with no `par :any`:
 
 ```
-spawn engine.Animate(pub, &[0, 1], 200ms)
-spawn engine.Sprite(pub, kind.layers)
-await engine.Tween(pub.rect, &[x=xf, y=yf], 3s)
+spawn kit.Animate(pub, &[0, 1], 200ms)
+spawn kit.Sprite(pub, kind.layers)
+await kit.Tween(pub.rect, &[x=xf, y=yf], 3s)
 ```
 
-So too `spawn engine.Sprite(pub, player_layers)` in `Player`, and
-`spawn engine.Collisions([[player]], [enemies])` in `Play`.
+So too `spawn kit.Sprite(pub, player_layers)` in `Player`, and
+`spawn kit.Collisions([[player]], [enemies])` in `Play`.
 
 ## Sprite
 
@@ -82,8 +83,8 @@ task Sprite (obj, layers) {
 ```
 
 ```
-await engine.Sprite(pub, player_layers)             ;; the player of Run
-await engine.Sprite(pub, kind.layers)               ;; the enemy, with pub.angle
+await kit.Sprite(pub, player_layers)             ;; the player of Run
+await kit.Sprite(pub, kind.layers)               ;; the enemy, with pub.angle
 ```
 
 - Out, since `Run` does not use them in a sprite: `alpha`, `flip`, and a layer
@@ -113,7 +114,7 @@ task Tween (obj, dst, dur) {
 ```
 
 ```
-await engine.Tween(fade, &[alpha=0], 800ms)         ;; the hint of Run
+await kit.Tween(fade, &[alpha=0], 800ms)         ;; the hint of Run
 ```
 
 - `dur` is a time (`800ms`), not a number of ms as in `lib/tween.atm`.
@@ -149,7 +150,7 @@ task Move (obj, vel, lim) {
 
 ```
 watching :key.up [key=evt.key] {
-    await engine.Move(pub.rect, &[x=-0.85], lim)    ;; the player of Run
+    await kit.Move(pub.rect, &[x=-0.85], lim)    ;; the player of Run
 }
 ```
 
@@ -179,7 +180,7 @@ task Animate (obj, frames, dur) {
 ```
 
 ```
-await engine.Animate(pub, &[0, 1], 200ms)           ;; the enemy of Run
+await kit.Animate(pub, &[0, 1], 200ms)           ;; the enemy of Run
 ```
 
 - `dur` is the time of each frame, not of the cycle.
