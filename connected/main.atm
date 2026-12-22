@@ -17,7 +17,6 @@ pico.set.pencil &[
 val MAX_MOVES = 20
 val N         = 6                   ;; the grid is N x N
 val DOT       = &[w=0.125, h=0.1]
-val SPOT      = &[w=0.15, h=0.12]   ;; the distance between dots
 
 var SOUND = true
 
@@ -75,7 +74,7 @@ task Fountain (x0, y0, lifespan, quantity) {
 
 ;; the dot at the line `i` and the column `j`, which grows after `delay`
 task Dot (i, j, color, delay) {
-    set pub.rect  = ['%', x=0.125+(j*SPOT.w), y=0.16+(i*SPOT.h), w=0.002, h=0.001]
+    set pub.rect  = ['%', x=0.125+(j*0.15), y=0.16+(i*0.12), w=0.002, h=0.001]
     set pub.color = color
     pin fade = [alpha=255]
 
@@ -94,7 +93,7 @@ task Dot (i, j, color, delay) {
     } with {
         loop _, n on :fall {
             await 100ms
-            await motion.linear(pub.rect, [y=pub.rect.y+(n*SPOT.h)], 100*n)
+            await motion.linear(pub.rect, [y=pub.rect.y+(n*0.12)], 100*n)
         }
     } with {
         await :kill

@@ -157,9 +157,8 @@ task Bonus () {
     var ang = 0
 
     par :any {
-        val SPEED = 0.3
         loop us on :clock {
-            set pub.rect.y += (SPEED * us) / 1s
+            set pub.rect.y += (0.3 * us) / 1s
             set ang += (360 * (us/1ms)) / 3500
             until pub.rect.y - (pub.rect.h/2) > 1
         }
@@ -181,9 +180,8 @@ task Shot (x0, y0) {
 
     watching :hit {
         par :any {
-            val SPEED = 1
             loop us on :clock {
-                set pub.rect.y -= (SPEED * us) / 1s
+                set pub.rect.y -= us / 1s
                 until pub.rect.y < -(pub.rect.h/2)
             }
         } with {
@@ -205,9 +203,8 @@ task Bullet () {
 
     watching :hit {
         par :any {
-            val SPEED = 0.7
             loop us on :clock {
-                set pub.rect.y += (SPEED * us) / 1s
+                set pub.rect.y += (0.7 * us) / 1s
                 until pub.rect.y - (pub.rect.h/2) > 1
             }
         } with {
@@ -228,9 +225,8 @@ task Enemy () {
 
     watching :hit {
         par :any {
-            val SPEED = 0.6
             loop us on :clock {
-                set pub.rect.y += (SPEED * us) / 1s
+                set pub.rect.y += (0.6 * us) / 1s
                 until pub.rect.y - (pub.rect.h/2) > 1
             }
         } with {

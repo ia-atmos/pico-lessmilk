@@ -137,7 +137,6 @@ pin penguin = pico.layer.images &[
 ]
 task Penguin (dir0) {
     set pub.rect = ['%', x=0.5, y=0, w=0.035, h=0.075, anchor=:NW]
-    val SPEED = 90 / W
     var vy    = 0
     var dir   = dir0
     var frame = 0
@@ -154,7 +153,7 @@ task Penguin (dir0) {
         await :clock until grounded(pub.rect)
         par {
             loop us on :clock {
-                val x = pub.rect.x + (SPEED * dir * (us / 1s))
+                val x = pub.rect.x + ((90/W) * dir * (us / 1s))
                 if hit(pub.rect, x, pub.rect.y) || x <= 0 || x >= 1-pub.rect.w {
                     set dir = -dir
                 } else {
@@ -208,8 +207,7 @@ pin man = pico.layer.images &[
 ]
 task Man () {
     set pub.rect = ['%', x=0.5, y=0.5, w=0.055, h=0.09, anchor=:NW]
-    val SPEED = 160 / W
-    val JUMP  = -430 / H
+    val JUMP = -430 / H
     pin rot = [angle=0]
     var vx    = 0
     var vy    = 0
@@ -233,7 +231,7 @@ task Man () {
         }
     } with {
         loop evt on :key.dn until it.key == :Arrow.Left || it.key == :Arrow.Right {
-            set vx  = SPEED
+            set vx  = 160 / W
             set dir = if evt.key == :Arrow.Left => -1 => 1
             watching :key.up [key=evt.key] {
                 set frame = 1

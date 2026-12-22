@@ -19,8 +19,7 @@ pico.set.pencil &[
     text  = [font="media/Arial.ttf"],
 ]
 
-val TILE  = &[w=0.1, h=0.125]
-val SLIDE = 1.2                 ;; how far the tiles go at the end of a level
+val TILE = &[w=0.1, h=0.125]
 
 var clicks = -1                 ;; the first one starts the game
 
@@ -92,7 +91,6 @@ task Appear (rect) {
 }
 
 task Box (x0, y0, appear) {
-    val SPEED = 400
     set pub.rect = ['%', x=x0, y=y0, w=TILE.w, h=TILE.h]
 
     watching :clock until out(pub.rect) {
@@ -108,8 +106,8 @@ task Box (x0, y0, appear) {
                     set clicks += 1
                     val _, wall = watching :wall {
                         loop us on :clock {
-                            set pub.rect.x += (dx * SPEED * us) / (W * 1s)
-                            set pub.rect.y += (dy * SPEED * us) / (H * 1s)
+                            set pub.rect.x += (dx * 400 * us) / (W * 1s)
+                            set pub.rect.y += (dy * 400 * us) / (H * 1s)
                         }
                     }
                     set pub.rect.x = wall.x - (dx * pub.rect.w)
@@ -252,9 +250,9 @@ task Level (n) {
         ;; all slide to the left
         pin slides = tasks()
         loop t in iter.chain(iter.v(boxes), iter.v(holes), iter.v(walls)) {
-            spawn @slides tween.to(t.rect, [x=t.rect.x-SLIDE], 600, easing.Quadratic.In)
+            spawn @slides tween.to(t.rect, [x=t.rect.x-1.2], 600, easing.Quadratic.In)
         }
-        await tween.to(hint, [x=hint.x-SLIDE], 600, easing.Quadratic.In)
+        await tween.to(hint, [x=hint.x-1.2], 600, easing.Quadratic.In)
         true
     } with {
         await :mouse.button.dn until over(it, RESTART)

@@ -83,13 +83,9 @@ task Particle (x0, y0, vx, vy, lifespan) {
 
 pin box = pico.layer.image &[path="media/player.png"]
 task Player () {
-    val X0      = 0.1
-    val Y0      = FLOOR - (CUBE.h/2) - 0.15
-    val GROUND  = FLOOR - (CUBE.h/2)
-    val SPEED   = 0.28
-    val IMPULSE = -1.225
-    val GRAVITY = 3.5
-    val SPIN    = 180 / 0.7     ;; half a turn in each jump
+    val X0     = 0.1
+    val Y0     = FLOOR - (CUBE.h/2) - 0.15
+    val GROUND = FLOOR - (CUBE.h/2)
 
     set pub.rect = ['%', x=X0, y=Y0, w=CUBE.w, h=CUBE.h]
     var vy    = 0
@@ -101,9 +97,9 @@ task Player () {
             watching :reset {
                 loop us on :clock {
                     val dt = us / 1s
-                    set pub.rect.x += SPEED * dt
+                    set pub.rect.x += 0.28 * dt
                     if pub.rect.y < GROUND {
-                        set angle += SPIN * dt
+                        set angle += (180 / 0.7) * dt   ;; half a turn in each jump
                     }
                 }
             }
@@ -118,7 +114,7 @@ task Player () {
             val dt = us / 1s
             val air = pub.rect.y < GROUND
             if air {
-                set vy += GRAVITY * dt
+                set vy += 3.5 * dt
             }
             set pub.rect.y += vy * dt
             if pub.rect.y >= GROUND+0.01 {  ;; 0.01: a jump leaves from GROUND
@@ -137,7 +133,7 @@ task Player () {
                 if pub.rect.y < GROUND {
                     await :ground
                 }
-                set vy = IMPULSE
+                set vy = -1.225
                 pico.output.sound "media/jump.wav"
             }
         }

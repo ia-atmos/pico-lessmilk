@@ -76,7 +76,6 @@ pin plr = pico.layer.images &[
     sheet = ['#', w=2, h=1],
 ]
 task Player (lvl) {
-    val SPEED = 300
     set pub.rect = ['!', x=lvl.player.x, y=lvl.player.y, w=24, h=30, anchor=:NW]
     set pub.rot  = [angle=0]
     var vx  = 0
@@ -101,7 +100,7 @@ task Player (lvl) {
             }
         } with {
             loop evt on :key.dn until it.key == :Arrow.Left || it.key == :Arrow.Right {
-                set vx  = SPEED
+                set vx  = 300
                 set dir = if evt.key == :Arrow.Left => -1 => 1
             }
         } with {

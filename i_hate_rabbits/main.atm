@@ -15,7 +15,6 @@ pico.set.pencil &[
 ]
 
 val RADIUS = 0.22       ;; of the circle
-val RABBIT = &[w=0.04, h=0.093]
 
 pin VOWELS = &["media/a.mp3", "media/e.mp3", "media/i.mp3", "media/o.mp3", "media/u.mp3"]
 
@@ -81,8 +80,8 @@ task Bad (speed) {
 
 pin rabbit = pico.layer.image &[path="media/rabbit2.png"]
 task Rabbit (angle) {
-    val R = RADIUS + RABBIT.h
-    set pub.rect = ['%', x=0.5, y=0.5, w=RABBIT.w, h=RABBIT.h]
+    val R = RADIUS + 0.093
+    set pub.rect = ['%', x=0.5, y=0.5, w=0.04, h=0.093]
     pin dist = [r=R+0.3]            ;; from the center
     pin fade = [alpha=255]
     set pub.rect.x, pub.rect.y = around(R, angle)
