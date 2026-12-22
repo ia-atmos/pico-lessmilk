@@ -136,13 +136,17 @@ await engine.Tween(fade, &[alpha=0], 800ms)         ;; the hint of Run
 ## Move
 
 Changes the fields of `obj` that `vel` has, by those of `vel` in each second,
-until it is aborted (`body.velocity`).
+until it is aborted (`body.velocity`). With `lim`, optional, each one stays in
+its `[min, max]` (`collideWorldBounds`).
 
 ```
-task Move (obj, vel) {
+task Move (obj, vel, lim) {
     loop us on :clock {
         loop k, v in vel {
             set obj[k] += (v * us) / 1s
+            if lim {
+                set obj[k] = obj[k] -> math.clamp(lim[k][0], lim[k][1])
+            }
         }
     }
 }
@@ -150,12 +154,14 @@ task Move (obj, vel) {
 
 ```
 watching :key.up [key=evt.key] {
-    await engine.Move(pub.rect, &[x=-0.85])         ;; the player of Run
+    await engine.Move(pub.rect, &[x=-0.85], lim)    ;; the player of Run
 }
 ```
 
-- The limits of the screen (`collideWorldBounds`, 3 of the originals) stay in
-  the game, with `math.clamp`, in a `loop on :clock` after `Move`.
+- `lim` has a pair for each field of `vel`, as `[x=[0.03, 0.97], y=[...]]`: the
+  players of 6 ports have limits, and they differ (the screen or the level, by
+  the center or by the corner). It does not solve walls.
+- No gravity: `Run` does not use it.
 - Criterion of the author: a task is for a behavior that is abstract enough,
   not for fewer lines; except for code that is trivial and does not repeat.
 - Tried in a copy of `Run`: 400/400 frames equal.
