@@ -1,0 +1,101 @@
+# pico-lessmilk
+
+The 12 mini games of [atmos-lessmilk](https://github.com/jessicacoliveira/atmos-lessmilk),
+by Jéssica Oliveira, ported to the new [Atmos](https://github.com/ia-atmos/lang)
+with [env-pico](https://github.com/ia-atmos/env-pico).
+The games were originally created by Thomas Palef, in Phaser, for
+[lessmilk.com](https://www.lessmilk.com/).
+
+| Game | lessmilk.com |
+|---|---|
+| `Run`              | [Run](https://www.lessmilk.com/run/) |
+| `pixel_war`        | [Pixel War](https://www.lessmilk.com/pixel-war-1/) |
+| `box_jump`         | [Box Jump](https://www.lessmilk.com/box-jump/) |
+| `man_penguins`     | [Man vs Penguins](https://www.lessmilk.com/man-vs-penguins/) |
+| `fill_the_holes`   | [Fill the Holes](https://www.lessmilk.com/fill-the-holes/) |
+| `princess_quest`   | [Princess Quest](https://www.lessmilk.com/princess-quest/) |
+| `connected`        | [Connected](https://www.lessmilk.com/connected/) |
+| `save_the_city`    | [Save the City](https://www.lessmilk.com/save-the-city/) |
+| `i_hate_rabbits`   | [I Hate Rabbits](https://www.lessmilk.com/i-hate-rabbits/) |
+| `dark_blue`        | [Dark Blue](https://www.lessmilk.com/dark-blue/) |
+| `the_three_hearts` | [The Three Hearts](https://www.lessmilk.com/the-three-hearts/) |
+| `crazy_snake`      | [Crazy Snake](https://www.lessmilk.com/crazy-snake/) |
+
+Each game is a single `main.atm`, plus the maps in some of them.
+`lib/` has the auxiliary modules `motion`, `tween`, and `easing`.
+
+## Run
+
+Clone `ia-atmos/lang` and `ia-atmos/env-pico` into `../ia-atmos/` (see
+`main.cfg`), build `lang`, and then:
+
+```
+cd Run
+../../ia-atmos/lang/atmos main
+```
+
+## Comparison with atmos-lessmilk
+
+`tst/compare.sh` runs the original (unchanged, in the old Atmos) and the port
+with the same script of keys and mouse, the same clock, and the same random
+numbers. It compares the screenshots and the sounds:
+
+| Game | Frames | Equal shots | Mean diff | Worst diff | Sounds |
+|---|--:|--:|--:|--:|--:|
+| `Run`              |  4000 | 400/400 | 0     | 0     | 3/3     |
+| `pixel_war`        |  6000 |  54/600 | 0.01% | 0.02% | 69/69   |
+| `box_jump`         |  3000 | 280/300 | 0.00% | 0.04% | 54/54   |
+| `man_penguins`     | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
+| `fill_the_holes`   |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
+| `princess_quest`   |  5000 | 420/500 | 0.11% | 0.98% | 24/24   |
+| `connected`        | 11400 | 529/570 | 0.04% | 1.81% | 270/270 |
+| `save_the_city`    |  4000 | 284/400 | 0.24% | 1.53% | 121/121 |
+| `i_hate_rabbits`   |  5200 | 513/520 | 0.00% | 0.05% | 123/123 |
+| `dark_blue` (5 levels) | 13000 | 1300/1300 | 0 | 0   | 133/133 |
+| `the_three_hearts` |  9000 | 448/450 | 0.01% | 1.13% | 9/9     |
+| `crazy_snake`      | 14950 | 727/747 | 0.02% | 1.29% | 55/55   |
+
+A frame is 10ms, but 1ms in `man_penguins`. *Diff* is the percentage of pixels
+that differ. All sounds are the same, in the same order, and at most 1 frame
+apart. The scripts do not cover everything: `fill_the_holes` solves 5 of the 15
+levels, `box_jump` does not reach its end, `dark_blue` starts at each level but
+does not finish the last one, and random keys play most of the others.
+
+The differences that remain:
+
+- `fill_the_holes`, `princess_quest`, `pixel_war`: texts that are 1 pixel
+  apart, or slightly different in size.
+- `man_penguins`: 1 pixel, due to rounding.
+- `save_the_city`: after the first explosion, the original leaves the scene 1
+  pixel off; the port restores it.
+- `connected`: the particles of the final screen are 1 frame ahead.
+- `crazy_snake`, `the_three_hearts`: the texts of the menus as they appear.
+
+## Comparison with lessmilk.com
+
+`tst/web.sh` runs the originals in Phaser with the same scripts, in Chromium,
+with a virtual clock. `tst/side.py` puts the three versions side by side.
+A comparison by pixels makes no sense here, since the physics and the use of
+random numbers differ, so that the games diverge after some seconds.
+The ports follow atmos-lessmilk, whose rules differ from the Phaser ones in:
+
+| Game | lessmilk.com | here |
+|---|---|---|
+| `pixel_war`        | one shot each 300ms | at least 100ms between shots |
+| `fill_the_holes`   | boxes at 300 px/s | 400 px/s |
+| `princess_quest`   | walks at 300 px/s; platforms at 120 px/s | 281 px/s; 112 px/s |
+| `box_jump`         | jump is only accepted on the ground | also up to 120ms before it |
+| `man_penguins`     | 200 px/s on the ground, 150 px/s in the air | 160 px/s |
+| `dark_blue`        | 250 px/s on the ground, 200 px/s in the air | 300 px/s |
+| `the_three_hearts` | the player slows down as the camera moves | same speed |
+| `crazy_snake`      | spins with no end from 50 points on | from 45 on |
+| `i_hate_rabbits`   | buttons to share the score | none |
+
+To reproduce both comparisons:
+
+```
+tst/setup.sh                # gets the originals into build/ref
+tst/compare.sh -v Run       # results in build/cmp/Run
+tst/web.sh Run
+tst/side.py Run 100 300     # build/cmp/Run/side.png
+```
