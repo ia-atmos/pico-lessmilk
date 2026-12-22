@@ -73,11 +73,8 @@ Takes the fields of `obj` that `dst` has, from their current values to those of
 
 ```
 task Tween (obj, dst, dur) {
-    pin src = []
-    loop k in dst {
-        set src[k] = obj[k]
-    }
-    watching(dur) {
+    pin src = [] ++ obj
+    watching dur {
         var now = 0
         loop us on :clock {
             set now += us
