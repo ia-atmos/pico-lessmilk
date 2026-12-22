@@ -71,7 +71,7 @@ task Squash (rect) {
 task Walk (rect, dir) {
     loop us on :clock {
         val x = rect.x + ((dir * 0.625 * us) / 1s)
-        set rect.x = math.clamp(x, rect.w/2, 1 - (rect.w/2))
+        set rect.x = x -> math.clamp(rect.w/2, 1 - (rect.w/2))
     }
 }
 
@@ -197,7 +197,7 @@ task Platform (x0, y0, kind) {
                         set dir = -dir
                     }
                     val x = pub.rect.x + ((dir * 0.25 * us) / 1s)
-                    set pub.rect.x = math.clamp(x, 0, 1 - pub.rect.w)
+                    set pub.rect.x = x -> math.clamp(0, 1 - pub.rect.w)
                 }
             }
         } with {

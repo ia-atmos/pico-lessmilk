@@ -89,13 +89,13 @@ task Player (lvl) {
                 loop us on :clock {
                     val dt = us / 1s
 
-                    val x = math.clamp(pub.rect.x + (vx * dir * dt), 0, LVL_W - pub.rect.w)
+                    val x = (pub.rect.x + (vx * dir * dt)) -> math.clamp(0, LVL_W - pub.rect.w)
                     if !hit(lvl, x, pub.rect.y, pub.rect.w, pub.rect.h, '#') {
                         set pub.rect.x = x
                     }
 
                     set vy += 800 * dt
-                    val y = math.clamp(pub.rect.y + (vy * dt), 0, LVL_H - pub.rect.h)
+                    val y = (pub.rect.y + (vy * dt)) -> math.clamp(0, LVL_H - pub.rect.h)
                     if hit(lvl, pub.rect.x, y, pub.rect.w, pub.rect.h, '#') => set vy = 0 => set pub.rect.y = y
                 }
             }
@@ -263,7 +263,7 @@ task Level (lvl) {
         ;; the camera
         pin src = ['!', x=0, y=0, w=W, h=H, anchor=:NW]
         loop on :draw {
-            set src.x = math.clamp(player.rect.x + (player.rect.w/2) - (W/2), 0, LVL_W - W)
+            set src.x = (player.rect.x + (player.rect.w/2) - (W/2)) -> math.clamp(0, LVL_W - W)
             pico.set.layer(map)
             pico.set.scene([source=src])
             pico.set.layer(actors)

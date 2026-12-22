@@ -47,8 +47,8 @@ task Robot () {
                 watching :key.up [key=evt.key] {
                     loop us on :clock {
                         val ds = (ROBOT.speed * us) / 1s
-                        set pub.rect.x = math.clamp(pub.rect.x + (dx*ds), pub.rect.w/2, 1 - (pub.rect.w/2))
-                        set pub.rect.y = math.clamp(pub.rect.y + (dy*ds), pub.rect.h/2, 1 - (pub.rect.h/2))
+                        set pub.rect.x = (pub.rect.x + (dx*ds)) -> math.clamp(pub.rect.w/2, 1 - (pub.rect.w/2))
+                        set pub.rect.y = (pub.rect.y + (dy*ds)) -> math.clamp(pub.rect.h/2, 1 - (pub.rect.h/2))
                     }
                 }
             }

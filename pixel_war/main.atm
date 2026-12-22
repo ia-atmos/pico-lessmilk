@@ -106,7 +106,7 @@ task Player (x0, y0) {
                 loop us on :clock {
                     val ds = us / 1s
                     val x = if k == :Arrow.Left => pub.rect.x - ds => pub.rect.x + ds
-                    set pub.rect.x = math.clamp(x, pub.rect.w/2, 1 - (pub.rect.w/2))
+                    set pub.rect.x = x -> math.clamp(pub.rect.w/2, 1 - (pub.rect.w/2))
                 }
             }
         }

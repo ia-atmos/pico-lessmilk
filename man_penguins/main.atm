@@ -220,7 +220,7 @@ task Man () {
         loop us on :clock {
             val dt = us / 1s
 
-            val x = math.clamp(pub.rect.x + (vx * dir * dt), 0, 1 - pub.rect.w)
+            val x = (pub.rect.x + (vx * dir * dt)) -> math.clamp(0, 1 - pub.rect.w)
             if !hit(pub.rect, x, pub.rect.y) {
                 set pub.rect.x = x
             }

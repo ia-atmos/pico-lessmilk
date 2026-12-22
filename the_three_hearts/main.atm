@@ -95,7 +95,7 @@ func hit_any (x, y, rects) {
 
 ;; the origin of the room at `pos`, for a room size `dim`
 func room (pos, dim) {
-    math.clamp(math.floor(pos / dim), 0, 3) * dim
+    math.floor(pos / dim) -> math.clamp(0, 3) * dim
 }
 
 pin plr = pico.layer.images &[
@@ -132,11 +132,11 @@ task Player (doors) {
                 par {
                     loop us on :clock {
                         val dt = us / 1s
-                        val x  = math.clamp(pub.rect.x + (vx * dt), 0, LVL_W - TILE)
+                        val x  = (pub.rect.x + (vx * dt)) -> math.clamp(0, LVL_W - TILE)
                         if free(x, pub.rect.y) {
                             set pub.rect.x = x
                         }
-                        val y = math.clamp(pub.rect.y + (vy * dt), 0, LVL_H - TILE)
+                        val y = (pub.rect.y + (vy * dt)) -> math.clamp(0, LVL_H - TILE)
                         if free(pub.rect.x, y) {
                             set pub.rect.y = y
                         }
@@ -364,8 +364,8 @@ task Play () {
             val x    = room(player.rect.x + (TILE/2), W)
             val y    = room(player.rect.y + (TILE/2), H)
             val step = (1200 * us) / 1s
-            set cam.x += math.clamp(x - cam.x, -step, step)
-            set cam.y += math.clamp(y - cam.y, -step, step)
+            set cam.x += (x - cam.x) -> math.clamp(-step, step)
+            set cam.y += (y - cam.y) -> math.clamp(-step, step)
         }
     } with {
         loop on :clock {
