@@ -34,7 +34,7 @@ lib/tween.atm    to(t, target, ms, ease)  from(t, start, target, ms, ease)  yoyo
 lib/sprite.atm   Sprite(s)                Animate(s, frames, ms)
 lib/move.atm     Move(t, v)               out(rect)
 lib/emitter.atm  Emitter(x, y, cfg)
-lib/collisions.atm  Collisions(groups, [filter])
+lib/collisions.atm  Collisions(as, bs, [filter])
 lib/ui.atm       over(evt, rect)          play(path)
 removed          lib/motion.atm
 ```
@@ -67,29 +67,23 @@ watching :clock until out(pub.rect) {               ;; outOfBoundsKill
 
 ## Collisions
 
-Receives a list of groups, and tests the objects of each group against those of
-the groups after it, never inside the same group. A group is a pool, or a list
-of tasks. Each object that touches another receives `:collided`, with the other
-as a value after the head. The reaction stays in the game.
+One call for each pair of groups that interact, as `overlap(a, b)` in Phaser
+(decided by the author). A group is a pool, or a list of tasks. Each object
+that touches another receives `:collided`, with the other as a value after the
+head. The reaction stays in the game.
 
 `filter(a, b)` is optional, and says if the two may collide: it is the
 `processCallback` of `overlap` in Phaser. It comes before the test of the
 rectangles, and serves for a condition on the state of the objects.
 
 ```
-task Collisions (groups, filter) {
+task Collisions (as, bs, filter) {
     loop on :clock {
-        loop i, as in groups {
-            loop j, bs in groups {
-                if j > i {
-                    loop a in iter.v(as) {
-                        loop b in iter.v(bs) {
-                            if (filter == nil || filter(a, b)) && pico.vs.rect.rect(a.rect, b.rect) {
-                                emit @a :collided, b
-                                emit @b :collided, a
-                            }
-                        }
-                    }
+        loop a in iter.v(as) {
+            loop b in iter.v(bs) {
+                if a != b && (filter == nil || filter(a, b)) && pico.vs.rect.rect(a.rect, b.rect) {
+                    emit @a :collided, b
+                    emit @b :collided, a
                 }
             }
         }
@@ -98,8 +92,10 @@ task Collisions (groups, filter) {
 ```
 
 ```
-spawn Collisions([[player], enemies])                               ;; Run
-spawn Collisions([boxes, holes], \(_, h) { h ?? ::open:: })         ;; fill_the_holes
+spawn Collisions([player], enemies)                                 ;; Run
+spawn Collisions(shots, enemies1)                                   ;; pixel_war
+spawn Collisions([player], bonuses)
+spawn Collisions(boxes, holes, \(_, h) { h ?? ::open:: })           ;; fill_the_holes
 
 watching :collided { ... }                                          ;; with anything
 watching :collided -> filter \(_, by) { by ?? :Shot } { ... }       ;; only with a shot
@@ -108,6 +104,10 @@ loop _, by on :collided { ... }                                     ;; and who i
 
 - The groups go through `iter.v`: a plain `loop` gives `x` in a pool, but
   `i, x` in a list.
+- A pool and a task never go together in a group: they are two calls.
+- `Collisions(as, as)` tests a group against itself: `a != b` skips an object
+  against itself. Each pair is seen twice, `a, b` and `b, a`, so who does not
+  die receives the event twice in a frame. No game needs it today.
 - `by ?? :Shot` needs the type in the task: `task Shot :Shot (...)`.
 - The event repeats in each frame while the two touch: who does not die has to
   deal with it.
