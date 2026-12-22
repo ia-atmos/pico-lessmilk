@@ -336,9 +336,11 @@ And these stay in each game:
 One commit per step. `tst/compare.sh <game>` after each one has to give the
 same result as before (see the table in `README.md`).
 
-1. [ ] The author reviews `Run`; its changes may change this plan.
-2. [ ] Pilot in `Run`: `Sprite`, `Move`, `Animate`, `out`, `Collisions`.
-3. [ ] Pilot in `pixel_war`: the same, plus `Emitter`.
+1. [x] The author reviews `Run`; its changes may change this plan.
+2. [x] Pilot in `Run`: `Sprite`, `Move`, `Animate`, `out`, `Collisions`.
+3. [x] Pilot in `pixel_war`: the same, plus `Out` and `Emitter`.
+   Each game has its own copy of `kit.atm`, with only what it uses. They become
+   one file only after the last game.
 4. [ ] Review of the pilot with the author: does the code get better?
 5. [ ] The other 10 games, one at a time.
 6. [ ] `tween.yoyo` in the place of `Swing` and `Pulse`; remove `lib/motion.atm`.
