@@ -1,0 +1,150 @@
+import math, to
+
+val kit = import "kit.atm"
+
+pico.open &[
+    title = "Run (Atmos)",
+    dim   = ['!', w=350, h=350],
+]
+math.randomseed()
+
+pico.set.effect &[color=[r=52, g=73, b=94]]
+pico.set.pencil &[
+    color = :white,
+    text  = [font="media/Arial.ttf"],
+]
+
+pin player_layers = pico.layer.images &[
+    path  = "media/player.png",
+    sheet = ['#', w=2, h=4],
+]
+task Player () {
+    set pub.rect = ['%', x=0.5, y=0.5, w=0.057, h=0.068]
+    set pub.frame = 2
+    val lim = [
+        x = [pub.rect.w/2, 1 - (pub.rect.w/2)],
+        y = [pub.rect.h/2, 1 - (pub.rect.h/2)],
+    ]
+
+    spawn kit.Sprite(pub, player_layers)
+    watching :collided {
+        par {
+            loop {
+                ::still::
+                val evt = await :key.dn &[key=:Arrow]
+                val vel = match evt.key {
+                    :Arrow.Left  => &[x=-0.85]
+                    :Arrow.Right => &[x=0.85]
+                    :Arrow.Up    => &[y=-0.85]
+                    :Arrow.Down  => &[y=0.85]
+                }
+                ::moving::
+                watching :key.up [key=evt.key] {
+                    await kit.Move(pub.rect, vel, lim)
+                }
+            }
+        } with {
+            val ROW = &[
+                .[:Arrow.Down]  = 0,
+                .[:Arrow.Right] = 1,
+                .[:Arrow.Up]    = 2,
+                .[:Arrow.Left]  = 3,
+            ]
+            var col = 0
+            loop evt on :key.dn &[key=:Arrow] {
+                set col = (col + 1) % 2
+                set pub.frame = (ROW[evt.key] * 2) + col
+            }
+        }
+    }
+}
+
+pin ENEMIES = [
+    [
+        w      = 0.09,
+        h      = 0.1,
+        layers = pico.layer.images &[
+            path  = "media/enemy1.png",
+            sheet = ['#', w=2, h=1],
+        ],
+    ],
+    [
+        w      = 0.08,
+        h      = 0.1,
+        layers = pico.layer.images &[
+            path  = "media/enemy2.png",
+            sheet = ['#', w=2, h=1],
+        ],
+    ],
+]
+task Enemy (x0, y0, xf, yf, kind) {
+    set pub.rect = ['%', x=x0, y=y0, w=kind.w, h=kind.h]
+
+    set pub.frame = 0
+    ;; offset so the sprite points along the movement angle
+    set pub.angle = ((math.atan2(yf - y0, xf - x0) - (math.pi/2)) * 180) / math.pi
+
+    spawn kit.Animate(pub, &[0, 1], 200ms)
+    spawn kit.Sprite(pub, kind.layers)
+    await kit.Tween(pub.rect, &[x=xf, y=yf], 3s)
+}
+
+task Over (score) {
+    spawn kit.Text([text="Game Over", rect=['%', x=0.5, y=0.2, h=0.0857]])
+    spawn kit.Text([text="Score: " ++ to.string(score), rect=['%', x=0.5, y=0.4, h=0.0857]])
+    spawn kit.Text([text="press the UP arrow key", rect=['%', x=0.5, y=0.6, h=0.0857]])
+    spawn kit.Text([text="to restart", rect=['%', x=0.5, y=0.7, h=0.0857]])
+    await 800ms
+    await :key.dn &[key=:Arrow.Up]
+}
+
+task Play () {
+    pin enemies = tasks(30)
+    pin player = spawn Player()
+    var score = 0
+
+    spawn {
+        pin hint = [
+            text  = "use the arrow keys to move",
+            rect  = ['%', x=0.5, y=0.6, h=0.057],
+            alpha = 255,
+        ]
+        ::shown::
+        spawn kit.Text(hint)
+        await :key.dn &[key=:Arrow.Up]
+        ::fading::
+        await kit.Tween(hint, &[alpha=0], 800ms)
+    }
+
+    spawn kit.Collisions([[player]], [enemies])
+
+    spawn {
+        pin label = spawn kit.Text([
+            text = "score:0",
+            rect = ['%', x=0.2, y=0.1, h=0.0743],
+        ])
+        loop on 1s {
+            set score += 1
+            emit @label :text, "score:" ++ to.string(score)
+        }
+    }
+    spawn {
+        loop on 500ms {
+            val x0, y0, xf, yf = match math.random(4) {
+                0 => (0, math.random(), 1, math.random())   ;; left  -> right
+                1 => (1, math.random(), 0, math.random())   ;; right -> left
+                2 => (math.random(), 0, math.random(), 1)   ;; up    -> down
+                3 => (math.random(), 1, math.random(), 0)   ;; down  -> up
+            }
+            spawn @enemies Enemy(x0, y0, xf, yf, math.random(ENEMIES))
+        }
+    }
+    await player
+    pico.output.sound "media/hit.wav"
+    score
+}
+
+loop {
+    val score = await Play()
+    await Over(score)
+}
