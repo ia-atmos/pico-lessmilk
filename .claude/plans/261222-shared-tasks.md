@@ -65,6 +65,44 @@ watching :clock until out(pub.rect) {               ;; outOfBoundsKill
 }
 ```
 
+## Tween
+
+Takes the fields of `obj` that `dst` has, from their current values to those of
+`dst`, in `dur`. The names are decided by the author.
+
+```
+task Tween (obj, dst, dur) {
+    pin src = []
+    loop k in dst {
+        set src[k] = obj[k]
+    }
+    watching(dur) {
+        var now = 0
+        loop us on :clock {
+            set now += us
+            loop k, v in dst {
+                set obj[k] = src[k] + (((v - src[k]) * now) / dur)
+            }
+        }
+    }
+    loop k, v in dst {
+        set obj[k] = v
+    }
+}
+```
+
+```
+await engine.Tween(fade, &[alpha=0], 800ms)         ;; the hint of Run
+```
+
+- `dur` is a time (`800ms`), not a number of ms as in `lib/tween.atm`.
+- No `defer` for the last loop: a tween that is aborted stays where it is, and
+  does not jump to `dst`.
+- Only what `Run` needs: linear, with no easing, `from`, or `yoyo`. They come
+  with the first game that uses them.
+- Tried in a copy of `Run`: 400/400 frames equal. It waits for the author to be
+  applied.
+
 ## Collisions
 
 Tests each object of a side against each one of the other. Each side is a list
