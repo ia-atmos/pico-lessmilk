@@ -20,7 +20,7 @@ task Player () {
     set pub.rect = ['%', x=0.5, y=0.5, w=0.057, h=0.068]
     var frame = 2
 
-    watching :dead {
+    watching :kill {
         par {
             loop {
                 ::still::
@@ -184,7 +184,7 @@ task Play () {
         loop on :clock {
             loop e in enemies {
                 if pico.vs.rect.rect(player.rect, e.rect) {
-                    emit @player :dead
+                    emit @player :kill
                 }
             }
         }
