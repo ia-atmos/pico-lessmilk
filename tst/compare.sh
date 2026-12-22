@@ -36,7 +36,7 @@ one () {
         export LUA_CPATH="$r/lib/lua/5.4/?.so;;"
         LD_PRELOAD=$OUT/sound.so lua5.4 "$ROOT/tst/ref.lua" \
             "$r"/lib/luarocks/rocks-5.4/atmos-lang/*/bin/atmos main.atm
-    ) > "$d/ref.log" 2>&1
+    ) > "$d/ref.log" 2>&1 &
 
     # the port: a copy, whose only change is the seed
     cp "$ROOT/$g"/*.atm "$ROOT/$g/main.cfg" "$d/src/$g/"
@@ -49,6 +49,7 @@ one () {
         PICO_ATM_SHOT=$(shots "$d/new") SOUND_LOG=$d/new/sound.log \
             LD_PRELOAD=$OUT/sound.so ./x
     ) > "$d/new.log" 2>&1
+    wait
     local s; for s in ref new; do
         [ -e "$d/$s/sound.log" ] || { echo "$g: $s failed: $(grep -v iCCP "$d/$s.log" | head -5 | cut -c1-400)" > "$d/result"; return; }
     done
@@ -59,7 +60,7 @@ one () {
 
 for g in "${GAMES[@]}"; do
     one "$g" &
-    while [ "$(jobs -rp | wc -l)" -ge "$(nproc)" ]; do wait -n; done
+    while [ "$(jobs -rp | wc -l)" -ge $((($(nproc)+1)/2)) ]; do wait -n; done
 done
 wait
 for g in "${GAMES[@]}"; do cat "$OUT/$g/result"; done
