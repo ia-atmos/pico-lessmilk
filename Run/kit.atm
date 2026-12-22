@@ -37,6 +37,15 @@ task Text (obj) {
     }
 }
 
+;; A `Text` for each of `objs`, a list, until it is aborted.
+task Texts (objs) {
+    pin texts = tasks()
+    loop _, obj in objs {
+        spawn @texts Text(obj)
+    }
+    await(false)
+}
+
 ;; Takes the fields of `obj` that `dst` has, from their current values to those
 ;; of `dst`, in `dur`.
 task Tween (obj, dst, dur) {
@@ -100,6 +109,7 @@ task Collisions (as, bs) {
 [
     Sprite     = Sprite,
     Text       = Text,
+    Texts      = Texts,
     Tween      = Tween,
     Move       = Move,
     Animate    = Animate,

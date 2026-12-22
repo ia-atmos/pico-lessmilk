@@ -73,8 +73,16 @@ task Player () {
 }
 
 val ENEMIES = [
-    [w=0.09, h=0.1, sprite=sprites.enemies[0]],
-    [w=0.08, h=0.1, sprite=sprites.enemies[1]],
+    [
+        w      = 0.09,
+        h      = 0.1,
+        sprite = sprites.enemies[0],
+    ],
+    [
+        w      = 0.08,
+        h      = 0.1,
+        sprite = sprites.enemies[1],
+    ],
 ]
 task Enemy (kind, src, dst) {
     set pub.rect = ['%', w=kind.w, h=kind.h] ++ src
@@ -88,10 +96,24 @@ task Enemy (kind, src, dst) {
 }
 
 task Over (score) {
-    spawn kit.Text([text="Game Over", rect=['%', x=0.5, y=0.2, h=0.0857]])
-    spawn kit.Text([text="Score: " ++ to.string(score), rect=['%', x=0.5, y=0.4, h=0.0857]])
-    spawn kit.Text([text="press the UP arrow key", rect=['%', x=0.5, y=0.6, h=0.0857]])
-    spawn kit.Text([text="to restart", rect=['%', x=0.5, y=0.7, h=0.0857]])
+    spawn kit.Texts([
+        &[
+            text = "Game Over",
+            rect = ['%', x=0.5, y=0.2, h=0.0857],
+        ],
+        [
+            text = "Score: " ++ to.string(score),
+            rect = ['%', x=0.5, y=0.4, h=0.0857],
+        ],
+        &[
+            text = "press the UP arrow key",
+            rect = ['%', x=0.5, y=0.6, h=0.0857],
+        ],
+        &[
+            text = "to restart",
+            rect = ['%', x=0.5, y=0.7, h=0.0857],
+        ],
+    ])
     await 800ms
     await :key.dn &[key=:Arrow.Up]
 }

@@ -1,6 +1,6 @@
 # Shared tasks, analogous to those of Phaser
 
-Status: `Run/kit.atm` has `Sprite`, `Text`, `Tween`, `Move`, `Animate`, and
+Status: `Run/kit.atm` has `Sprite`, `Text`, `Texts`, `Tween`, `Move`, `Animate`, and
 `Collisions`, with the minimum that `Run` needs. The other
 games do not use them yet.
 The name is `kit`, decided by the author: `val kit = import "kit.atm"`.
@@ -134,6 +134,21 @@ emit @label :text, "score:" ++ to.string(score)     ;; label.content = ...
 - Tried in a copy of `Run`: the score and the end are equal. The hint has 0.9% of
   the pixels different: its font has 20 pixels, as in the original, and not 25
   that shrink, as in the port.
+
+## Texts
+
+A `Text` for each of `objs`, a list, until it is aborted. In `Over` of `Run`, three
+of the texts are constants (`&`), and the one of the score is not.
+
+```
+task Texts (objs) {
+    pin texts = tasks()
+    loop _, obj in objs {
+        spawn @texts Text(obj)
+    }
+    await(false)
+}
+```
 
 ## Tween
 
