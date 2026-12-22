@@ -22,13 +22,16 @@ task Robot () {
 
     watching :dead {
         par {
-            loop evt on :key.dn &[key=:Arrow] {
+            loop {
+                ::still::
+                val evt = await :key.dn &[key=:Arrow]
                 val dx, dy = match evt.key {
                     :Arrow.Left  => (-1,  0)
                     :Arrow.Right => ( 1,  0)
                     :Arrow.Up    => ( 0, -1)
                     :Arrow.Down  => ( 0,  1)
                 }
+                ::moving::
                 watching :key.up [key=evt.key] {
                     loop us on :clock {
                         val ds = (0.85 * us) / 1s
@@ -141,7 +144,9 @@ task Play () {
                 pico.output.draw.layer(label, txt_pos)
             }
         } with {
+            ::shown::
             await :key.dn &[key=:Arrow.Up]
+            ::fading::
             watching 800ms {
                 var t = 0
                 loop us on :clock {
@@ -149,7 +154,6 @@ task Play () {
                     set alpha = 255 - ((255 * t) // 800ms)
                 }
             }
-            set alpha = 0
         }
     }
 
