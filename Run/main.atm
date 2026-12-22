@@ -118,14 +118,14 @@ task Over (score) {
     ]
     watching :key.dn &[key=:Arrow.Up] {
         loop on :draw {
-            pico.output.draw.text("Game Over") <--
-                &['%', x=0.5, y=0.2, h=0.085]
-            pico.output.draw.layer(txt) <--
-                &['%', x=0.5, y=0.4]
-            pico.output.draw.text("press the UP arrow key") <--
-                &['%', x=0.5, y=0.6, h=0.085]
-            pico.output.draw.text("to restart") <--
-                &['%', x=0.5, y=0.7, h=0.085]
+            pico.output.draw.text("Game Over")
+                <-- &['%', x=0.5, y=0.2, h=0.085]
+            pico.output.draw.layer(txt)
+                <-- &['%', x=0.5, y=0.4]
+            pico.output.draw.text("press the UP arrow key")
+                <-- &['%', x=0.5, y=0.6, h=0.085]
+            pico.output.draw.text("to restart")
+                <-- &['%', x=0.5, y=0.7, h=0.085]
         }
     }
 }
@@ -171,8 +171,8 @@ task Play () {
             ]
             watching 1s {
                 loop on :draw {
-                    pico.output.draw.layer(txt) <--
-                        &['%', x=0.2, y=0.1]
+                    pico.output.draw.layer(txt)
+                        <-- &['%', x=0.2, y=0.1]
                 }
             }
             set score += 1
