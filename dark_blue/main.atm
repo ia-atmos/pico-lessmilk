@@ -1,0 +1,397 @@
+import math, to
+
+val easing = import "../lib/easing.atm"
+val tween  = import "../lib/tween.atm"
+
+val LEVELS = import "maps.atm"
+
+val W, H         = (600, 400)       ;; the window
+val COLS, ROWS   = (100, 20)        ;; a level, in tiles
+val TILE         = 20
+val LVL_W, LVL_H = (COLS*TILE, ROWS*TILE)
+
+pico.open &[
+    title = "Dark Blue (Atmos)",
+    dim   = ['!', w=600, h=400],
+]
+
+val BLUE = &[r=0, g=162, b=255]
+val NONE = &[r=0, g=0, b=0, a=0]
+
+pin map = pico.layer.empty <- [
+    up   = pico.layer.world,
+    dim  = ['#', w=COLS, h=ROWS],
+    tile = ['!', w=TILE, h=TILE],
+]
+pin actors = pico.layer.empty <- [
+    up    = pico.layer.world,
+    clear = true,
+    dim   = ['!', w=LVL_W, h=LVL_H],
+]
+pico.set.layer(map)
+pico.set.effect <- [color=BLUE]
+pico.set.pencil &[
+    color = :white,
+    text  = [font="media/Arial.ttf"],
+]
+pico.set.layer(actors)
+pico.set.effect <- [color=NONE]
+pico.set.layer(pico.layer.world)
+
+var SOUND = true
+
+func play (path) {
+    if SOUND {
+        pico.output.sound(path)
+    }
+}
+
+func tile (lvl, x, y) {
+    val col = math.floor(x / TILE)
+    val row = math.floor(y / TILE)
+    if col < 0 || col >= COLS || row < 0 || row >= ROWS {
+        return '.'
+    }
+    (lvl.map[row])[col]
+}
+
+;; is there a tile `c` inside the rectangle?
+func hit (lvl, x, y, w, h, c) {
+    loop i in 3 {
+        val px = match i { 0 => x ; 1 => x + (w/2) ; 2 => x + w - 1 }
+        if tile(lvl, px, y) == c || tile(lvl, px, y + (h/2)) == c || tile(lvl, px, y + h - 1) == c {
+            return true
+        }
+    }
+    false
+}
+
+func grounded (lvl, r) {
+    val y = r.y + r.h
+    tile(lvl, r.x, y) == '#' || tile(lvl, r.x + (r.w/2), y) == '#' || tile(lvl, r.x + r.w - 1, y) == '#'
+}
+
+pin plr = pico.layer.images &[
+    path  = "media/player3.png",
+    sheet = ['#', w=2, h=1],
+]
+task Player (lvl) {
+    val SPEED = 300
+    set pub.rect = ['!', x=lvl.player.x, y=lvl.player.y, w=24, h=30, anchor=:NW]
+    set pub.rot  = [angle=0]
+    var vx  = 0
+    var vy  = 0
+    var dir = 1
+
+    watching :died {
+        par {
+            watching :won {
+                loop us on :clock {
+                    val dt = us / 1s
+
+                    val x = math.clamp(pub.rect.x + (vx * dir * dt), 0, LVL_W - pub.rect.w)
+                    if !hit(lvl, x, pub.rect.y, pub.rect.w, pub.rect.h, '#') {
+                        set pub.rect.x = x
+                    }
+
+                    set vy += 800 * dt
+                    val y = math.clamp(pub.rect.y + (vy * dt), 0, LVL_H - pub.rect.h)
+                    if hit(lvl, pub.rect.x, y, pub.rect.w, pub.rect.h, '#') => set vy = 0 => set pub.rect.y = y
+                }
+            }
+        } with {
+            loop evt on :key.dn until it.key == :Arrow.Left || it.key == :Arrow.Right {
+                set vx  = SPEED
+                set dir = if evt.key == :Arrow.Left => -1 => 1
+            }
+        } with {
+            loop on :key.up until it.key == :Arrow.Left || it.key == :Arrow.Right {
+                set vx = 0
+            }
+        } with {
+            loop on :key.dn &[key=:Arrow.Up] {
+                watching 120ms {                ;; pressed a bit before the ground
+                    if !grounded(lvl, pub.rect) {
+                        await :clock until grounded(lvl, pub.rect)
+                    }
+                    play("media/jump.wav")
+                    set vy = -480
+                }
+            }
+        } with {
+            loop on :key.up &[key=:Arrow.Up] {  ;; released: a shorter jump
+                if vy < 0 {
+                    set vy = vy * 0.6
+                }
+            }
+        } with {
+            loop on :draw {
+                val l = plr[if vx == 0 => 0 => 1]
+                pico.set.layer(l)
+                pico.set.effect <- [
+                    flip   = (if dir < 0 => :horizontal => :none),
+                    rotate = [angle=pub.rot.angle//1, anchor=:C],
+                ]
+                pico.set.layer(actors)
+                pico.output.draw.layer(l, pub.rect)
+                pico.set.layer(pico.layer.world)
+            }
+        }
+    }
+}
+
+pin coin = pico.layer.image &[path="media/coin.png"]
+task Coin (x0, y0) {
+    set pub.rect = ['!', x=x0, y=y0, w=TILE, h=TILE]
+    watching :hit {
+        par {
+            loop {
+                await tween.to(pub.rect, [y=y0+5], 300)
+                await tween.to(pub.rect, [y=y0], 300)
+            }
+        } with {
+            loop on :draw {
+                pico.set.layer(actors)
+                pico.output.draw.layer(coin, pub.rect)
+                pico.set.layer(pico.layer.world)
+            }
+        }
+    }
+    play("media/coin.wav")
+}
+
+task Collected (x0, y0) {
+    pin rect = ['!', x=x0, y=y0, w=TILE, h=TILE]
+    par :any {
+        await tween.to(rect, &[w=1, h=1], 300)
+    } with {
+        loop on :draw {
+            pico.set.layer(actors)
+            pico.output.draw.layer(coin, rect)
+            pico.set.layer(pico.layer.world)
+        }
+    }
+}
+
+pin enemy = pico.layer.image &[path="media/enemy.png"]
+;; goes back and forth along `axis`: `:h` or `:v`
+task Enemy (x0, y0, axis, lvl) {
+    set pub.rect = ['!', x=x0, y=y0, w=TILE, h=TILE]
+    val R = TILE / 2
+    var dir = 1
+
+    par {
+        loop us on :clock {
+            val ds   = (100 * us * dir) / 1s
+            val x, y = match axis {
+                :h => (pub.rect.x + ds, pub.rect.y)
+                :v => (pub.rect.x, pub.rect.y + ds)
+            }
+            if hit(lvl, x-R, y-R, TILE, TILE, '#') || x < R || x > LVL_W-R || y < R || y > LVL_H-R {
+                set dir = -dir
+            } else {
+                set pub.rect.x = x
+                set pub.rect.y = y
+            }
+        }
+    } with {
+        loop on :draw {
+            pico.set.layer(actors)
+            pico.output.draw.layer(enemy, pub.rect)
+            pico.set.layer(pico.layer.world)
+        }
+    }
+}
+
+func draw_map (lvl) {
+    pico.set.layer(map)
+    pico.output.clear()
+    loop i, row in lvl.map {
+        loop j in COLS {
+            match row[j] {
+                'x'  => pico.output.draw.layer(enemy, ['#', x=j+1, y=i+1, w=1, h=1])
+                '#'  => pico.output.draw.rect(['#', x=j+1, y=i+1, w=1, h=1])
+                else => nil
+            }
+        }
+    }
+    loop _, l in lvl.labels {
+        pico.output.draw.text(l.text, ['!', x=l.x, y=l.y, h=25])
+    }
+    pico.set.layer(pico.layer.world)
+}
+
+;; evaluates to whether the player gets all coins, or else dies
+task Level (lvl) {
+    pin player  = spawn Player(lvl)
+    pin coins   = tasks()
+    pin enemies = tasks()
+    pin effects = tasks()
+    loop _, c in lvl.coins {
+        spawn @coins Coin(c.x, c.y)
+    }
+    loop _, e in lvl.enemies {
+        spawn @enemies Enemy(e.x, e.y, e.axis, lvl)
+    }
+
+    par :any {
+        await player
+        play("media/dead.wav")
+        false
+    } with {
+        await :all coins
+        play("media/yeah.mp3")
+        emit @player :won
+        await tween.to(player.rot, &[angle=360], 600)
+        true
+    } with {
+        loop on :clock {
+            loop c in coins {
+                if pico.vs.rect.rect(player.rect, c.rect) {
+                    spawn @effects Collected(c.rect.x, c.rect.y)
+                    emit @c :hit
+                }
+            }
+            if hit(lvl, player.rect.x, player.rect.y, player.rect.w, player.rect.h, 'x') {
+                emit @player :died
+            }
+            loop e in enemies {
+                if pico.vs.rect.rect(player.rect, e.rect) {
+                    emit @player :died
+                }
+            }
+        }
+    } with {
+        ;; the camera
+        pin src = ['!', x=0, y=0, w=W, h=H, anchor=:NW]
+        loop on :draw {
+            set src.x = math.clamp(player.rect.x + (player.rect.w/2) - (W/2), 0, LVL_W - W)
+            pico.set.layer(map)
+            pico.set.scene([source=src])
+            pico.set.layer(actors)
+            pico.set.scene([source=src])
+            pico.set.layer(pico.layer.world)
+        }
+    }
+}
+
+task Play () {
+    var deaths = 0
+    play("media/music.wav")
+    loop _, lvl in LEVELS {
+        draw_map(lvl)
+        loop {
+            val won = await Level(lvl)
+            until won
+            set deaths += 1
+        }
+    }
+    deaths
+}
+
+;; the screens before and after the game: `menu` covers the game, and `label`
+;; is for the texts, which swing and appear with `fade`
+func screen (color) {
+    val l = pico.layer.empty <- [
+        up    = pico.layer.world,
+        clear = true,
+        dim   = ['!', w=W, h=H],
+    ]
+    pico.set.layer(l)
+    pico.set.effect <- [color=color]
+    pico.set.pencil &[
+        color = :white,
+        text  = [font="media/Arial.ttf"],
+    ]
+    pico.set.layer(pico.layer.world)
+    l
+}
+
+task Swing (label, fade) {
+    pin rot = [angle=0]
+    par {
+        loop {
+            await tween.to(rot, &[angle=2], 500)
+            await tween.to(rot, &[angle=-2], 500)
+        }
+    } with {
+        loop on :draw {
+            pico.set.layer(label)
+            pico.set.effect <- [
+                alpha  = fade.alpha//1,
+                rotate = [angle=rot.angle//1, anchor=:C],
+            ]
+            pico.set.layer(pico.layer.world)
+        }
+    }
+}
+
+pin sound = pico.layer.images &[
+    path  = "media/sound4.png",
+    sheet = ['#', w=1, h=2],
+]
+task Menu () {
+    val ICON  = &['%', x=0.9, y=0.125, w=0.045, h=0.055]
+    pin menu  = screen(BLUE)
+    pin label = screen(NONE)
+    pin logo  = ['%', x=0.5, y=-0.375]
+    pin fade  = [alpha=0]
+
+    watching :key.dn &[key=:Arrow.Up] {
+        par {
+            await tween.to(logo, &[y=0.375], 1000, easing.Bounce.Out)
+            await tween.to(fade, &[alpha=255], 500)
+        } with {
+            await Swing(label, fade)
+        } with {
+            loop on :mouse.button.dn until pico.vs.pos.rect(pico.layer.window, it, nil, ICON) {
+                set SOUND = !SOUND
+            }
+        } with {
+            loop on :draw {
+                val icon = sound[if SOUND => 0 => 1]
+                pico.set.layer(icon)
+                pico.set.effect <- [alpha=fade.alpha//1]
+                pico.set.layer(label)
+                pico.output.draw.text("press the UP arrow key to start") <- &['!', x=300, y=350, h=25]
+                pico.set.layer(menu)
+                pico.output.draw.image("media/logo2.png", logo)
+                pico.output.draw.layer(icon, ICON)
+                pico.set.layer(pico.layer.world)
+            }
+        }
+    }
+}
+
+task End (deaths) {
+    pin menu    = screen(BLUE)
+    pin label   = screen(NONE)
+    pin success = ['%', x=0.5, y=0.38, w=0.01, h=0.01]
+    pin fade    = [alpha=0]
+    val txt     = to.stringf("you died_%d_times", deaths)
+
+    watching :key.dn &[key=:Arrow.Up] {
+        par {
+            await tween.to(success, &[w=0.7, h=0.25], 1000, easing.Bounce.Out)
+            await tween.to(fade, &[alpha=255], 500)
+        } with {
+            await Swing(label, fade)
+        } with {
+            loop on :draw {
+                pico.set.layer(label)
+                pico.output.draw.text(txt) <- &['!', x=300, y=230, h=25]
+                pico.output.draw.text("press the UP arrow key to restart") <- &['!', x=300, y=270, h=25]
+                pico.set.layer(menu)
+                pico.output.draw.image("media/success2.png", success)
+                pico.set.layer(pico.layer.world)
+            }
+        }
+    }
+}
+
+await Menu()
+loop {
+    val total = await Play()
+    await End(total)
+    set SOUND = true
+}

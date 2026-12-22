@@ -18,8 +18,8 @@ mkdir -p "$OUT"
 gcc -shared -fPIC -O1 -o "$OUT/sound.so" tst/sound.c -ldl || exit 1
 
 one () {
-    . "$ROOT/tst/scripts/$1.sh"     # ROCKS, FRAMES, KEYS, MOUSE,
-    local g=$1 d=$OUT/$1
+    . "$ROOT/tst/scripts/$1.sh"     # ROCKS, FRAMES, KEYS, MOUSE, ...
+    local g=${1%%-*} d=$OUT/$1      # <game>-<variant>
     rm -rf "$d"; mkdir -p "$d/ref" "$d/new" "$d/src/$g"
     local step=${STEP:-10}
     shots () { for ((f=step; f<=FRAMES; f+=step)); do printf '%s:%s/%s.png,' $f "$1" $f; done; }
@@ -27,10 +27,14 @@ one () {
     export SEED=${SEED:-1}
     [ $ROCKS = 0.7 ] && export TEXT=${TEXT:-font}   # see ref.lua
 
-    # the original, unchanged
-    local r=$REF/rocks-$ROCKS
+    # the original, unchanged, but for the initial state that a variant sets
+    local r=$REF/rocks-$ROCKS o=$REF/atmos-lessmilk/$g
+    if [ -n "$SED_REF" ]; then
+        cp -r "$o" "$d/orig"; o=$d/orig
+        sed -i "$SED_REF" "$o/main.atm"
+    fi
     (
-        cd "$REF/atmos-lessmilk/$g" || exit
+        cd "$o" || exit
         export PICO_ATM_SHOT=$(shots "$d/ref") SOUND_LOG=$d/ref/sound.log
         export LUA_PATH="$r/share/lua/5.4/?.lua;$r/share/lua/5.4/?/init.lua;;"
         export LUA_CPATH="$r/lib/lua/5.4/?.so;;"
@@ -43,6 +47,7 @@ one () {
     ln -s "$ROOT/$g/media" "$d/src/$g/media"
     ln -s "$ROOT/lib" "$d/src/lib"
     sed -i "s/math\.randomseed()/math.randomseed($SEED)/" "$d/src/$g/main.atm"
+    [ -n "$SED_NEW" ] && sed -i "$SED_NEW" "$d/src/$g/main.atm"
     (
         cd "$d/src/$g" || exit
         "$ATMOS" --env="$(dirname "$ATMOS")/../env-pico/" --emit=exe:./x main &&
@@ -51,9 +56,9 @@ one () {
     ) > "$d/new.log" 2>&1
     wait
     local s; for s in ref new; do
-        [ -e "$d/$s/sound.log" ] || { echo "$g: $s failed: $(grep -v iCCP "$d/$s.log" | head -5 | cut -c1-400)" > "$d/result"; return; }
+        [ -e "$d/$s/sound.log" ] || { echo "$1: $s failed: $(grep -v iCCP "$d/$s.log" | head -5 | cut -c1-400)" > "$d/result"; return; }
     done
-    echo "$g: $(python3 "$ROOT/tst/diff.py" "$d/ref" "$d/new" $V 2>&1 | tail -n 40)" > "$d/result"
+    echo "$1: $(python3 "$ROOT/tst/diff.py" "$d/ref" "$d/new" $V 2>&1 | tail -n 40)" > "$d/result"
     grep -v "iCCP" "$d/new.log" | head -5 | cut -c1-400 >> "$d/result"
     grep -v "iCCP" "$d/ref.log" | head -5 | cut -c1-400 >> "$d/result"
 }
