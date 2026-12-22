@@ -1,7 +1,7 @@
 # Shared tasks, analogous to those of Phaser
 
-Status: `Run/engine.atm` has `Tween`, `Move`, and `Collisions`, with the minimum that
-`Run` needs. No game uses them yet, `Run` included.
+Status: `Run/engine.atm` has `Tween`, `Move`, `Animate`, and `Collisions`, with
+the minimum that `Run` needs. No game uses them yet, `Run` included.
 Waits for the author to finish the review of `Run`.
 
 ## Goal
@@ -128,6 +128,32 @@ watching :key.up [key=evt.key] {
   the game, with `math.clamp`, in a `loop on :clock` after `Move`.
 - Criterion of the author: a task is for a behavior that is abstract enough,
   not for fewer lines; except for code that is trivial and does not repeat.
+- Tried in a copy of `Run`: 400/400 frames equal.
+
+## Animate
+
+Sets `obj.frame` to each of `frames`, a list of indexes, for `dur` each, again
+and again, until it is aborted (`animations.play`, always with repetition in the
+originals).
+
+```
+task Animate (obj, frames, dur) {
+    loop {
+        loop _, f in frames {
+            set obj.frame = f
+            await(dur)
+        }
+    }
+}
+```
+
+```
+await engine.Animate(pub, &[0, 1], 200ms)           ;; the enemy of Run
+```
+
+- `dur` is the time of each frame, not of the cycle.
+- It does not depend on the velocity: in Phaser too the two are independent.
+- The player of `Run` stays out: its frame changes at each key, not in time.
 - Tried in a copy of `Run`: 400/400 frames equal.
 
 ## Collisions

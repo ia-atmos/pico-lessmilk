@@ -26,6 +26,17 @@ task Move (obj, vel) {
     }
 }
 
+;; Sets `obj.frame` to each of `frames`, a list of indexes, for `dur` each, again
+;; and again, until it is aborted.
+task Animate (obj, frames, dur) {
+    loop {
+        loop _, f in frames {
+            set obj.frame = f
+            await(dur)
+        }
+    }
+}
+
 ;; Emits `:collided` to each two tasks, one of `as` and one of `bs`, whose
 ;; `rect` touch, with the other as a value. Each side is a list of groups, and a
 ;; group is a pool, or a list of tasks.
@@ -46,4 +57,9 @@ task Collisions (as, bs) {
     }
 }
 
-[Tween=Tween, Move=Move, Collisions=Collisions]
+[
+    Tween      = Tween,
+    Move       = Move,
+    Animate    = Animate,
+    Collisions = Collisions,
+]
