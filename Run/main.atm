@@ -12,11 +12,11 @@ pico.set.pencil &[
     text  = [font="media/Arial.ttf"],
 ]
 
-pin robot_layers = pico.layer.images &[
+pin player_layers = pico.layer.images &[
     path  = "media/player.png",
     sheet = ['#', w=2, h=4],
 ]
-task Robot () {
+task Player () {
     set pub.rect = ['%', x=0.5, y=0.5, w=0.057, h=0.068]
     var frame = 2
 
@@ -54,7 +54,7 @@ task Robot () {
             }
         } with {
             loop on :draw {
-                pico.output.draw.layer(robot_layers[frame], pub.rect)
+                pico.output.draw.layer(player_layers[frame], pub.rect)
             }
         }
     }
@@ -109,7 +109,7 @@ task Enemy (x0, y0, xf, yf, kind) {
     }
 }
 
-task End (score) {
+task Over (score) {
     pin txt = pico.layer.text <- [
         dim  = ['!', h=30],
         text = "Score: " ++ to.string(score),
@@ -126,7 +126,7 @@ task End (score) {
 
 task Play () {
     pin enemies = tasks(30)
-    pin player = spawn Robot()
+    pin player = spawn Player()
     var score = 0
 
     spawn {
@@ -197,5 +197,5 @@ task Play () {
 
 loop {
     val score = await Play()
-    await End(score)
+    await Over(score)
 }
