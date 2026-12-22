@@ -14,6 +14,29 @@ task Sprite (obj, layers) {
     }
 }
 
+;; Draws `obj.text` at `obj.rect`, whose `h` is the height of the font, with
+;; `obj.alpha`, if it has one. To change the text: `emit @t :text, "..."`.
+task Text (obj) {
+    loop {
+        pin layer = pico.layer.text <- [
+            dim  = ['%', h=obj.rect.h],
+            text = obj.text,
+        ]
+        val _, _, text = watching :text {
+            loop on :draw {
+                if obj.alpha {
+                    pico.set.layer(layer)
+                    pico.set.effect <- [alpha=obj.alpha//1]
+                    pico.set.layer(pico.layer.world)
+                }
+                pico.output.draw.layer(layer)
+                    <-- ['%', x=obj.rect.x, y=obj.rect.y]
+            }
+        }
+        set obj.text = text
+    }
+}
+
 ;; Takes the fields of `obj` that `dst` has, from their current values to those
 ;; of `dst`, in `dur`.
 task Tween (obj, dst, dur) {
@@ -76,6 +99,7 @@ task Collisions (as, bs) {
 
 [
     Sprite     = Sprite,
+    Text       = Text,
     Tween      = Tween,
     Move       = Move,
     Animate    = Animate,

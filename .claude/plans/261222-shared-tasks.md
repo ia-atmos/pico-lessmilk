@@ -1,6 +1,6 @@
 # Shared tasks, analogous to those of Phaser
 
-Status: `Run/kit.atm` has `Sprite`, `Tween`, `Move`, `Animate`, and
+Status: `Run/kit.atm` has `Sprite`, `Text`, `Tween`, `Move`, `Animate`, and
 `Collisions`, with the minimum that `Run` needs. No game uses them yet, `Run` included.
 The name is `kit`, decided by the author: `val kit = import "kit.atm"`.
 Waits for the author to finish the review of `Run`.
@@ -91,6 +91,47 @@ await kit.Sprite(pub, kind.layers)               ;; the enemy, with pub.angle
   to draw on that is not the world. They come with the first game that needs
   them.
 - Tried in a copy of `Run`: 400/400 frames equal.
+
+## Text
+
+Draws `obj.text` at `obj.rect`, with `obj.alpha`, if it has one (`add.text`).
+
+```
+task Text (obj) {
+    loop {
+        pin layer = pico.layer.text <- [
+            dim  = ['%', h=obj.rect.h],
+            text = obj.text,
+        ]
+        val _, _, text = watching :text {
+            loop on :draw {
+                if obj.alpha {
+                    pico.set.layer(layer)
+                    pico.set.effect <- [alpha=obj.alpha//1]
+                    pico.set.layer(pico.layer.world)
+                }
+                pico.output.draw.layer(layer)
+                    <-- ['%', x=obj.rect.x, y=obj.rect.y]
+            }
+        }
+        set obj.text = text
+    }
+}
+```
+
+```
+pin label = spawn kit.Text([text="score:0", rect=['%', x=0.2, y=0.1, h=0.074]])
+emit @label :text, "score:" ++ to.string(score)     ;; label.content = ...
+```
+
+- The text changes by the event, and not by `set obj.text`: the layer of the
+  old text is released, and a new one is made.
+- `rect.h` is the height of the font, as in `pico.output.draw.text`, and not of
+  the image, which is some 13% higher. So it draws with no `h`.
+- `rect` is in `'%'`, and anchored at its center.
+- Tried in a copy of `Run`: the score and the end are equal. The hint has 0.9% of
+  the pixels different: its font has 20 pixels, as in the original, and not 25
+  that shrink, as in the port.
 
 ## Tween
 
