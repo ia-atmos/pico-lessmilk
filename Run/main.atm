@@ -14,10 +14,23 @@ pico.set.pencil &[
     text  = [font="media/Arial.ttf"],
 ]
 
-pin player_layers = pico.layer.images &[
-    path  = "media/player.png",
-    sheet = ['#', w=2, h=4],
+pin sprites = [
+    player = pico.layer.images &[
+        path  = "media/player.png",
+        sheet = ['#', w=2, h=4],
+    ],
+    enemies = [
+        pico.layer.images &[
+            path  = "media/enemy1.png",
+            sheet = ['#', w=2, h=1],
+        ],
+        pico.layer.images &[
+            path  = "media/enemy2.png",
+            sheet = ['#', w=2, h=1],
+        ],
+    ],
 ]
+
 task Player () {
     set pub.rect = ['%', x=0.5, y=0.5, w=0.057, h=0.068]
     set pub.frame = 2
@@ -26,7 +39,7 @@ task Player () {
         y = [pub.rect.h/2, 1 - (pub.rect.h/2)],
     ]
 
-    spawn kit.Sprite(pub, player_layers)
+    spawn kit.Sprite(pub, sprites.player)
     watching :collided {
         par {
             loop {
@@ -59,23 +72,9 @@ task Player () {
     }
 }
 
-pin ENEMIES = [
-    [
-        w      = 0.09,
-        h      = 0.1,
-        layers = pico.layer.images &[
-            path  = "media/enemy1.png",
-            sheet = ['#', w=2, h=1],
-        ],
-    ],
-    [
-        w      = 0.08,
-        h      = 0.1,
-        layers = pico.layer.images &[
-            path  = "media/enemy2.png",
-            sheet = ['#', w=2, h=1],
-        ],
-    ],
+val ENEMIES = [
+    [w=0.09, h=0.1, layers=sprites.enemies[0]],
+    [w=0.08, h=0.1, layers=sprites.enemies[1]],
 ]
 task Enemy (x0, y0, xf, yf, kind) {
     set pub.rect = ['%', x=x0, y=y0, w=kind.w, h=kind.h]
