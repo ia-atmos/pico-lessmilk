@@ -1,0 +1,439 @@
+import iter, math, to
+
+val easing = import "../lib/easing.atm"
+val tween  = import "../lib/tween.atm"
+
+pico.open &[
+    title = "Princess Quest (Atmos)",
+    dim   = ['!', w=450, h=600],
+]
+math.randomseed()
+
+pico.set.effect &[color=[r=163, g=185, b=255]]
+pico.set.pencil &[
+    color = :white,
+    text  = [font="media/Arial.ttf"],
+]
+
+var SOUND = true
+var CAM   = 0           ;; the top of the screen: goes up, to the negatives
+
+func play (path) {
+    if SOUND {
+        pico.output.sound(path)
+    }
+}
+
+func over (evt, rect) {
+    pico.vs.pos.rect(pico.layer.window, evt, nil, rect)
+}
+
+;; `rect` as the camera sees it
+func seen (rect) {
+    ['%', x=rect.x, y=rect.y-CAM, w=rect.w, h=rect.h, anchor=rect.anchor]
+}
+
+pin heart = pico.layer.image &[path="media/heart.png"]
+task Particle (x0, y0, vx, vy0) {
+    pin rect  = ['%', x=x0, y=y0, w=0.06, h=0.04]
+    var vy    = vy0
+    var angle = math.random() * 360
+    val spin  = math.random(90, 361)
+
+    watching 500ms {
+        par {
+            loop us on :clock {
+                val dt = us / 1s
+                set vy += 0.2 * dt
+                set rect.x += vx * dt
+                set rect.y += vy * dt
+                set angle += spin * dt
+            }
+        } with {
+            loop on :draw {
+                pico.set.layer(heart)
+                pico.set.effect <- [rotate=[angle=(angle//1)%360, anchor=:C]]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(heart, seen(rect))
+            }
+        }
+    }
+}
+
+val PRINCESS = &[w=0.11, h=0.12]
+
+task Squash (rect) {
+    await tween.to(rect, [w=PRINCESS.w*1.3, h=PRINCESS.h*0.7], 150)
+    set rect.w = PRINCESS.w
+    set rect.h = PRINCESS.h
+}
+
+task Walk (rect, dir) {
+    loop us on :clock {
+        val x = rect.x + ((dir * 0.625 * us) / 1s)
+        set rect.x = math.clamp(x, rect.w/2, 1 - (rect.w/2))
+    }
+}
+
+pin princess = pico.layer.images &[
+    path  = "media/princess.png",
+    sheet = ['#', w=2, h=1],
+]
+;; jumps by herself on the floor at `y0`; the player moves her, if `moves`
+task Princess (x0, y0, moves) {
+    val JUMP  = -0.85
+    set pub.rect = ['%', x=x0, y=y0, w=PRINCESS.w, h=PRINCESS.h, anchor=:S]
+    set pub.vy   = JUMP
+    pin party = tasks(100)
+    var floor = y0
+    var frame = 1
+    var flip  = :none
+
+    par :any {
+        loop us on :clock {
+            val dt = us / 1s
+            if pub.rect.y < floor {
+                set pub.vy += 1.2 * dt
+            }
+            set pub.rect.y += pub.vy * dt
+            if pub.rect.y >= floor {
+                set pub.rect.y = floor
+                await Squash(pub.rect)
+                set pub.vy = JUMP
+            }
+        }
+    } with {
+        watching :spike {
+            par {
+                if moves {
+                    loop evt on :key.dn until it.key == :Arrow.Left || it.key == :Arrow.Right {
+                        val dir = if evt.key == :Arrow.Left => -1 => 1
+                        set flip  = if dir < 0 => :horizontal => :none
+                        set frame = 0
+                        watching :key.up [key=evt.key] {
+                            await Walk(pub.rect, dir)
+                        }
+                        set frame = 1
+                    }
+                }
+            } with {
+                if moves {
+                    loop evt on :mouse.button.dn {
+                        val dir = if evt.x/450 > pub.rect.x => 1 => -1
+                        set flip  = if dir < 0 => :horizontal => :none
+                        set frame = 0
+                        watching :mouse.button.up {
+                            await Walk(pub.rect, dir)
+                        }
+                        set frame = 1
+                    }
+                }
+            } with {
+                loop _, y on :land {
+                    set pub.rect.y = y
+                    set pub.vy = JUMP
+                    play("media/jump.wav")
+                    await Squash(pub.rect)
+                }
+            } with {
+                loop {
+                    ::normal::
+                    await :heart
+                    set pub.vy = -2
+                    play("media/heart.wav")
+                    ::boost::
+                    watching :clock until pub.vy >= -0.35 {
+                        loop {
+                            loop in 3 {
+                                val vx = (math.random() - 0.5) * 0.2
+                                val vy = (math.random() - 0.5) * 0.2
+                                spawn @party Particle(pub.rect.x + ((math.random() - 0.5) * 0.1), pub.rect.y, vx, vy)
+                            }
+                            await 50ms
+                        }
+                    }
+                }
+            }
+        }
+        play("media/hit.wav")
+        set pub.vy = -0.5
+        await false
+    } with {
+        loop on :draw {
+            pico.set.layer(princess[frame])
+            pico.set.effect <- [flip=flip]
+            pico.set.layer(pico.layer.world)
+            pico.output.draw.layer(princess[frame], seen(pub.rect))
+        }
+    } with {
+        await :clock until CAM < 0
+        set floor = 1.5                 ;; the ground is out of the screen
+        await :clock until (pub.rect.y - pub.rect.h) - CAM > 1
+    }
+}
+
+;; `kind` is `:plain`, `:moving`, `:spike`, or `:heart`
+task Platform (x0, y0, kind) {
+    set pub.rect = ['%', x=x0, y=y0, w=0.19, h=0.053, anchor=:NW]
+
+    ;; what comes with the platform
+    val path = match kind {
+        :spike => "media/spike.png"
+        :heart => "media/heart.png"
+        else   => nil
+    }
+    if path != nil {
+        val dim = pico.get.image(path, '%')
+        val y   = if kind == :spike => y0 + (1.5*pub.rect.h) => y0
+        set pub.extra = ['%', x=x0+(pub.rect.w/2), y=y, w=dim.w, h=dim.h, anchor=:S]
+    }
+
+    watching :clock until pub.rect.y - CAM > 1 {
+        par {
+            if kind == :moving {
+                var dir = if math.random(2) == 0 => -1 => 1
+                loop us on :clock {
+                    if pub.rect.x <= 0 || pub.rect.x + pub.rect.w >= 1 {
+                        set dir = -dir
+                    }
+                    val x = pub.rect.x + ((dir * 0.25 * us) / 1s)
+                    set pub.rect.x = math.clamp(x, 0, 1 - pub.rect.w)
+                }
+            }
+        } with {
+            loop on :draw {
+                pico.output.draw.image("media/platform.png", seen(pub.rect))
+                if path != nil {
+                    pico.output.draw.image(path, seen(pub.extra))
+                }
+            }
+        }
+    }
+}
+
+task Cloud (y0) {
+    pin rect = ['%', x=math.random(), y=y0, w=0.26, h=0.12, anchor=:NW]
+    val dir  = if math.random(2) == 0 => 1 => -1
+    par :any {
+        loop us on :clock {
+            set rect.x += (dir * 0.0167 * us) / 1s
+            until rect.x + rect.w < 0 || rect.x > 1 || rect.y - CAM > 1
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.image("media/cloud.png", seen(rect))
+        }
+    }
+}
+
+task Swing (rot, ms) {
+    loop {
+        await tween.to(rot, &[angle=2], ms)
+        await tween.to(rot, &[angle=-2], ms)
+    }
+}
+
+pin sound = pico.layer.images &[
+    path  = "media/mute.png",
+    sheet = ['#', w=1, h=2],
+]
+task Menu () {
+    val ICON = &['%', x=0.9, y=0.08, w=0.06, h=0.03]
+    pin start = pico.layer.text &[
+        dim  = ['!', h=25],
+        text = "press the UP arrow key to start",
+    ]
+    pin rot      = [angle=0]
+    pin platform = spawn Platform(0.405, 0.675, :plain)
+    pin player   = spawn Princess(0.5, 0.675, false)
+
+    par :any {
+        await Swing(rot, 250)
+    } with {
+        loop on :mouse.button.dn until over(it, ICON) {
+            set SOUND = !SOUND
+        }
+    } with {
+        loop on :draw {
+            pico.set.layer(start)
+            pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
+            pico.set.layer(pico.layer.world)
+            pico.output.draw.layer(start) <- &['%', x=0.5, y=0.9]
+            pico.output.draw.text("Princess Quest") <- &['%', x=0.5, y=0.08, w=0.6, h=0.07]
+            pico.output.draw.text("help the princess go as high as possible") <- &['%', x=0.5, y=0.15, w=0.8, h=0.04]
+            pico.output.draw.layer(sound[if SOUND => 0 => 1], ICON)
+        }
+    } with {
+        await :key.dn &[key=:Arrow.Up]
+    } with {
+        await :mouse.button.dn until !over(it, ICON)
+    }
+}
+
+task Dead (score, best) {
+    play("media/dead.wav")
+
+    pin restart = pico.layer.text &[
+        dim  = ['!', h=25],
+        text = "press the UP arrow key to restart",
+    ]
+    pin txt_score = pico.layer.text <- [
+        dim  = ['!', h=33],
+        text = "your score:" ++ to.string(score),
+    ]
+    pin txt_best = pico.layer.text <- [
+        dim  = ['!', h=33],
+        text = "best score:" ++ to.string(best),
+    ]
+    pin rot   = [angle=0]
+    pin zoom  = ['%', x=0.5, y=1.4, w=0.5, h=0.4]
+    pin taunt = ['%', x=0.5, y=1.1, h=0.05]
+
+    watching <:key.dn &[key=:Arrow.Up] || :mouse.button.dn> {
+        par {
+            await tween.to(taunt, &[y=0.5], 2000, easing.Bounce.Out)
+        } with {
+            await tween.to(zoom, &[y=0.8], 2000, easing.Bounce.Out)
+        } with {
+            await Swing(rot, 500)
+        } with {
+            loop on :draw {
+                pico.set.layer(restart)
+                pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.text("oh no, you died") <- &['%', x=0.5, y=0.075, h=0.07]
+                pico.output.draw.layer(txt_score) <- &['%', x=0.5, y=0.175]
+                pico.output.draw.layer(txt_best) <- &['%', x=0.5, y=0.225]
+                pico.output.draw.layer(restart) <- &['%', x=0.5, y=0.3]
+                pico.output.draw.text("I'm sure you can do better!", taunt)
+                pico.output.draw.image("media/princess_zoom.png", zoom)
+            }
+        }
+    }
+}
+
+;; what may come next, as the score grows:
+;;  1: two platforms, 2: one, 3: a moving one, 4: a spike, 5: a heart
+func level (score) {
+    ifs {
+        score < 250  => &[1, 1, 1, 1, 2, 2, 2, 3, 5, 5]
+        score < 500  => &[1, 1, 2, 2, 2, 3, 3, 4, 4, 5]
+        score < 1000 => &[1, 2, 2, 3, 3, 3, 4, 4, 4, 5]
+        score < 2000 => &[1, 2, 3, 3, 3, 4, 4, 4, 4, 5]
+        score < 3000 => &[2, 3, 3, 3, 4, 4, 4, 4, 4, 5]
+        else         => &[2, 3, 3, 4, 4, 4, 4, 4, 4, 4]
+    }
+}
+
+task Game () {
+    val GROUND = &['%', x=0, y=0.905, w=1, h=0.095, anchor=:NW]
+    pin clouds    = tasks(6)
+    pin platforms = tasks(15)
+    pin spikes    = tasks(5)
+    pin hearts    = tasks(3)
+    pin player    = spawn Princess(0.65, 0.905, true)
+    var score     = 0
+
+    spawn @clouds Cloud(0.5)
+    spawn @clouds Cloud(0.83)
+    spawn @platforms Platform(0.2, 0.75, :plain)
+    spawn @platforms Platform(0.42, 0.5, :plain)
+    spawn @platforms Platform(0.625, 0.25, :plain)
+    spawn @platforms Platform(0.625, 0.08, :plain)
+    play("media/music.wav")
+
+    ;; falling over `rect`?
+    val func land (rect) {
+        if player.vy > 0 && player.rect.y < rect.y + rect.h && pico.vs.rect.rect(rect, player.rect) {
+            emit @player :land, rect.y
+        }
+    }
+
+    ;; a new platform above the screen
+    val func new (ts, dy, kind) {
+        spawn @ts Platform(math.random(11, 90) / 100, CAM - dy, kind)
+    }
+
+    par :any {
+        await player
+    } with {
+        loop on :clock {
+            loop p in iter.chain(iter.v(platforms), iter.v(hearts), iter.v(spikes)) {
+                land(p.rect)
+            }
+            land(GROUND)
+            loop p in hearts {
+                if (player ?? ::normal::) && pico.vs.rect.rect(p.extra, player.rect) {
+                    emit @player :heart
+                }
+            }
+            loop p in spikes {
+                if !(player ?? ::boost::) && pico.vs.rect.rect(p.extra, player.rect) {
+                    emit @player :spike
+                }
+            }
+        }
+    } with {
+        var next_cloud    = 0.083
+        var next_platform = 0.015
+        loop on :clock {
+            set CAM = math.min(CAM, player.rect.y - 0.5)
+            val s = (-CAM * 60) // 1
+            if s != score {
+                set score = s
+                emit :score
+            }
+
+            if next_cloud > CAM {
+                spawn @clouds Cloud(CAM - 0.12)
+                set next_cloud -= 0.16 + ((math.random(33) + 1) / 100)
+            }
+
+            if next_platform > CAM {
+                match math.random(level(score)) {
+                    1 => {
+                        new(platforms, 0.05, :plain)
+                        new(platforms, 0.05, :plain)
+                    }
+                    2 => new(platforms, 0.05, :plain)
+                    3 => new(platforms, 0.05, :moving)
+                    4 => {
+                        if math.random(3) > 0 {
+                            new(platforms, 0.05, :moving)
+                        } else {
+                            new(platforms, 0.05, :plain)
+                            new(platforms, 0.05, :plain)
+                        }
+                        new(spikes, 0.3, :spike)
+                        set next_platform -= 0.25
+                    }
+                    5 => new(hearts, 0.05, :heart)
+                }
+                set next_platform -= 0.116 + (math.random(80) / 600)
+            }
+        }
+    } with {
+        loop {
+            pin txt = pico.layer.text <- [
+                dim  = ['!', h=30],
+                text = to.string(score),
+            ]
+            watching :score {
+                loop on :draw {
+                    pico.output.draw.image("media/ground.png", seen(GROUND))
+                    pico.output.draw.layer(txt) <- &['%', x=0.05, y=0.035, anchor=:NW]
+                }
+            }
+        }
+    }
+    set CAM = 0
+    score
+}
+
+await Menu()
+var record = 0
+loop {
+    val total = await Game()
+    set record = math.max(record, total)
+    await Dead(total, record)
+}
