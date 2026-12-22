@@ -3,7 +3,7 @@ import iter
 ;; Takes the fields of `obj` that `dst` has, from their current values to those
 ;; of `dst`, in `dur`.
 task Tween (obj, dst, dur) {
-    pin src = [] ++ obj
+    pin src = [] <++ obj
     watching dur {
         var now = 0
         loop us on :clock {
