@@ -74,13 +74,11 @@ task Player () {
 
 val ENEMIES = [
     [
-        w      = 0.09,
-        h      = 0.1,
+        w=0.09, h=0.1,
         sprite = sprites.enemies[0],
     ],
     [
-        w      = 0.08,
-        h      = 0.1,
+        w=0.08, h=0.1,
         sprite = sprites.enemies[1],
     ],
 ]
