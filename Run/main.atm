@@ -127,9 +127,11 @@ task Play () {
             rect  = ['%', x=0.5, y=0.6, h=0.057],
             alpha = 255,
         ]
+
         ::shown::
         spawn kit.Text(hint)
         await :key.dn &[key=:Arrow.Up]
+
         ::fading::
         await kit.Tween(hint, &[alpha=0], 800ms)
     }
