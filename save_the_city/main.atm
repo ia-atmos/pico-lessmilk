@@ -1,0 +1,262 @@
+import data, iter, to
+
+val motion = import "../lib/motion.atm"
+
+val W, H = (500, 500)
+
+pico.open &[
+    title = "Save the City (Atmos)",
+    dim   = ['!', w=500, h=500],
+]
+
+pico.set.effect &[color=[r=230, g=126, b=34]]
+pico.set.pencil &[
+    color = :white,
+    text  = [font="media/Courier.ttf"],
+]
+
+pin SENTENCES = &[
+    "type this sentence to start",
+    "great now keep typing",
+    "save the city from the bomb",
+    "the city is being evacuated right now",
+    "so each keystroke is saving lives",
+    "oh we have zome kommuncation ichues",
+    "can yu styll haer us",
+    "ze bomb iz cosyng interrrfrances",
+    "kip tyipng ur diong a good zob",
+    "yuo svaed allmoost eevrinoe",
+    "quysd skjlij qsiap apzokh z",
+    "faondzakjazhedluyedanljlcquef lol",
+    "- you are not supposed to see this -",
+    " - are you a hacker? - ",
+]
+
+val LETTER = &[w=0.026, y=0.95, h=0.04]
+val CITY   = &['%', x=0.5, y=0.85, w=0.8, h=0.096]
+
+pin city = pico.layer.images &[
+    path  = "media/city.png",
+    sheet = ['#', w=1, h=2],
+]
+pin explosion = pico.layer.image &[path="media/explosion.png"]
+
+;; the letter `j` of a sentence, at `x0`
+task Letter (c, j, x0) {
+    set pub.rect = ['%', x=x0, y=LETTER.y, w=LETTER.w, h=LETTER.h]
+    pin fade = [alpha=0]
+    pin txt  = pico.layer.text <- [
+        dim  = ['!', h=20],
+        text = c,
+    ]
+
+    spawn {
+        await(j * 20ms)
+        await motion.linear(fade, &[alpha=255], 200)
+    }
+
+    par :any {
+        val _, bomb = await :typed
+        pico.output.sound "media/fire.wav"
+        await motion.linear(pub.rect, [x=bomb.x, y=bomb.y], (pub.rect.y - bomb.y) * H * 3)
+    } with {
+        loop on :draw {
+            pico.set.layer(txt)
+            pico.set.effect <- [alpha=fade.alpha//1]
+            pico.set.layer(pico.layer.world)
+            pico.output.draw.layer(txt, pub.rect)
+        }
+    } with {
+        await :hit
+    }
+}
+
+task Bomb () {
+    set pub.rect = ['%', x=0.5, y=-0.04, w=0.088, h=0.144]
+    await :start
+    watching :kill {
+        par {
+            loop us on :clock {
+                set pub.rect.y += (0.18 * us) / 1s
+            }
+        } with {
+            loop on :hit {
+                pico.output.sound "media/hit.wav"
+                await motion.linear(pub.rect, [y=pub.rect.y-0.04], 50)
+            }
+        } with {
+            loop on :draw {
+                pico.output.draw.image("media/bomb.png", pub.rect)
+            }
+        }
+    }
+}
+
+task Instructions () {
+    pin txt1 = pico.layer.text &[
+        dim  = ['!', h=25],
+        text = "use your keyboad",
+    ]
+    pin txt2 = pico.layer.text &[
+        dim  = ['!', h=25],
+        text = "to type the sentence below",
+    ]
+    pin fade = [alpha=255]
+    par :any {
+        await :key.dn [key=(SENTENCES[0])[0]]
+        await motion.linear(fade, &[alpha=0], 500)
+    } with {
+        loop on :draw {
+            pico.set.layer(txt1)
+            pico.set.effect <- [alpha=fade.alpha//1]
+            pico.set.layer(txt2)
+            pico.set.effect <- [alpha=fade.alpha//1]
+            pico.set.layer(pico.layer.world)
+            pico.output.draw.layer(txt1) <- &['%', x=0.5, y=0.3]
+            pico.output.draw.layer(txt2) <- &['%', x=0.5, y=0.35]
+        }
+    }
+}
+
+;; the shake of the screen: goes to `y` in `ms`
+val SHAKE = &[
+    [y=-15,  ms=70],
+    [y=30,   ms=140],
+    [y=-15,  ms=70],
+    [y=-15,  ms=70],
+    [y=30,   ms=140],
+    [y=-15,  ms=70],
+    [y=-7.5, ms=70],
+    [y=30,   ms=140],
+    [y=-7.5, ms=70],
+    [y=0,    ms=70],
+]
+
+task Explosion () {
+    pin rect  = ['%', x=0.5, y=0.9, w=0.24, h=0.011, anchor=:S]
+    pin scene = ['!', x=0, y=0, w=W, h=H, anchor=:NW]
+    par :any {
+        par :all {
+            await motion.linear(rect, &[w=0.8, h=0.38], 700)
+        } with {
+            loop _, s in SHAKE {
+                await motion.linear(scene, [y=s.y], s.ms)
+            }
+        }
+    } with {
+        loop on :clock {
+            pico.set.scene([source=scene])
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.layer(explosion, rect)
+        }
+    }
+}
+
+task Play () {
+    var score = 0
+
+    pin instructions = spawn Instructions()
+    spawn {
+        loop on :draw {
+            pico.output.draw.layer(city[0], CITY)
+        }
+    }
+
+    pin bomb    = spawn Bomb()
+    pin letters = tasks()
+    par :any {
+        loop i, s in SENTENCES {
+            val x0 = 0.5 - ((#s * LETTER.w) / 2)
+            pin phrase = []
+            loop j in #s {
+                if s[j] != ' ' {
+                    val l = spawn @letters Letter(data.copy(s[j, j+1]), j, x0 + (j * LETTER.w))
+                    set phrase[+] = [c=s[j], task=l]
+                }
+            }
+            if i == 1 {
+                emit @bomb :start
+            }
+
+            par :any {
+                loop j, l in phrase {
+                    await :key.dn [key=l.c]
+                    emit @(l.task) :typed, bomb.rect
+                    set score += 5
+                    if j+1 < #phrase && phrase[j+1].c == l.c {
+                        await :key.up [key=l.c]
+                    }
+                }
+            } with {
+                loop on :clock {
+                    ;; all of them, also those that arrive before their turn
+                    pin ls = letters -> iter.v -> vector -> run
+                    loop _, l in ls {
+                        if !pico.vs.rect.rect(l.rect, bomb.rect) {
+                            await :clock until pico.vs.rect.rect(l.rect, bomb.rect)
+                        }
+                        emit @bomb :hit
+                        emit @l :hit
+                    }
+                }
+            }
+        }
+    } with {
+        await :clock until pico.vs.rect.rect(CITY, bomb.rect)
+        emit @bomb :kill
+        emit @letters :hit
+        pico.output.sound "media/exp.wav"
+    }
+
+    await Explosion()
+    score
+}
+
+task End (score) {
+    val RESTART = &['%', x=0.5, y=0.4, w=0.3, h=0.08]
+    pin restart = pico.layer.image &[path="media/restart.png"]
+    pin txt     = pico.layer.text <- [
+        dim  = ['!', h=18],
+        text = to.stringf("the city is gone. you saved %d lives", score),
+    ]
+    pin fade = [explosion=255, restart=0, txt=0]
+
+    watching :mouse.button.dn until pico.vs.pos.rect(pico.layer.window, it, nil, RESTART) {
+        par {
+            await 1500ms
+            await motion.linear(fade, &[explosion=0], 2000)
+        } with {
+            await 2s
+            await motion.linear(fade, &[restart=255], 1000)
+        } with {
+            await 1500ms
+            await motion.linear(fade, &[txt=255], 1000)
+        } with {
+            loop on :draw {
+                pico.set.layer(explosion)
+                pico.set.effect <- [alpha=fade.explosion//1]
+                pico.set.layer(restart)
+                pico.set.effect <- [alpha=fade.restart//1]
+                pico.set.layer(txt)
+                pico.set.effect <- [alpha=fade.txt//1]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(restart, RESTART)
+                pico.output.draw.layer(explosion) <- &['%', x=0.5, y=0.9, w=0.8, h=0.38, anchor=:S]
+                pico.output.draw.layer(city[1], CITY)
+                pico.output.draw.layer(txt) <- &['%', x=0.5, y=0.2]
+            }
+        }
+    }
+
+    pico.set.layer(explosion)
+    pico.set.effect &[alpha=255]
+    pico.set.layer(pico.layer.world)
+    pico.set.scene &[source=['!', x=0, y=0, w=500, h=500, anchor=:NW]]
+}
+
+loop {
+    val score = await Play()
+    await End(score)
+}

@@ -7,7 +7,7 @@ task Linear (rect, target, duration) {
         set vel[k] = (v - rect[k]) / duration   ;; v = (pf - p0)/t
     }
 
-    watching(duration * 1ms) {
+    watching((duration * 1ms) // 1) {
         loop us on :clock {
             val dt = us / 1ms
             loop k, v in vel {
@@ -28,7 +28,7 @@ task Accelerate (rect, target, duration) {
         set vel[k] = 0
     }
 
-    watching(duration * 1ms) {
+    watching((duration * 1ms) // 1) {
         loop us on :clock {
             val dt = us / 1ms
             loop k, a in acc {
@@ -50,7 +50,7 @@ task Decelerate (rect, target, duration) {
         set vel[k] = (2 * (v - rect[k])) / duration                 ;; v = 2(pf - p0)/t
     }
 
-    watching(duration * 1ms) {
+    watching((duration * 1ms) // 1) {
         loop us on :clock {
             val dt = us / 1ms
             loop k, a in acc {

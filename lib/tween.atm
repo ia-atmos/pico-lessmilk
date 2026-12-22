@@ -14,7 +14,7 @@ task To (rect, target, duration, easing) {
     }
 
     var elapsed = 0.0
-    watching(duration * 1ms) {
+    watching((duration * 1ms) // 1) {
         loop us on :clock {
             set elapsed += us / 1ms
             val factor = ease(math.min(elapsed / duration, 1.0))
