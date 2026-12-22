@@ -25,6 +25,7 @@ Games (of 12) whose original uses each feature, by a search in the code:
 | `body.velocity`, `gravity`  |  9 | `Move`    | `loop us on :clock { x += vx*dt }` |
 | `animations.play`           |  4 | `Animate` | `set frame = (frame+1) % 2` |
 | `add.emitter`               |  6 | `Emitter` | `Particle` (5 copies), `Bubble` |
+| `overlap`                   | 10 | `Collisions` | a double loop with `pico.vs.rect.rect` |
 
 ## The set
 
@@ -33,6 +34,7 @@ lib/tween.atm    to(t, target, ms, ease)  from(t, start, target, ms, ease)  yoyo
 lib/sprite.atm   Sprite(s)                Animate(s, frames, ms)
 lib/move.atm     Move(t, v)               out(rect)
 lib/emitter.atm  Emitter(x, y, cfg)
+lib/collisions.atm  Collisions(groups)
 lib/ui.atm       over(evt, rect)          play(path)
 removed          lib/motion.atm
 ```
@@ -56,12 +58,63 @@ watching :clock until out(pub.rect) {               ;; outOfBoundsKill
     par {
         await Move(pub.rect, [x=vx, y=vy])          ;; body.velocity
     } with {
-        await Animate(s, kind.layers, ENEMY.anim)   ;; animations.play
+        await Animate(s, kind.layers, 200)          ;; animations.play
     } with {
         await Sprite(s)                             ;; add.sprite
     }
 }
 ```
+
+## Collisions
+
+Receives a list of groups, and tests the objects of each group against those of
+the groups after it, never inside the same group. A group is a pool, or a list
+of tasks. Each object that touches another receives `:collided`, with the other
+as a value after the head. The reaction stays in the game.
+
+```
+task Collisions (groups) {
+    loop on :clock {
+        loop i, as in groups {
+            loop j, bs in groups {
+                if j > i {
+                    loop a in iter.v(as) {
+                        loop b in iter.v(bs) {
+                            if pico.vs.rect.rect(a.rect, b.rect) {
+                                emit @a :collided, b
+                                emit @b :collided, a
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+```
+spawn Collisions([[player], enemies])                               ;; Run
+
+watching :collided { ... }                                          ;; with anything
+watching :collided -> filter \(_, by) { by ?? :Shot } { ... }       ;; only with a shot
+loop _, by on :collided { ... }                                     ;; and who it was
+```
+
+- The groups go through `iter.v`: a plain `loop` gives `x` in a pool, but
+  `i, x` in a list.
+- `by ?? :Shot` needs the type in the task: `task Shot :Shot (...)`.
+- The event repeats in each frame while the two touch: who does not die has to
+  deal with it.
+- An object that dies in the first collision of a frame still counts for the
+  others of the same frame, so one enemy may take two shots. Today's loops do
+  the same.
+- Tried in a copy of `Run`: 400/400 frames equal.
+- It serves `Run`, `box_jump`, `dark_blue`, `pixel_war`, `i_hate_rabbits`,
+  `man_penguins`, and `the_three_hearts`.
+- It does not serve `princess_quest` (only when falling), `fill_the_holes`
+  (awaits tweens in the reaction), and `save_the_city` (one letter at a time).
+- `battle.atm`, of the example `rocks` of env-pico, already works like this.
 
 ## What stays out
 
@@ -76,9 +129,6 @@ isDown               :key.dn, and watching :key.up
 
 And these stay in each game:
 
-- Collision (decided by the author): what repeats is only the double loop with
-  `pico.vs.rect.rect`. The reaction is the rule of the game, and in
-  `fill_the_holes` it even awaits two tweens inside the loop.
 - Camera: 3 games, with 3 different rules.
 - Platforms (gravity, ground, and jump): `box_jump`, `dark_blue`, and
   `man_penguins` have in common only the 120ms of tolerance in the jump.
@@ -98,7 +148,7 @@ One commit per step. `tst/compare.sh <game>` after each one has to give the
 same result as before (see the table in `README.md`).
 
 1. [ ] The author reviews `Run`; its changes may change this plan.
-2. [ ] Pilot in `Run`: `Sprite`, `Move`, `Animate`, `out`.
+2. [ ] Pilot in `Run`: `Sprite`, `Move`, `Animate`, `out`, `Collisions`.
 3. [ ] Pilot in `pixel_war`: the same, plus `Emitter`.
 4. [ ] Review of the pilot with the author: does the code get better?
 5. [ ] The other 10 games, one at a time.
