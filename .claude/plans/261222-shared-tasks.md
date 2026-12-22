@@ -58,7 +58,7 @@ in a `spawn`, and what decides the end is the `await`, with no `par :any`:
 ```
 spawn kit.Animate(pub, &[0, 1], 200ms)
 spawn kit.Sprite(pub, kind.sprite)
-await kit.Tween(pub.rect, &[x=xf, y=yf], 3s)
+await kit.Tween(pub.rect, dst, 3s)
 ```
 
 So too `spawn kit.Sprite(pub, player_layers)` in `Player`, and
