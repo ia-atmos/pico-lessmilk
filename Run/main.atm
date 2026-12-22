@@ -42,7 +42,7 @@ task Robot () {
 
     watching :dead {
         par {
-            loop evt on :key.dn until it.key ?? :Arrow {
+            loop evt on :key.dn &[key=:Arrow] {
                 val k = evt.key
                 watching :key.up [key=k] {
                     loop us on :clock {
@@ -60,7 +60,7 @@ task Robot () {
             val COLS = 2
             val ROW = &[.[:Arrow.Down]=0, .[:Arrow.Right]=1, .[:Arrow.Up]=2, .[:Arrow.Left]=3]
             var col = 0
-            loop evt on :key.dn until it.key ?? :Arrow {
+            loop evt on :key.dn &[key=:Arrow] {
                 set col = (col + 1) % COLS
                 set frame = (ROW[evt.key] * COLS) + col
             }
