@@ -1,0 +1,5 @@
+ROCKS=0.7
+FRAMES=2570
+STEP=20
+# by `tst/snake.py 1 6`
+KEYS=150:dn:Arrow.Up,153:up:Arrow.Up,160:dn:Arrow.Right,163:up:Arrow.Right,180:dn:Arrow.Down,183:up:Arrow.Down,300:dn:Arrow.Right,303:up:Arrow.Right,360:dn:Arrow.Up,363:up:Arrow.Up,540:dn:Arrow.Left,543:up:Arrow.Left,780:dn:Arrow.Down,783:up:Arrow.Down,960:dn:Arrow.Right,963:up:Arrow.Right,1060:dn:Arrow.Down,1063:up:Arrow.Down,1100:dn:Arrow.Right,1103:up:Arrow.Right,1220:dn:Arrow.Up,1223:up:Arrow.Up,1420:dn:Arrow.Left,1423:up:Arrow.Left,1850:dn:Arrow.Up,1853:up:Arrow.Up,1860:dn:Arrow.Right,1863:up:Arrow.Right,1880:dn:Arrow.Down,1883:up:Arrow.Down,1940:dn:Arrow.Right,1943:up:Arrow.Right,1960:dn:Arrow.Up,1963:up:Arrow.Up,2120:dn:Arrow.Right,2123:up:Arrow.Right,2140:dn:Arrow.Down,2143:up:Arrow.Down,2180:dn:Arrow.Left,2183:up:Arrow.Left,2260:dn:Arrow.Up,2263:up:Arrow.Up,2280:dn:Arrow.Left,2283:up:Arrow.Left,2300:dn:Arrow.Down,2303:up:Arrow.Down,2320:dn:Arrow.Left,2323:up:Arrow.Left,2340:dn:Arrow.Up,2343:up:Arrow.Up,2360:dn:Arrow.Right,2363:up:Arrow.Right

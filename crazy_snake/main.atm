@@ -1,0 +1,298 @@
+import math, to
+
+val easing = import "../lib/easing.atm"
+val tween  = import "../lib/tween.atm"
+
+val N = 17                  ;; the size of the board, in tiles, from 1 to N
+
+pico.open &[
+    title = "Crazy Snake (Atmos)",
+    dim   = ['!', w=500, h=500],
+]
+math.randomseed()
+
+;; the board, which moves over the screen
+pin board = pico.layer.empty <- [
+    up    = pico.layer.world,
+    clear = true,
+    dim   = ['#', w=17, h=17],
+    tile  = ['!', w=20, h=20],
+]
+pico.set.layer(board)
+pico.set.effect &[color=[r=0, g=0, b=0, a=0]]
+pico.set.pencil &[
+    color = :white,
+    text  = [font="media/Arial.ttf"],
+]
+pico.set.layer(pico.layer.world)
+
+var SOUND = true
+
+func play (path) {
+    if SOUND {
+        pico.output.sound(path)
+    }
+}
+
+func colors (front, back) {
+    pico.set.pencil([color=front, text=&[font="media/Arial.ttf"]])
+    pico.set.effect([color=back])
+}
+
+;; `rect` swings up and down
+task Swing (rect, y0) {
+    loop {
+        await tween.to(rect, [y=y0+0.05], 500)
+        await tween.to(rect, [y=y0], 500)
+    }
+}
+
+task Fade (fade) {
+    await 500ms
+    await tween.to(fade, &[alpha=255], 500)
+}
+
+pin sound = pico.layer.images &[
+    path  = "media/sound.png",
+    sheet = ['#', w=1, h=2],
+]
+task Menu () {
+    colors(:black, :white)
+    val ICON = &['%', x=0.9, y=0.1, w=0.056, h=0.044]
+    pin press = pico.layer.text &[
+        dim  = ['!', h=25],
+        text = "press the up arrow key to start",
+    ]
+    pin title = ['%', x=0.5, y=0.4, h=0.15]
+    pin start = ['%', x=0.5, y=0.7]
+    pin fade  = [alpha=0]
+
+    watching :key.dn &[key=:Arrow.Up] {
+        par {
+            await tween.from(title, &[h=0.001], &[h=0.15], 1000, easing.Bounce.Out)
+        } with {
+            await Swing(start, 0.7)
+        } with {
+            await Fade(fade)
+        } with {
+            loop on :mouse.button.dn until pico.vs.pos.rect(pico.layer.window, it, nil, ICON) {
+                set SOUND = !SOUND
+            }
+        } with {
+            loop on :draw {
+                val icon = sound[if SOUND => 0 => 1]
+                pico.set.layer(press)
+                pico.set.effect <- [alpha=fade.alpha//1]
+                pico.set.layer(icon)
+                pico.set.effect <- [alpha=fade.alpha//1]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(press, start)
+                pico.output.draw.text("Crazy Snake", title)
+                pico.output.draw.layer(icon, ICON)
+            }
+        }
+    }
+}
+
+task End (score, best) {
+    colors(:white, :black)
+    pin press = pico.layer.text &[
+        dim  = ['!', h=25],
+        text = "press the up arrow key to restart",
+    ]
+    pin txt_score = pico.layer.text <- [
+        dim  = ['!', h=25],
+        text = "Score:" ++ to.string(score),
+    ]
+    pin txt_best = pico.layer.text <- [
+        dim  = ['!', h=25],
+        text = "Best Score:" ++ to.string(best),
+    ]
+    pin title   = ['%', x=0.5, y=0.3, h=0.15]
+    pin restart = ['%', x=0.5, y=0.76]
+    pin fade    = [alpha=0]
+    play("media/death.wav")
+
+    watching :key.dn &[key=:Arrow.Up] {
+        par {
+            await tween.from(title, &[h=0.001], &[h=0.15], 1000, easing.Bounce.Out)
+        } with {
+            await Swing(restart, 0.76)
+        } with {
+            await Fade(fade)
+        } with {
+            loop on :draw {
+                loop _, l in [press, txt_score, txt_best] {
+                    pico.set.layer(l)
+                    pico.set.effect <- [alpha=fade.alpha//1]
+                }
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.text("You Died", title)
+                pico.output.draw.layer(press, restart)
+                pico.output.draw.layer(txt_score) <- &['%', x=0.5, y=0.535]
+                pico.output.draw.layer(txt_best) <- &['%', x=0.5, y=0.585]
+            }
+        }
+    }
+}
+
+;; is `pos` over one of the first `n` segments?
+func over (pos, body, n) {
+    loop i in n {
+        if body[i].x == pos.x && body[i].y == pos.y {
+            return true
+        }
+    }
+    false
+}
+
+func out (pos) {
+    pos.x < 1 || pos.x > N || pos.y < 1 || pos.y > N
+}
+
+task Reach (game, score) {
+    if game.score < score {
+        await :score until game.score >= score
+    }
+}
+
+;; the board goes crazy as the score grows
+task Crazy (game, rect, rot) {
+    await Reach(game, 5)
+    await tween.to(rot, &[angle=30], 5000)
+
+    await Reach(game, 10)
+    await tween.to(rect, &[w=0.35, h=0.35], 3000)
+
+    await Reach(game, 15)
+    par :all {
+        await tween.to(rect, &[w=0.2, h=0.65], 5000)
+    } with {
+        await tween.to(rot, &[angle=0], 5000)
+    }
+
+    await Reach(game, 20)
+    await tween.to(rect, &[w=0.7, h=0.7], 3000)
+
+    await Reach(game, 25)
+    await tween.to(rect, &[x=0.8, y=0.8, w=0.15, h=0.15], 5000)
+
+    await Reach(game, 30)
+    await tween.to(rect, &[x=0.5, y=0.5], 5)
+    await 4s
+    await tween.to(rect, &[x=0.2, y=0.2], 5)
+
+    await Reach(game, 35)
+    await tween.to(rect, &[x=0.5, y=0.5, w=0.7, h=0.7], 5000)
+
+    await Reach(game, 40)
+    await tween.to(rot, &[angle=-100], 5000)
+
+    await Reach(game, 45)
+    await tween.to(rot, &[angle=-190], 3000)
+
+    loop on :clock {
+        set rot.angle -= 0.2
+    }
+}
+
+pin bgs = pico.layer.images &[
+    path  = "media/bg.png",
+    sheet = ['#', w=2, h=3],
+]
+task Play () {
+    colors(:black, :white)
+    pin rect    = ['%', x=0.5, y=0.5, w=0.7, h=0.7]     ;; of the board
+    pin rot     = [angle=0]
+    pin game    = [score=0]
+    pin effects = tasks()
+    pin coin    = ['#', x=math.random(1, N+1), y=math.random(1, N+1), w=0.05, h=0.05]
+    var body    = [[x=9, y=11], [x=9, y=10], [x=9, y=9]]    ;; up to the head
+    var bg      = 0
+    var dx      = 0
+    var dy      = -1
+    play("media/music.wav")
+    spawn @effects tween.to(coin, &[w=0.7, h=0.7], 500)
+
+    par :any {
+        loop evt on :key.dn &[key=:Arrow] {
+            match evt.key {
+                :Arrow.Left  => if dx == 0 => set dx, dy = (-1, 0)
+                :Arrow.Right => if dx == 0 => set dx, dy = (1, 0)
+                :Arrow.Up    => if dy == 0 => set dx, dy = (0, -1)
+                :Arrow.Down  => if dy == 0 => set dx, dy = (0, 1)
+            }
+        }
+    } with {
+        loop {
+            await 200ms
+            val head = [x=body[#].x+dx, y=body[#].y+dy]
+            val eats = (head.x == coin.x) && (head.y == coin.y)
+            if eats {
+                set body[+] = head
+                play("media/coin.wav")
+                set game.score += 1
+                set bg = if game.score > 20 && game.score < 30 => (bg + 1) % 6 => 0
+                emit :score
+                loop in 1000 {
+                    set coin.x = math.random(1, N+1)
+                    set coin.y = math.random(1, N+1)
+                    until !over(coin, body, #body)
+                }
+                set coin.w = 0.05
+                set coin.h = 0.05
+                spawn @effects tween.to(coin, &[w=0.7, h=0.7], 500)
+            } else {
+                loop i in #body - 1 {
+                    set body[i] = body[i+1]
+                }
+                set body[#] = head
+            }
+            if out(head) {
+                emit :died
+            }
+            if over(head, body, #body-1) {
+                set body = []
+                emit :died
+                await false
+            }
+        }
+    } with {
+        await Crazy(game, rect, rot)
+    } with {
+        await :died
+        await tween.to(rect, &[w=0.05, h=0.05], 500)
+    } with {
+        loop {
+            pico.set.layer(board)
+            pin txt = pico.layer.text <- [
+                dim  = ['!', h=20],
+                text = to.string(game.score),
+            ]
+            pico.set.layer(pico.layer.world)
+            watching :score {
+                loop on :draw {
+                    pico.set.layer(board)
+                    pico.set.scene([target=rect])
+                    pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
+                    pico.output.draw.layer(bgs[bg]) <- &['%', x=0.5, y=0.5, w=1, h=1]
+                    pico.output.draw.image("media/coin.png", coin)
+                    loop _, seg in body {
+                        pico.output.draw.image("media/player.png", ['#', x=seg.x, y=seg.y, w=0.9, h=0.9])
+                    }
+                    pico.output.draw.layer(txt) <- &['%', x=0.05, y=0.05]
+                    pico.set.layer(pico.layer.world)
+                }
+            }
+        }
+    }
+    game.score
+}
+
+await Menu()
+var record = 0
+loop {
+    val total = await Play()
+    set record = math.max(record, total)
+    await End(total, record)
+}
