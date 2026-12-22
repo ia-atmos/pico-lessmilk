@@ -71,24 +71,24 @@ task Particle (x0, y0, vx, vy0, gravity, lifespan) {
     var vy = vy0
     var angle = 0
 
-    par :any {
-        loop us on :clock {
-            val dt = us / 1s
-            set vy += gravity * dt
-            set rect.x += vx * dt
-            set rect.y += vy * dt
-            set angle = (math.atan2(vy, vx) * 180) / math.pi
-            until rect.x < 0 || rect.x > 1 || rect.y < 0 || rect.y > 1
+    watching(lifespan * 1ms) {
+        par :any {
+            loop us on :clock {
+                val dt = us / 1s
+                set vy += gravity * dt
+                set rect.x += vx * dt
+                set rect.y += vy * dt
+                set angle = (math.atan2(vy, vx) * 180) / math.pi
+                until rect.x < 0 || rect.x > 1 || rect.y < 0 || rect.y > 1
+            }
+        } with {
+            loop on :draw {
+                pico.set.layer(pixel)
+                pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(pixel, rect)
+            }
         }
-    } with {
-        loop on :draw {
-            pico.set.layer(pixel)
-            pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
-            pico.set.layer(pico.layer.world)
-            pico.output.draw.layer(pixel, rect)
-        }
-    } with {
-        await(lifespan * 1ms)
     }
 }
 
@@ -179,18 +179,18 @@ task Bonus () {
 task Shot (x0, y0) {
     set pub.rect = ['%', x=x0, y=y0, w=0.023, h=0.065]
 
-    par :any {
-        val SPEED = 1
-        loop us on :clock {
-            set pub.rect.y -= (SPEED * us) / 1s
-            until pub.rect.y < -(pub.rect.h/2)
+    watching :hit {
+        par :any {
+            val SPEED = 1
+            loop us on :clock {
+                set pub.rect.y -= (SPEED * us) / 1s
+                until pub.rect.y < -(pub.rect.h/2)
+            }
+        } with {
+            loop on :draw {
+                pico.output.draw.image("media/fire.png", pub.rect)
+            }
         }
-    } with {
-        loop on :draw {
-            pico.output.draw.image("media/fire.png", pub.rect)
-        }
-    } with {
-        await :hit
     }
 }
 
@@ -203,22 +203,22 @@ task Bullet () {
     set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.064]
     var frame = 0
 
-    par :any {
-        val SPEED = 0.7
-        loop us on :clock {
-            set pub.rect.y += (SPEED * us) / 1s
-            until pub.rect.y - (pub.rect.h/2) > 1
+    watching :hit {
+        par :any {
+            val SPEED = 0.7
+            loop us on :clock {
+                set pub.rect.y += (SPEED * us) / 1s
+                until pub.rect.y - (pub.rect.h/2) > 1
+            }
+        } with {
+            loop on 200ms {
+                set frame = (frame + 1) % 2
+            }
+        } with {
+            loop on :draw {
+                pico.output.draw.layer(bul[frame], pub.rect)
+            }
         }
-    } with {
-        loop on 200ms {
-            set frame = (frame + 1) % 2
-        }
-    } with {
-        loop on :draw {
-            pico.output.draw.layer(bul[frame], pub.rect)
-        }
-    } with {
-        await :hit
     }
 }
 
@@ -226,18 +226,18 @@ task Enemy () {
     val W = 0.069
     set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.096]
 
-    par :any {
-        val SPEED = 0.6
-        loop us on :clock {
-            set pub.rect.y += (SPEED * us) / 1s
-            until pub.rect.y - (pub.rect.h/2) > 1
+    watching :hit {
+        par :any {
+            val SPEED = 0.6
+            loop us on :clock {
+                set pub.rect.y += (SPEED * us) / 1s
+                until pub.rect.y - (pub.rect.h/2) > 1
+            }
+        } with {
+            loop on :draw {
+                pico.output.draw.image("media/enemy.png", pub.rect)
+            }
         }
-    } with {
-        loop on :draw {
-            pico.output.draw.image("media/enemy.png", pub.rect)
-        }
-    } with {
-        await :hit
     }
 }
 

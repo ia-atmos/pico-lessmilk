@@ -61,23 +61,23 @@ pin pixel = pico.layer.image &[path="media/pixel.png"]
 task Particle (x0, y0, vx, vy, lifespan) {
     pin rect = ['%', x=x0, y=y0, w=0.015, h=0.05]
 
-    par :any {
-        loop us on :clock {
-            val dt = us / 1s
-            set rect.x += vx * dt
-            set rect.y += vy * dt
-            until rect.x < 0 || rect.x > 1 || rect.y < 0 || rect.y > 1
+    watching(lifespan * 1ms) {
+        par :any {
+            loop us on :clock {
+                val dt = us / 1s
+                set rect.x += vx * dt
+                set rect.y += vy * dt
+                until rect.x < 0 || rect.x > 1 || rect.y < 0 || rect.y > 1
+            }
+        } with {
+            val angle = (math.atan2(vy, vx) * 180) / math.pi
+            loop on :draw {
+                pico.set.layer(pixel)
+                pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(pixel, rect)
+            }
         }
-    } with {
-        val angle = (math.atan2(vy, vx) * 180) / math.pi
-        loop on :draw {
-            pico.set.layer(pixel)
-            pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
-            pico.set.layer(pico.layer.world)
-            pico.output.draw.layer(pixel, rect)
-        }
-    } with {
-        await(lifespan * 1ms)
     }
 }
 

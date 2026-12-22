@@ -354,74 +354,74 @@ task Game () {
         spawn @ts Platform(math.random(11, 90) / 100, CAM - dy, kind)
     }
 
-    par :any {
-        await player
-    } with {
-        loop on :clock {
-            loop p in iter.chain(iter.v(platforms), iter.v(hearts), iter.v(spikes)) {
-                land(p.rect)
-            }
-            land(GROUND)
-            loop p in hearts {
-                if (player ?? ::normal::) && pico.vs.rect.rect(p.extra, player.rect) {
-                    emit @player :heart
+    watching player {
+        par {
+            loop on :clock {
+                loop p in iter.chain(iter.v(platforms), iter.v(hearts), iter.v(spikes)) {
+                    land(p.rect)
                 }
-            }
-            loop p in spikes {
-                if !(player ?? ::boost::) && pico.vs.rect.rect(p.extra, player.rect) {
-                    emit @player :spike
-                }
-            }
-        }
-    } with {
-        var next_cloud    = 0.083
-        var next_platform = 0.015
-        loop on :clock {
-            set CAM = math.min(CAM, player.rect.y - 0.5)
-            val s = math.floor(-CAM * 60)
-            if s != score {
-                set score = s
-                emit :score
-            }
-
-            if next_cloud > CAM {
-                spawn @clouds Cloud(CAM - 0.12)
-                set next_cloud -= 0.16 + ((math.random(33) + 1) / 100)
-            }
-
-            if next_platform > CAM {
-                match math.random(level(score)) {
-                    1 => {
-                        new(platforms, 0.05, :plain)
-                        new(platforms, 0.05, :plain)
+                land(GROUND)
+                loop p in hearts {
+                    if (player ?? ::normal::) && pico.vs.rect.rect(p.extra, player.rect) {
+                        emit @player :heart
                     }
-                    2 => new(platforms, 0.05, :plain)
-                    3 => new(platforms, 0.05, :moving)
-                    4 => {
-                        if math.random(3) > 0 {
-                            new(platforms, 0.05, :moving)
-                        } else {
+                }
+                loop p in spikes {
+                    if !(player ?? ::boost::) && pico.vs.rect.rect(p.extra, player.rect) {
+                        emit @player :spike
+                    }
+                }
+            }
+        } with {
+            var next_cloud    = 0.083
+            var next_platform = 0.015
+            loop on :clock {
+                set CAM = math.min(CAM, player.rect.y - 0.5)
+                val s = math.floor(-CAM * 60)
+                if s != score {
+                    set score = s
+                    emit :score
+                }
+
+                if next_cloud > CAM {
+                    spawn @clouds Cloud(CAM - 0.12)
+                    set next_cloud -= 0.16 + ((math.random(33) + 1) / 100)
+                }
+
+                if next_platform > CAM {
+                    match math.random(level(score)) {
+                        1 => {
                             new(platforms, 0.05, :plain)
                             new(platforms, 0.05, :plain)
                         }
-                        new(spikes, 0.3, :spike)
-                        set next_platform -= 0.25
+                        2 => new(platforms, 0.05, :plain)
+                        3 => new(platforms, 0.05, :moving)
+                        4 => {
+                            if math.random(3) > 0 {
+                                new(platforms, 0.05, :moving)
+                            } else {
+                                new(platforms, 0.05, :plain)
+                                new(platforms, 0.05, :plain)
+                            }
+                            new(spikes, 0.3, :spike)
+                            set next_platform -= 0.25
+                        }
+                        5 => new(hearts, 0.05, :heart)
                     }
-                    5 => new(hearts, 0.05, :heart)
+                    set next_platform -= 0.116 + (math.random(80) / 600)
                 }
-                set next_platform -= 0.116 + (math.random(80) / 600)
             }
-        }
-    } with {
-        loop {
-            pin txt = pico.layer.text <- [
-                dim  = ['!', h=30],
-                text = to.string(score),
-            ]
-            watching :score {
-                loop on :draw {
-                    pico.output.draw.image("media/ground.png", seen(GROUND))
-                    pico.output.draw.layer(txt) <- &['%', x=0.05, y=0.035, anchor=:NW]
+        } with {
+            loop {
+                pin txt = pico.layer.text <- [
+                    dim  = ['!', h=30],
+                    text = to.string(score),
+                ]
+                watching :score {
+                    loop on :draw {
+                        pico.output.draw.image("media/ground.png", seen(GROUND))
+                        pico.output.draw.layer(txt) <- &['%', x=0.05, y=0.035, anchor=:NW]
+                    }
                 }
             }
         }

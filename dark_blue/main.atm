@@ -162,9 +162,7 @@ task Coin (x0, y0) {
 
 task Collected (x0, y0) {
     pin rect = ['!', x=x0, y=y0, w=TILE, h=TILE]
-    par :any {
-        await tween.to(rect, &[w=1, h=1], 300)
-    } with {
+    watching tween.to(rect, &[w=1, h=1], 300) {
         loop on :draw {
             pico.set.layer(actors)
             pico.output.draw.layer(coin, rect)

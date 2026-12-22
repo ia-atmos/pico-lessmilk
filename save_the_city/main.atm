@@ -55,19 +55,19 @@ task Letter (c, j, x0) {
         await motion.linear(fade, &[alpha=255], 200)
     }
 
-    par :any {
-        val _, bomb = await :typed
-        pico.output.sound "media/fire.wav"
-        await motion.linear(pub.rect, [x=bomb.x, y=bomb.y], (pub.rect.y - bomb.y) * H * 3)
-    } with {
-        loop on :draw {
-            pico.set.layer(txt)
-            pico.set.effect <- [alpha=fade.alpha//1]
-            pico.set.layer(pico.layer.world)
-            pico.output.draw.layer(txt, pub.rect)
+    watching :hit {
+        par :any {
+            val _, bomb = await :typed
+            pico.output.sound "media/fire.wav"
+            await motion.linear(pub.rect, [x=bomb.x, y=bomb.y], (pub.rect.y - bomb.y) * H * 3)
+        } with {
+            loop on :draw {
+                pico.set.layer(txt)
+                pico.set.effect <- [alpha=fade.alpha//1]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(txt, pub.rect)
+            }
         }
-    } with {
-        await :hit
     }
 }
 
