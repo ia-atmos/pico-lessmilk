@@ -1,0 +1,44 @@
+import iter
+
+;; Takes the fields of `obj` that `dst` has, from their current values to those
+;; of `dst`, in `dur`.
+task Tween (obj, dst, dur) {
+    pin src = []
+    loop k in dst {
+        set src[k] = obj[k]
+    }
+    watching(dur) {
+        var now = 0
+        loop us on :clock {
+            set now += us
+            loop k, v in dst {
+                set obj[k] = src[k] + (((v - src[k]) * now) / dur)
+            }
+        }
+    }
+    loop k, v in dst {
+        set obj[k] = v
+    }
+}
+
+;; Emits `:collided` to each two tasks, one of `as` and one of `bs`, whose
+;; `rect` touch, with the other as a value. Each side is a list of groups, and a
+;; group is a pool, or a list of tasks.
+task Collisions (as, bs) {
+    loop on :clock {
+        loop _, ga in as {
+            loop _, gb in bs {
+                loop a in iter.v(ga) {
+                    loop b in iter.v(gb) {
+                        if pico.vs.rect.rect(a.rect, b.rect) {
+                            emit @a :collided, b
+                            emit @b :collided, a
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+[Tween=Tween, Collisions=Collisions]

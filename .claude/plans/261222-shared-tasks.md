@@ -1,6 +1,7 @@
 # Shared tasks, analogous to those of Phaser
 
-Status: **plan only, nothing is implemented**.
+Status: `Run/engine.atm` has `Tween` and `Collisions`, with the minimum that
+`Run` needs. No game uses them yet, `Run` included.
 Waits for the author to finish the review of `Run`.
 
 ## Goal
