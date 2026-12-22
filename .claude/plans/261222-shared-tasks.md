@@ -67,10 +67,11 @@ watching :clock until out(pub.rect) {               ;; outOfBoundsKill
 
 ## Collisions
 
-One call for each pair of groups that interact, as `overlap(a, b)` in Phaser
-(decided by the author). A group is a pool, or a list of tasks. Each object
-that touches another receives `:collided`, with the other as a value after the
-head. The reaction stays in the game.
+Tests each object of a side against each one of the other. Each side is a list
+of groups, and a group is a pool, or a list of tasks (decided by the author): so
+a side may join tasks and pools. Each object that touches another receives
+`:collided`, with the other as a value after the head. The reaction stays in
+the game.
 
 `filter(a, b)` is optional, and says if the two may collide: it is the
 `processCallback` of `overlap` in Phaser. It comes before the test of the
@@ -79,11 +80,15 @@ rectangles, and serves for a condition on the state of the objects.
 ```
 task Collisions (as, bs, filter) {
     loop on :clock {
-        loop a in iter.v(as) {
-            loop b in iter.v(bs) {
-                if a != b && (filter == nil || filter(a, b)) && pico.vs.rect.rect(a.rect, b.rect) {
-                    emit @a :collided, b
-                    emit @b :collided, a
+        loop _, ga in as {
+            loop _, gb in bs {
+                loop a in iter.v(ga) {
+                    loop b in iter.v(gb) {
+                        if a != b && (filter == nil || filter(a, b)) && pico.vs.rect.rect(a.rect, b.rect) {
+                            emit @a :collided, b
+                            emit @b :collided, a
+                        }
+                    }
                 }
             }
         }
@@ -92,10 +97,10 @@ task Collisions (as, bs, filter) {
 ```
 
 ```
-spawn Collisions([player], enemies)                                 ;; Run
-spawn Collisions(shots, enemies1)                                   ;; pixel_war
-spawn Collisions([player], bonuses)
-spawn Collisions(boxes, holes, \(_, h) { h ?? ::open:: })           ;; fill_the_holes
+spawn Collisions([[player]], [enemies])                             ;; Run
+spawn Collisions([[player]], [enemies1, enemies2, bonuses])         ;; pixel_war
+spawn Collisions([shots], [enemies1])
+spawn Collisions([boxes], [holes], \(_, h) { h ?? ::open:: })       ;; fill_the_holes
 
 watching :collided { ... }                                          ;; with anything
 watching :collided -> filter \(_, by) { by ?? :Shot } { ... }       ;; only with a shot
@@ -104,8 +109,7 @@ loop _, by on :collided { ... }                                     ;; and who i
 
 - The groups go through `iter.v`: a plain `loop` gives `x` in a pool, but
   `i, x` in a list.
-- A pool and a task never go together in a group: they are two calls.
-- `Collisions(as, as)` tests a group against itself: `a != b` skips an object
+- `Collisions([ts], [ts])` tests a group against itself: `a != b` skips an object
   against itself. Each pair is seen twice, `a, b` and `b, a`, so who does not
   die receives the event twice in a frame. No game needs it today.
 - `by ?? :Shot` needs the type in the task: `task Shot :Shot (...)`.
