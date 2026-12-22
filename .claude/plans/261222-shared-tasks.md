@@ -338,7 +338,8 @@ same result as before (see the table in `README.md`).
 
 1. [x] The author reviews `Run`; its changes may change this plan.
 2. [x] Pilot in `Run`: `Sprite`, `Move`, `Animate`, `out`, `Collisions`.
-3. [x] Pilot in `pixel_war`: the same, plus `Out` and `Emitter`.
+3. [x] Pilot in `pixel_war`: the same, plus `Out` and `Particles`
+   (the `Emitter` of the sketches above).
    Each game has its own copy of `kit.atm`, with only what it uses. They become
    one file only after the last game.
 4. [ ] Review of the pilot with the author: does the code get better?
