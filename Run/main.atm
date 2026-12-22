@@ -90,8 +90,10 @@ task Enemy (x0, y0, xf, yf, kind) {
             val dt = us / 1s
             set pub.rect.x += vx * dt
             set pub.rect.y += vy * dt
-            until (pub.rect.x - (pub.rect.w/2) > 1) || (pub.rect.x + (pub.rect.w/2) < 0) ||
-                  (pub.rect.y - (pub.rect.h/2) > 1) || (pub.rect.y + (pub.rect.h/2) < 0)
+            until (
+                (pub.rect.x - (pub.rect.w/2) > 1) || (pub.rect.x + (pub.rect.w/2) < 0) ||
+                (pub.rect.y - (pub.rect.h/2) > 1) || (pub.rect.y + (pub.rect.h/2) < 0)
+            )
         }
     } with {
         loop on 200ms {
