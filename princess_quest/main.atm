@@ -258,9 +258,12 @@ task Menu () {
             pico.set.layer(start)
             pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
             pico.set.layer(pico.layer.world)
-            pico.output.draw.layer(start) <- &['%', x=0.5, y=0.9]
-            pico.output.draw.text("Princess Quest") <- &['%', x=0.5, y=0.08, w=0.6, h=0.07]
-            pico.output.draw.text("help the princess go as high as possible") <- &['%', x=0.5, y=0.15, w=0.8, h=0.04]
+            pico.output.draw.layer(start) <--
+                &['%', x=0.5, y=0.9]
+            pico.output.draw.text("Princess Quest") <--
+                &['%', x=0.5, y=0.08, w=0.6, h=0.07]
+            pico.output.draw.text("help the princess go as high as possible") <--
+                &['%', x=0.5, y=0.15, w=0.8, h=0.04]
             pico.output.draw.layer(sound[if SOUND => 0 => 1], ICON)
         }
     } with {
@@ -301,10 +304,14 @@ task Dead (score, best) {
                 pico.set.layer(restart)
                 pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
                 pico.set.layer(pico.layer.world)
-                pico.output.draw.text("oh no, you died") <- &['%', x=0.5, y=0.075, h=0.07]
-                pico.output.draw.layer(txt_score) <- &['%', x=0.5, y=0.175]
-                pico.output.draw.layer(txt_best) <- &['%', x=0.5, y=0.225]
-                pico.output.draw.layer(restart) <- &['%', x=0.5, y=0.3]
+                pico.output.draw.text("oh no, you died") <--
+                    &['%', x=0.5, y=0.075, h=0.07]
+                pico.output.draw.layer(txt_score) <--
+                    &['%', x=0.5, y=0.175]
+                pico.output.draw.layer(txt_best) <--
+                    &['%', x=0.5, y=0.225]
+                pico.output.draw.layer(restart) <--
+                    &['%', x=0.5, y=0.3]
                 pico.output.draw.text("I'm sure you can do better!", taunt)
                 pico.output.draw.image("media/princess_zoom.png", zoom)
             }
@@ -420,7 +427,8 @@ task Game () {
                 watching :score {
                     loop on :draw {
                         pico.output.draw.image("media/ground.png", seen(GROUND))
-                        pico.output.draw.layer(txt) <- &['%', x=0.05, y=0.035, anchor=:NW]
+                        pico.output.draw.layer(txt) <--
+                            &['%', x=0.05, y=0.035, anchor=:NW]
                     }
                 }
             }

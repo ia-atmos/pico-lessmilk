@@ -123,8 +123,10 @@ task Menu () {
                 pico.set.layer(start)
                 pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
                 pico.set.layer(menu)
-                pico.output.draw.image("media/bg.png") <- &['%', x=0.5, y=0.5]
-                pico.output.draw.layer(start) <- &['%', x=0.5, y=0.9]
+                pico.output.draw.image("media/bg.png") <--
+                    &['%', x=0.5, y=0.5]
+                pico.output.draw.layer(start) <--
+                    &['%', x=0.5, y=0.9]
                 pico.set.layer(pico.layer.world)
             }
         }
@@ -358,7 +360,8 @@ task Game () {
                 watching :score {
                     loop on :draw {
                         pico.set.layer(actors)
-                        pico.output.draw.layer(txt) <- &['%', x=0.15, y=0.1]
+                        pico.output.draw.layer(txt) <--
+                            &['%', x=0.15, y=0.1]
                         pico.output.draw.text("best: " ++ to.string(best), txt_best)
                         pico.set.layer(pico.layer.world)
                     }

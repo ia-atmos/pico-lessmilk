@@ -174,7 +174,8 @@ task Play () {
     spawn {
         watching :level {
             loop on :draw {
-                pico.output.draw.text("press space to jump") <- &['%', x=0.5, y=0.825, w=0.3, h=0.1]
+                pico.output.draw.text("press space to jump") <--
+                    &['%', x=0.5, y=0.825, w=0.3, h=0.1]
             }
         }
     }
@@ -184,7 +185,8 @@ task Play () {
     }
     spawn {
         loop on :draw {
-            pico.output.draw.image("media/line.png") <- &['%', x=0.5, y=FLOOR]
+            pico.output.draw.image("media/line.png") <--
+                &['%', x=0.5, y=FLOOR]
         }
     }
 
@@ -207,7 +209,8 @@ task Play () {
                 text = to.stringf("%d/%d", i+1, #LEVELS),
             ]
             loop on :draw {
-                pico.output.draw.layer(txt) <- &['%', x=0.85, y=0.825]
+                pico.output.draw.layer(txt) <--
+                    &['%', x=0.85, y=0.825]
             }
         } with {
             loop {
@@ -217,7 +220,8 @@ task Play () {
                 ]
                 watching :death {
                     loop on :draw {
-                        pico.output.draw.layer(txt) <- &['%', x=0.15, y=0.825]
+                        pico.output.draw.layer(txt) <--
+                            &['%', x=0.15, y=0.825]
                     }
                 }
             }
@@ -248,9 +252,12 @@ task End (deaths) {
         text = to.stringf("and died #%d'times", deaths),
     ]
     loop on :draw {
-        pico.output.draw.text("you finished the game! :-D") <- &['%', x=0.5, y=0.3, h=0.175]
-        pico.output.draw.layer(txt) <- &['%', x=0.5, y=0.5]
-        pico.output.draw.text("can you do better?") <- &['%', x=0.5, y=0.6, h=0.125]
+        pico.output.draw.text("you finished the game! :-D") <--
+            &['%', x=0.5, y=0.3, h=0.175]
+        pico.output.draw.layer(txt) <--
+            &['%', x=0.5, y=0.5]
+        pico.output.draw.text("can you do better?") <--
+            &['%', x=0.5, y=0.6, h=0.125]
     }
 }
 

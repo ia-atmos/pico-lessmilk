@@ -178,8 +178,10 @@ task Menu () {
             pico.set.layer(start)
             pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
             pico.set.layer(pico.layer.world)
-            pico.output.draw.text("connected") <- &['%', x=0.5, y=0.1, h=0.06]
-            pico.output.draw.layer(start) <- &['%', x=0.5, y=0.9, h=0.04]
+            pico.output.draw.text("connected") <--
+                &['%', x=0.5, y=0.1, h=0.06]
+            pico.output.draw.layer(start) <--
+                &['%', x=0.5, y=0.9, h=0.04]
             pico.output.draw.layer(sound[if SOUND => 0 => 1], ICON)
         }
     }
@@ -211,11 +213,15 @@ task Game () {
                 ]
                 watching :score {
                     loop on :draw {
-                        pico.output.draw.layer(txt1) <- &['%', x=0.12, y=0.065]
-                        pico.output.draw.layer(txt2) <- &['%', x=0.87, y=0.065]
-                        pico.output.draw.image("media/question.png") <- &['%', x=0.5, y=0.06]
+                        pico.output.draw.layer(txt1) <--
+                            &['%', x=0.12, y=0.065]
+                        pico.output.draw.layer(txt2) <--
+                            &['%', x=0.87, y=0.065]
+                        pico.output.draw.image("media/question.png") <--
+                            &['%', x=0.5, y=0.06]
                         pico.output.draw.image("media/progress.png", rect)
-                        pico.output.draw.image("media/bar.png") <- &['%', x=0.5, y=0.9]
+                        pico.output.draw.image("media/bar.png") <--
+                            &['%', x=0.5, y=0.9]
                     }
                 }
             }
@@ -229,7 +235,8 @@ task Game () {
             await :mouse.button.dn until over(it, icon)
             watching :mouse.button.dn {
                 loop on :draw {
-                    pico.output.draw.image("media/tuto.png") <- &['%', x=0.5, y=0.5]
+                    pico.output.draw.image("media/tuto.png") <--
+                        &['%', x=0.5, y=0.5]
                 }
             }
         }
@@ -347,10 +354,14 @@ task End (score, best) {
                 pico.set.layer(restart)
                 pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
                 pico.set.layer(pico.layer.world)
-                pico.output.draw.layer(restart) <- &['%', x=0.5, y=0.9]
-                pico.output.draw.text("you ended your 20 turns") <- &['%', x=0.5, y=0.4, h=0.06]
-                pico.output.draw.layer(txt_score) <- &['%', x=0.5, y=0.61]
-                pico.output.draw.layer(txt_best) <- &['%', x=0.5, y=0.665]
+                pico.output.draw.layer(restart) <--
+                    &['%', x=0.5, y=0.9]
+                pico.output.draw.text("you ended your 20 turns") <--
+                    &['%', x=0.5, y=0.4, h=0.06]
+                pico.output.draw.layer(txt_score) <--
+                    &['%', x=0.5, y=0.61]
+                pico.output.draw.layer(txt_best) <--
+                    &['%', x=0.5, y=0.665]
             }
         } with {
             loop {

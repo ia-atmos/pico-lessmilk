@@ -160,8 +160,10 @@ task Intro () {
             pico.set.effect <- [alpha=fade.alpha//1]
             pico.set.layer(pico.layer.world)
             pico.output.draw.layer(arrow, rect)
-            pico.output.draw.text("Fill the Holes") <- &['%', x=0.5, y=0.125, h=0.125]
-            pico.output.draw.text("click on the box above to start") <- &['%', x=0.5, y=0.925, w=0.6, h=0.05]
+            pico.output.draw.text("Fill the Holes") <--
+                &['%', x=0.5, y=0.125, h=0.125]
+            pico.output.draw.text("click on the box above to start") <--
+                &['%', x=0.5, y=0.925, w=0.6, h=0.05]
         }
     }
 }
@@ -180,7 +182,8 @@ task End () {
     } with {
         loop on :draw {
             pico.output.draw.text("you won! :-D", rect)
-            pico.output.draw.layer(score) <- &['%', x=0.5, y=0.55, w=0.7, h=0.05]
+            pico.output.draw.layer(score) <--
+                &['%', x=0.5, y=0.55, w=0.7, h=0.05]
         }
     } with {
         loop {
@@ -264,9 +267,11 @@ task Level (n) {
             text = to.stringf("%d/%d", n+1, #LEVELS),
         ]
         loop on :draw {
-            pico.output.draw.text("Fill the Holes") <- &['%', x=0.175, y=0.05, h=0.06]
+            pico.output.draw.text("Fill the Holes") <--
+                &['%', x=0.175, y=0.05, h=0.06]
             pico.output.draw.text("Restart", RESTART)
-            pico.output.draw.layer(txt) <- &['%', x=0.5, y=0.05]
+            pico.output.draw.layer(txt) <--
+                &['%', x=0.5, y=0.05]
             pico.output.draw.text(lvl.hint, hint)
         }
     }

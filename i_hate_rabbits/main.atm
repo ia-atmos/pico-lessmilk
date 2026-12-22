@@ -144,11 +144,14 @@ task Menu () {
             await Bad(0)
         } with {
             loop on :draw {
-                pico.output.draw.layer(circle) <- &['%', x=0.5, y=0.5]
-                pico.output.draw.layer(title) <- &['%', x=0.5, y=0.06]
+                pico.output.draw.layer(circle) <--
+                    &['%', x=0.5, y=0.5]
+                pico.output.draw.layer(title) <--
+                    &['%', x=0.5, y=0.06]
                 pico.output.draw.layer(press_space, rect1)
                 pico.output.draw.layer(start, rect2)
-                pico.output.draw.layer(save_hint) <- &['%', x=0.5, y=0.9]
+                pico.output.draw.layer(save_hint) <--
+                    &['%', x=0.5, y=0.9]
             }
         }
     }
@@ -180,11 +183,16 @@ task End (score, best) {
                     pico.set.effect <- [alpha=fade.alpha//1]
                 }
                 pico.set.layer(pico.layer.world)
-                pico.output.draw.layer(circle) <- &['%', x=0.5, y=0.5]
-                pico.output.draw.layer(txt_score) <- &['%', x=0.5, y=0.06]
-                pico.output.draw.layer(press_space) <- &['%', x=0.5, y=0.475]
-                pico.output.draw.layer(restart) <- &['%', x=0.5, y=0.525]
-                pico.output.draw.layer(txt_best) <- &['%', x=0.5, y=0.125]
+                pico.output.draw.layer(circle) <--
+                    &['%', x=0.5, y=0.5]
+                pico.output.draw.layer(txt_score) <--
+                    &['%', x=0.5, y=0.06]
+                pico.output.draw.layer(press_space) <--
+                    &['%', x=0.5, y=0.475]
+                pico.output.draw.layer(restart) <--
+                    &['%', x=0.5, y=0.525]
+                pico.output.draw.layer(txt_best) <--
+                    &['%', x=0.5, y=0.125]
             }
         }
     }
@@ -205,8 +213,10 @@ task Play () {
                 pico.set.layer(save_hint)
                 pico.set.effect <- [alpha=fade.alpha//1]
                 pico.set.layer(pico.layer.world)
-                pico.output.draw.layer(save_hint) <- &['%', x=0.5, y=0.07, w=0.8, h=0.04]
-                pico.output.draw.image("media/circle.png") <- &['%', x=0.5, y=0.5]
+                pico.output.draw.layer(save_hint) <--
+                    &['%', x=0.5, y=0.07, w=0.8, h=0.04]
+                pico.output.draw.image("media/circle.png") <--
+                    &['%', x=0.5, y=0.5]
             }
         }
     }
@@ -221,7 +231,8 @@ task Play () {
         watching :clock until bad.angle >= 360*(i+1) {
             par {
                 loop on :draw {
-                    pico.output.draw.text(#MAP - i) <- &['%', x=0.5, y=0.5, h=0.18]
+                    pico.output.draw.text(#MAP - i) <--
+                        &['%', x=0.5, y=0.5, h=0.18]
                 }
             } with {
                 loop r in rabbits {

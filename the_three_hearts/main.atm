@@ -410,7 +410,8 @@ task Play () {
             pico.set.layer(dead)
             pico.set.effect <- [alpha=fade.alpha//1]
             pico.set.layer(top)
-            pico.output.draw.layer(dead) <- &['%', x=0.5, y=0.5, w=1, h=1]
+            pico.output.draw.layer(dead) <--
+                &['%', x=0.5, y=0.5, w=1, h=1]
             pico.set.layer(pico.layer.world)
         }
     }

@@ -112,8 +112,10 @@ task Instructions () {
             pico.set.layer(txt2)
             pico.set.effect <- [alpha=fade.alpha//1]
             pico.set.layer(pico.layer.world)
-            pico.output.draw.layer(txt1) <- &['%', x=0.5, y=0.3]
-            pico.output.draw.layer(txt2) <- &['%', x=0.5, y=0.35]
+            pico.output.draw.layer(txt1) <--
+                &['%', x=0.5, y=0.3]
+            pico.output.draw.layer(txt2) <--
+                &['%', x=0.5, y=0.35]
         }
     }
 }
@@ -243,9 +245,11 @@ task End (score) {
                 pico.set.effect <- [alpha=fade.txt//1]
                 pico.set.layer(pico.layer.world)
                 pico.output.draw.layer(restart, RESTART)
-                pico.output.draw.layer(explosion) <- &['%', x=0.5, y=0.9, w=0.8, h=0.38, anchor=:S]
+                pico.output.draw.layer(explosion) <--
+                    &['%', x=0.5, y=0.9, w=0.8, h=0.38, anchor=:S]
                 pico.output.draw.layer(city[1], CITY)
-                pico.output.draw.layer(txt) <- &['%', x=0.5, y=0.2]
+                pico.output.draw.layer(txt) <--
+                    &['%', x=0.5, y=0.2]
             }
         }
     }

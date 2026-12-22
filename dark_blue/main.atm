@@ -350,7 +350,8 @@ task Menu () {
                 pico.set.layer(icon)
                 pico.set.effect <- [alpha=fade.alpha//1]
                 pico.set.layer(label)
-                pico.output.draw.text("press the UP arrow key to start") <- &['!', x=300, y=350, h=25]
+                pico.output.draw.text("press the UP arrow key to start") <--
+                    &['!', x=300, y=350, h=25]
                 pico.set.layer(menu)
                 pico.output.draw.image("media/logo2.png", logo)
                 pico.output.draw.layer(icon, ICON)
@@ -376,8 +377,10 @@ task End (deaths) {
         } with {
             loop on :draw {
                 pico.set.layer(label)
-                pico.output.draw.text(txt) <- &['!', x=300, y=230, h=25]
-                pico.output.draw.text("press the UP arrow key to restart") <- &['!', x=300, y=270, h=25]
+                pico.output.draw.text(txt) <--
+                    &['!', x=300, y=230, h=25]
+                pico.output.draw.text("press the UP arrow key to restart") <--
+                    &['!', x=300, y=270, h=25]
                 pico.set.layer(menu)
                 pico.output.draw.image("media/success2.png", success)
                 pico.set.layer(pico.layer.world)

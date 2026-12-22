@@ -129,8 +129,10 @@ task End (score, best) {
                 pico.set.layer(pico.layer.world)
                 pico.output.draw.text("You Died", title)
                 pico.output.draw.layer(press, restart)
-                pico.output.draw.layer(txt_score) <- &['%', x=0.5, y=0.535]
-                pico.output.draw.layer(txt_best) <- &['%', x=0.5, y=0.585]
+                pico.output.draw.layer(txt_score) <--
+                    &['%', x=0.5, y=0.535]
+                pico.output.draw.layer(txt_best) <--
+                    &['%', x=0.5, y=0.585]
             }
         }
     }
@@ -275,12 +277,14 @@ task Play () {
                     pico.set.layer(board)
                     pico.set.scene([target=rect])
                     pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
-                    pico.output.draw.layer(bgs[bg]) <- &['%', x=0.5, y=0.5, w=1, h=1]
+                    pico.output.draw.layer(bgs[bg]) <--
+                        &['%', x=0.5, y=0.5, w=1, h=1]
                     pico.output.draw.image("media/coin.png", coin)
                     loop _, seg in body {
                         pico.output.draw.image("media/player.png", ['#', x=seg.x, y=seg.y, w=0.9, h=0.9])
                     }
-                    pico.output.draw.layer(txt) <- &['%', x=0.05, y=0.05]
+                    pico.output.draw.layer(txt) <--
+                        &['%', x=0.05, y=0.05]
                     pico.set.layer(pico.layer.world)
                 }
             }
