@@ -20,7 +20,7 @@ def sounds (d):
     return [(end - int(n), os.path.basename(p.strip())) for n, p in ls[:-1]]
 
 fs = sorted(int(f[:-4]) for f in os.listdir(ref) if f.endswith(".png"))
-same, worst, tot, first = 0, (0, None), 0, None
+same, worst, tot, first, shown = 0, (0, None), 0, None, 0
 for f in fs:
     a = Image.open(f"{ref}/{f}.png").convert("RGB")
     p = f"{new}/{f}.png"
@@ -36,7 +36,8 @@ for f in fs:
         same += 1
     else:
         first = first or f
-        if verbose:
+        if verbose and shown < 8:
+            shown += 1
             ys, xs = np.nonzero(d)
             print(f"  frame {f}: {pct:.3f}%  x {xs.min()}-{xs.max()}  y {ys.min()}-{ys.max()}")
     if pct > worst[0]:
@@ -50,4 +51,4 @@ print(f"shots {same}/{len(fs)} equal, mean {tot/max(1,len(fs)):.3f}%, "
       f"sounds {len(sa)}/{len(sb)} {'same order' if names else 'DIFFER'}, max shift {dt} frames")
 if verbose and (not names or dt):
     N = int(os.environ.get("PICO_ATM_FRAMES", "0:0").split(":")[0])
-    print("  ref", [(N-n, s) for n, s in sa][:60]); print("  new", [(N-n, s) for n, s in sb][:60])
+    print("  ref", [(N-n, s) for n, s in sa][:40]); print("  new", [(N-n, s) for n, s in sb][:40])

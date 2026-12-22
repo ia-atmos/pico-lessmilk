@@ -63,11 +63,58 @@ package.preload["atmos.env.pico"] = function ()
     local atmos = require "atmos"
     local pico  = require "pico"
 
+    -- In the new environment, a frame that starts with no timer pending (a
+    -- screen that only waits for a key) counts no time: here, it counts the
+    -- awaits of time that are pending.
+    local run = require "atmos.run"
+    local timers = 0
+    local await = run.await
+    function run.await (time, awt, ...)
+        local tag = (type(awt)=='table' and awt.tag) or awt
+        if type(awt)=='number' or tag=='clock' then
+            timers = timers + 1
+            local _ <close> = setmetatable({}, { __close=function ()
+                timers = timers - 1
+            end })
+            local ret = table.pack(await(time, awt, ...))
+            return table.unpack(ret, 1, ret.n)
+        end
+        return await(time, awt, ...)
+    end
+
     local M = { now=0 }
     local frame = 0
 
     pico.init(true)
     pico.set.expert(true, 30)
+
+    -- In pico-sdl 0.6, `h` of a text is the height of its line; from 0.7 on, it
+    -- is the size of the font (about 15% larger), and so is it in Phaser.
+    -- TEXT=font draws the texts of a 0.6 program as 0.7 does, such that the
+    -- rest of the screen can be compared.
+    if env "TEXT" == "font" then
+        local text = pico.output.draw.text
+        pico.output.draw.text = function (s, rect)
+            if rect.w then
+                return text(s, rect)
+            end
+            local scene = pico.get.scene()
+            local h = rect.h
+            if rect[1] == '%' then
+                h = h * scene.dim.h
+            elseif rect[1] == '#' then
+                h = h * scene.tile.h
+            end
+            h = math.floor(h + 1e-6)
+            if h <= 0 then
+                return
+            end
+            local c = pico.get.pencil().color
+            local key = table.concat({"text", h, c.r, c.g, c.b, tostring(s)}, "-")
+            pico.layer.text('=', nil, key, h, tostring(s))
+            pico.output.draw.layer(key, { rect[1], x=rect.x, y=rect.y, anchor=rect.anchor })
+        end
+    end
 
     function M.quit ()
         pico.init(false)
@@ -98,6 +145,7 @@ package.preload["atmos.env.pico"] = function ()
 
     function M.step ()
         frame = frame + 1
+        local timed = (timers > 0)
         M.now = M.now + MS
         pico.input.event(0)         -- only pumps SDL
         for _, s in ipairs(KEYS[frame] or {}) do
@@ -106,7 +154,9 @@ package.preload["atmos.env.pico"] = function ()
         for _, s in ipairs(MOUSE[frame] or {}) do
             emit(mouse(s))
         end
-        emit(MS * 1000)
+        if timed then
+            emit(MS * 1000)
+        end
         pico.output.clear()
         emit('draw')
         pico.output.present()

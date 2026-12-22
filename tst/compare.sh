@@ -18,13 +18,14 @@ mkdir -p "$OUT"
 gcc -shared -fPIC -O1 -o "$OUT/sound.so" tst/sound.c -ldl || exit 1
 
 one () {
-    . "$ROOT/tst/scripts/$1.sh"     # ROCKS, FRAMES, KEYS, MOUSE
+    . "$ROOT/tst/scripts/$1.sh"     # ROCKS, FRAMES, KEYS, MOUSE,
     local g=$1 d=$OUT/$1
     rm -rf "$d"; mkdir -p "$d/ref" "$d/new" "$d/src/$g"
     local step=${STEP:-10}
     shots () { for ((f=step; f<=FRAMES; f+=step)); do printf '%s:%s/%s.png,' $f "$1" $f; done; }
     export PICO_ATM_FRAMES=$FRAMES:${MS:-10} PICO_ATM_KEYS=$KEYS PICO_ATM_MOUSE=$MOUSE
     export SEED=${SEED:-1}
+    [ $ROCKS = 0.7 ] && export TEXT=${TEXT:-font}   # see ref.lua
 
     # the original, unchanged
     local r=$REF/rocks-$ROCKS
