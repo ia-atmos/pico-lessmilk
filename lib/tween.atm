@@ -1,0 +1,39 @@
+;; Takes the fields of `rect` to those of `target` in `duration` (in ms), at
+;; the rhythm of `easing` (one of `easing.atm`, by default `Linear`).
+
+import math
+
+val Easing = import "easing.atm"
+
+task To (rect, target, duration, easing) {
+    val ease = easing || Easing.Linear
+
+    pin start = []
+    loop k, _ in target {
+        set start[k] = rect[k]
+    }
+
+    var elapsed = 0.0
+    watching(duration * 1ms) {
+        loop us on :clock {
+            set elapsed += us / 1ms
+            val factor = ease(math.min(elapsed / duration, 1.0))
+            loop k, v in target {
+                set rect[k] = start[k] + ((v - start[k]) * factor)
+            }
+        }
+    }
+
+    loop k, v in target {
+        set rect[k] = v
+    }
+}
+
+task From (rect, from, target, duration, easing) {
+    loop k, v in from {
+        set rect[k] = v
+    }
+    await To(rect, target, duration, easing)
+}
+
+[to=To, from=From]

@@ -1,0 +1,75 @@
+;; The easing functions of the games: each one maps the elapsed fraction of
+;; the time (from 0 to 1) to the fraction of the way.
+
+import math
+
+func bounce_out (a) {
+    val s = 7.5625
+    val p = 2.75
+    ifs {
+        a < 1/p   => s * a * a
+        a < 2/p   => (s * t * t) + 0.75     where { t = a - (1.5 / p) }
+        a < 2.5/p => (s * t * t) + 0.9375   where { t = a - (2.25 / p) }
+        else      => (s * t * t) + 0.984375 where { t = a - (2.625 / p) }
+    }
+}
+
+[
+    Linear = \(a) { a },
+
+    Quadratic = [
+        In    = \(a) { a * a },
+        Out   = \(a) { a * (2 - a) },
+        InOut = \(x) {
+            val a = x * 2
+            val b = a - 1
+            if a < 1 => 0.5 * a * a => -0.5 * ((b * (b - 2)) - 1)
+        },
+    ],
+
+    Cubic = [
+        In    = \(a) { a * a * a },
+        Out   = \(x) {
+            val a = x - 1
+            (a * a * a) + 1
+        },
+        InOut = \(x) {
+            val a = x * 2
+            val b = a - 2
+            if a < 1 => 0.5 * a * a * a => 0.5 * ((b * b * b) + 2)
+        },
+    ],
+
+    Exponential = [
+        In    = \(a) { if a == 0 => 0 => math.pow(1024, a - 1) },
+        Out   = \(a) { if a == 1 => 1 => 1 - math.pow(2, -10 * a) },
+        InOut = \(x) {
+            val a = x * 2
+            ifs {
+                x == 0 => 0
+                x == 1 => 1
+                a < 1  => 0.5 * math.pow(1024, a - 1)
+                else   => 0.5 * (2 - math.pow(2, -10 * (a - 1)))
+            }
+        },
+    ],
+
+    Circular = [
+        In    = \(a) { 1 - math.sqrt(1 - (a * a)) },
+        Out   = \(x) {
+            val a = x - 1
+            math.sqrt(1 - (a * a))
+        },
+        InOut = \(x) {
+            val a = x * 2
+            val b = a - 2
+            if a < 1 => -0.5 * (math.sqrt(1 - (a * a)) - 1)
+                     => 0.5 * (math.sqrt(1 - (b * b)) + 1)
+        },
+    ],
+
+    Bounce = [
+        In  = \(a) { 1 - bounce_out(1 - a) },
+        Out = bounce_out,
+    ],
+]
