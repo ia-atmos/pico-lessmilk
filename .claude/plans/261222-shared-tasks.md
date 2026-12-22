@@ -57,7 +57,7 @@ in a `spawn`, and what decides the end is the `await`, with no `par :any`:
 
 ```
 spawn kit.Animate(pub, &[0, 1], 200ms)
-spawn kit.Sprite(pub, kind.layers)
+spawn kit.Sprite(pub, kind.sprite)
 await kit.Tween(pub.rect, &[x=xf, y=yf], 3s)
 ```
 
@@ -86,7 +86,7 @@ task Sprite (obj, layers) {
 
 ```
 await kit.Sprite(pub, player_layers)             ;; the player of Run
-await kit.Sprite(pub, kind.layers)               ;; the enemy, with pub.angle
+await kit.Sprite(pub, kind.sprite)               ;; the enemy, with pub.angle
 ```
 
 - Out, since `Run` does not use them in a sprite: `alpha`, `flip`, and a layer

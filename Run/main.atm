@@ -73,8 +73,8 @@ task Player () {
 }
 
 val ENEMIES = [
-    [w=0.09, h=0.1, layers=sprites.enemies[0]],
-    [w=0.08, h=0.1, layers=sprites.enemies[1]],
+    [w=0.09, h=0.1, sprite=sprites.enemies[0]],
+    [w=0.08, h=0.1, sprite=sprites.enemies[1]],
 ]
 task Enemy (x0, y0, xf, yf, kind) {
     set pub.rect = ['%', x=x0, y=y0, w=kind.w, h=kind.h]
@@ -84,7 +84,7 @@ task Enemy (x0, y0, xf, yf, kind) {
     set pub.angle = ((math.atan2(yf - y0, xf - x0) - (math.pi/2)) * 180) / math.pi
 
     spawn kit.Animate(pub, &[0, 1], 200ms)
-    spawn kit.Sprite(pub, kind.layers)
+    spawn kit.Sprite(pub, kind.sprite)
     await kit.Tween(pub.rect, &[x=xf, y=yf], 3s)
 }
 
