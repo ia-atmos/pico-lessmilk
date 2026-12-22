@@ -1,0 +1,147 @@
+import iter, math
+
+;; Draws the one of `layers` at the index `obj.frame`, or the first, in `obj.rect`,
+;; rotated by `obj.angle`, in degrees, if it has one.
+task Sprite (obj, layers) {
+    loop on :draw {
+        val layer = layers[obj.frame || 0]
+        if obj.angle {
+            pico.set.layer(layer)
+            pico.set.effect <- [rotate=[angle=obj.angle//1, anchor=:C]]
+            pico.set.layer(pico.layer.world)
+        }
+        pico.output.draw.layer(layer, obj.rect)
+    }
+}
+
+;; Draws `obj.text` at `obj.rect`, whose `h` is the height of the font. To change
+;; the text: `emit @t :text, "..."`.
+task Text (obj) {
+    loop {
+        pin layer = pico.layer.text <- [
+            dim  = ['%', h=obj.rect.h],
+            text = obj.text,
+        ]
+        val _, _, text = watching :text {
+            loop on :draw {
+                pico.output.draw.layer(layer)
+                    <-- ['%', x=obj.rect.x, y=obj.rect.y]
+            }
+        }
+        set obj.text = text
+    }
+}
+
+;; A `Text` for each of `objs`, a list, until it is aborted.
+task Texts (objs) {
+    pin texts = tasks()
+    loop _, obj in objs {
+        spawn @texts Text(obj)
+    }
+    await(false)
+}
+
+;; Takes the fields of `obj` that `dst` has, from their current values to those
+;; of `dst`, in `dur`.
+task Tween (obj, dst, dur) {
+    pin src = [] <++ obj
+    watching dur {
+        var now = 0
+        loop us on :clock {
+            set now += us
+            loop k, v in dst {
+                set obj[k] = src[k] + (((v - src[k]) * now) / dur)
+            }
+        }
+    }
+    set obj ++= dst
+}
+
+;; Changes the fields of `obj` that `vel` has, by those of `vel` in each second,
+;; until it is aborted. With `lim`, each one stays in its `[min, max]`.
+task Move (obj, vel, lim) {
+    loop us on :clock {
+        loop k, v in vel {
+            set obj[k] += (v * us) / 1s
+            if lim {
+                set obj[k] = obj[k] -> math.clamp(lim[k][0], lim[k][1])
+            }
+        }
+    }
+}
+
+;; Sets `obj.frame` to each of `frames`, a list of indexes, for `dur` each, again
+;; and again, until it is aborted.
+task Animate (obj, frames, dur) {
+    loop {
+        loop _, f in frames {
+            set obj.frame = f
+            await(dur)
+        }
+    }
+}
+
+;; Ends when `rect` is out of the screen.
+task Out (rect) {
+    await :clock until (
+        (rect.x + (rect.w/2) < 0) || (rect.x - (rect.w/2) > 1) ||
+        (rect.y + (rect.h/2) < 0) || (rect.y - (rect.h/2) > 1)
+    )
+}
+
+;; An explosion of `cfg.n` particles from the point `x,y`, to all directions. Each
+;; one has the size `cfg.w,cfg.h`, a random speed in `cfg.speed`, a `[min, max]`,
+;; and lasts `cfg.dur`.
+task Emitter (x, y, layers, cfg) {
+    pin parts = tasks(cfg.n)
+    loop in cfg.n {
+        val ang = math.random() * 2 * math.pi
+        val min, max = (cfg.speed[0], cfg.speed[1])
+        val speed = min + (math.random() * (max - min))
+        spawn @parts Particle(x, y, layers, cfg, ang, speed)
+    }
+    await :all parts
+}
+
+task Particle (x, y, layers, cfg, ang, speed) {
+    pin obj = [
+        rect  = ['%', x=x, y=y, w=cfg.w, h=cfg.h],
+        angle = (ang * 180) / math.pi,
+    ]
+    spawn Sprite(obj, layers)
+    spawn Move(obj.rect, [x=speed*math.cos(ang), y=speed*math.sin(ang)])
+    await(cfg.dur)
+}
+
+;; Emits `:collided` to each two tasks, one of `as` and one of `bs`, whose
+;; `rect` touch, with the other as a value. Each side is a list of groups, and a
+;; group is a pool, or a list of tasks.
+task Collisions (as, bs) {
+    loop on :clock {
+        loop _, ga in as {
+            loop _, gb in bs {
+                loop a in iter.v(ga) {
+                    loop b in iter.v(gb) {
+                        if pico.vs.rect.rect(a.rect, b.rect) {
+                            emit @a :collided, b
+                            emit @b :collided, a
+                        }
+                        until a ?? ::done::     ;; it does not collide any more
+                    }
+                }
+            }
+        }
+    }
+}
+
+[
+    Sprite     = Sprite,
+    Text       = Text,
+    Texts      = Texts,
+    Tween      = Tween,
+    Move       = Move,
+    Animate    = Animate,
+    Out        = Out,
+    Emitter    = Emitter,
+    Collisions = Collisions,
+]

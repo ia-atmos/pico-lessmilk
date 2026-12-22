@@ -1,4 +1,6 @@
-import iter, math, to
+import math, to
+
+val kit = import "kit.atm"
 
 pico.open &[
     title = "Pixel War (Atmos)",
@@ -12,308 +14,226 @@ pico.set.pencil &[
     text  = [font="media/Arial.ttf"],
 ]
 
+pin sprites = [
+    bg     = [pico.layer.image &[path="media/bg.png"]],
+    player = [pico.layer.image &[path="media/player.png"]],
+    enemy  = [pico.layer.image &[path="media/enemy.png"]],
+    fire   = [pico.layer.image &[path="media/fire.png"]],
+    bonus  = [pico.layer.image &[path="media/bonus.png"]],
+    pixel  = [pico.layer.image &[path="media/pixel.png"]],
+    bullet = pico.layer.images &[
+        path  = "media/bullet.png",
+        sheet = ['#', w=2, h=1],
+    ],
+]
+
 task Intro () {
-    watching :key.dn &[key=:Arrow.Up] {
-        loop on :draw {
-            pico.output.draw.image("media/bg.png") <--
-                &['%', x=0.5, y=0.5]
-        }
-    }
+    spawn kit.Sprite(&[rect=['%', x=0.5, y=0.5]], sprites.bg)
+    await :key.dn &[key=:Arrow.Up]
 }
 
 task Over (score) {
-    pin txt = pico.layer.text <- [
-        dim  = ['!', h=30],
-        text = "score: " ++ to.string(score),
-    ]
-    watching :key.dn &[key=:Arrow.Up] {
-        loop on :draw {
-            pico.output.draw.text("game over") <--
-                &['%', x=0.5, y=0.3, h=0.06]
-            pico.output.draw.layer(txt) <--
-                &['%', x=0.5, y=0.45]
-            pico.output.draw.text("press the UP arrow") <--
-                &['%', x=0.5, y=0.6, h=0.06]
-            pico.output.draw.text("key to restart") <--
-                &['%', x=0.5, y=0.7, h=0.06]
-        }
-    }
+    spawn kit.Texts([
+        &[
+            text = "game over",
+            rect = ['%', x=0.5, y=0.3, h=0.06],
+        ],
+        [
+            text = "score: " ++ to.string(score),
+            rect = &['%', x=0.5, y=0.45, h=0.06],
+        ],
+        &[
+            text = "press the UP arrow",
+            rect = ['%', x=0.5, y=0.6, h=0.06],
+        ],
+        &[
+            text = "key to restart",
+            rect = ['%', x=0.5, y=0.7, h=0.06],
+        ],
+    ])
+    await 800ms
+    await :key.dn &[key=:Arrow.Up]
 }
 
-task KickAnimation (ship, ds_kick, total_time) {
-    val y0   = ship.y
-    val time = total_time / 2
-    val v    = ds_kick / time
-
-    watching(time * 1ms) {
-        loop us on :clock {
-            set ship.y += v * (us / 1ms)
-        }
-    }
-    set ship.y = y0 + ds_kick
-
-    watching(time * 1ms) {
-        loop us on :clock {
-            set ship.y -= v * (us / 1ms)
-        }
-    }
-    set ship.y = y0
-}
-
-task HitAnimation (x0, y0, lifespan, quantity) {
-    pin party = tasks(quantity)
-    loop in quantity {
-        val ang   = math.random() * 2 * math.pi
-        val speed = 0.1 + (math.random() * 0.25)
-        spawn @party Particle(x0, y0, speed * math.cos(ang), speed * math.sin(ang), 0, lifespan)
-    }
-    await :all party
-}
-
-pin pixel = pico.layer.image &[path="media/pixel.png"]
-task Particle (x0, y0, vx, vy0, gravity, lifespan) {
-    pin rect = ['%', x=x0, y=y0, w=0.023, h=0.016]
-    var vy = vy0
-    var angle = 0
-
-    watching(lifespan * 1ms) {
-        par :any {
-            loop us on :clock {
-                val dt = us / 1s
-                set vy += gravity * dt
-                set rect.x += vx * dt
-                set rect.y += vy * dt
-                set angle = (math.atan2(vy, vx) * 180) / math.pi
-                until rect.x < 0 || rect.x > 1 || rect.y < 0 || rect.y > 1
-            }
-        } with {
-            loop on :draw {
-                pico.set.layer(pixel)
-                pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
-                pico.set.layer(pico.layer.world)
-                pico.output.draw.layer(pixel, rect)
-            }
-        }
-    }
-}
-
-task Player (x0, y0) {
-    set pub.rect  = ['%', x=x0, y=y0, w=0.15, h=0.095]
-    set pub.lives = 3
+task Player () {
+    set pub.rect  = ['%', x=0.5, y=0.86, w=0.15, h=0.095]
     set pub.shots = tasks(25)
-
+    val lim = [x=[pub.rect.w/2, 1 - (pub.rect.w/2)]]
     var evolution = 1
 
-    par :any {
-        loop evt on :key.dn until it.key == :Arrow.Left || it.key == :Arrow.Right {
-            val k = evt.key
-            watching :key.up [key=k] {
-                loop us on :clock {
-                    val ds = us / 1s
-                    val x = if k == :Arrow.Left => pub.rect.x - ds => pub.rect.x + ds
-                    set pub.rect.x = x -> math.clamp(pub.rect.w/2, 1 - (pub.rect.w/2))
-                }
+    spawn kit.Sprite(pub, sprites.player)
+
+    ;; moves
+    spawn {
+        val VEL = &[
+            .[:Arrow.Left]  = [x=-1],
+            .[:Arrow.Right] = [x=1],
+        ]
+        loop evt on :key.dn until VEL[evt.key] {
+            watching :key.up [key=evt.key] {
+                await kit.Move(pub.rect, VEL[evt.key], lim)
             }
         }
-    } with {
+    }
+
+    ;; shoots
+    spawn {
         loop on :key.dn &[key=:Arrow.Up] {
-            val y = pub.rect.y - (pub.rect.h/2)
+            val x, y, w = (pub.rect.x, pub.rect.y - (pub.rect.h/2), pub.rect.w)
             match evolution {
                 1 => {
-                    spawn @(pub.shots) Shot(pub.rect.x, y)
+                    spawn @(pub.shots) Shot(x, y)
                 }
                 2 => {
-                    spawn @(pub.shots) Shot(pub.rect.x - (pub.rect.w/4), y)
-                    spawn @(pub.shots) Shot(pub.rect.x + (pub.rect.w/4), y)
+                    spawn @(pub.shots) Shot(x - (w/4), y)
+                    spawn @(pub.shots) Shot(x + (w/4), y)
                 }
                 3 => {
-                    spawn @(pub.shots) Shot(pub.rect.x, y)
-                    spawn @(pub.shots) Shot(pub.rect.x - (pub.rect.w/2), y)
-                    spawn @(pub.shots) Shot(pub.rect.x + (pub.rect.w/2), y)
+                    spawn @(pub.shots) Shot(x, y)
+                    spawn @(pub.shots) Shot(x - (w/2), y)
+                    spawn @(pub.shots) Shot(x + (w/2), y)
                 }
             }
             pico.output.sound "media/fire.wav"
-            await KickAnimation(pub.rect, 0.04, 200)
+            await Kick(pub.rect, 100ms)
             await 100ms     ;; cooldown
         }
-    } with {
-        loop on :bonus {
+    }
+
+    ;; evolves
+    spawn {
+        loop on :collided until \(_, obj) { obj ?? :Bonus } {
             set evolution = math.min(evolution + 1, 3)
         }
-    } with {
-        loop on :draw {
-            pico.output.draw.image("media/player.png", pub.rect)
-        }
-    } with {
-        loop on :hit {
-            set pub.lives -= 1
-            set evolution = 1
-            pico.output.sound "media/hit.wav"
-            until pub.lives == 0
-            await KickAnimation(pub.rect, 0.04, 100)
+    }
+
+    ;; loses its lives
+    loop _, lives in [2, 1, 0] {
+        await :collided until \(_, obj) { !(obj ?? :Bonus) }
+        set evolution = 1
+        emit @:global :lives, lives
+        pico.output.sound "media/hit.wav"
+        if lives > 0 {
+            await Kick(pub.rect, 50ms)
         }
     }
 }
 
-pin bonus = pico.layer.image &[path="media/bonus.png"]
-task Bonus () {
-    val W = 0.08
-    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.05]
-    var ang = 0
+task Kick (rect, dur) {
+    await kit.Tween(rect, &[y=0.90], dur)
+    await kit.Tween(rect, &[y=0.86], dur)
+}
 
-    par :any {
-        loop us on :clock {
-            set pub.rect.y += (0.3 * us) / 1s
-            set ang += (360 * (us/1ms)) / 3500
-            until pub.rect.y - (pub.rect.h/2) > 1
-        }
-    } with {
-        loop on :draw {
-            pico.set.layer(bonus)
-            pico.set.effect <- [rotate=[angle=ang//1, anchor=:C]]
-            pico.set.layer(pico.layer.world)
-            pico.output.draw.layer(bonus, pub.rect)
-        }
-    } with {
-        await :hit
-        pico.output.sound "media/bonus.wav"
+task Shot :Shot (x, y) {
+    set pub.rect = ['%', x=x, y=y, w=0.023, h=0.065]
+    spawn kit.Sprite(pub, sprites.fire)
+    spawn kit.Move(pub.rect, &[y=-1])
+    watching :collided {
+        await kit.Out(pub.rect)
     }
 }
 
-task Shot (x0, y0) {
-    set pub.rect = ['%', x=x0, y=y0, w=0.023, h=0.065]
-
-    watching :hit {
-        par :any {
-            loop us on :clock {
-                set pub.rect.y -= us / 1s
-                until pub.rect.y < -(pub.rect.h/2)
-            }
-        } with {
-            loop on :draw {
-                pico.output.draw.image("media/fire.png", pub.rect)
-            }
-        }
+task Enemy (booms) {
+    val W = 0.069
+    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.096]
+    spawn kit.Sprite(pub, sprites.enemy)
+    spawn kit.Move(pub.rect, &[y=0.6])
+    val _, _, obj = watching :collided {
+        await kit.Out(pub.rect)
+    }
+    if obj ?? :Shot {
+        spawn @booms kit.Emitter(pub.rect.x, pub.rect.y, sprites.pixel, &[
+            n     = 10,
+            w=0.023, h=0.016,
+            speed = [0.1, 0.35],
+            dur   = 300ms,
+        ])
+        pico.output.sound "media/exp.wav"
+        emit @:global :score, 10
     }
 }
 
-pin bul = pico.layer.images &[
-    path  = "media/bullet.png",
-    sheet = ['#', w=2, h=1],
-]
 task Bullet () {
     val W = 0.045
     set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.064]
-    var frame = 0
-
-    watching :hit {
-        par :any {
-            loop us on :clock {
-                set pub.rect.y += (0.7 * us) / 1s
-                until pub.rect.y - (pub.rect.h/2) > 1
-            }
-        } with {
-            loop on 200ms {
-                set frame = (frame + 1) % 2
-            }
-        } with {
-            loop on :draw {
-                pico.output.draw.layer(bul[frame], pub.rect)
-            }
-        }
+    spawn kit.Animate(pub, &[0, 1], 200ms)
+    spawn kit.Sprite(pub, sprites.bullet)
+    spawn kit.Move(pub.rect, &[y=0.7])
+    watching :collided {
+        await kit.Out(pub.rect)
     }
 }
 
-task Enemy () {
-    val W = 0.069
-    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.096]
-
-    watching :hit {
-        par :any {
-            loop us on :clock {
-                set pub.rect.y += (0.6 * us) / 1s
-                until pub.rect.y - (pub.rect.h/2) > 1
-            }
-        } with {
-            loop on :draw {
-                pico.output.draw.image("media/enemy.png", pub.rect)
-            }
-        }
+task Bonus :Bonus () {
+    val W = 0.08
+    set pub.rect  = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.05]
+    set pub.angle = 0
+    spawn kit.Sprite(pub, sprites.bonus)
+    spawn kit.Move(pub.rect, &[y=0.3])
+    spawn kit.Move(pub, &[angle=360/3.5])
+    val _, _, obj = watching :collided {
+        await kit.Out(pub.rect)
+    }
+    if obj {
+        pico.output.sound "media/bonus.wav"
+        emit @:global :score, 100
     }
 }
 
 task Play () {
-    pin player   = spawn Player(0.5, 0.86)
+    pin player   = spawn Player()
     pin enemies1 = tasks(30)
     pin enemies2 = tasks(30)
     pin bonuses  = tasks(3)
-    pin boom     = tasks()
+    pin booms    = tasks()
     var score = 0
 
-    par :any {
-        loop {
-            pin txt = pico.layer.text <- [
-                dim  = ['!', h=37],
-                text = to.string(score),
-            ]
-            watching :score {
-                loop on :draw {
-                    pico.output.draw.layer(txt) <--
-                        &['%', x=0.1, y=0.05]
-                }
-            }
+    ;; the score
+    spawn {
+        pin label = spawn kit.Text([
+            text = "0",
+            rect = &['%', x=0.1, y=0.05, h=0.074],
+        ])
+        loop _, n on :score {
+            set score += n
+            emit @label :text, to.string(score)
         }
-    } with {
-        loop on :draw {
-            pico.output.draw.text(player.lives) <--
-                &['%', x=0.9, y=0.05, h=0.075]
+    }
+
+    ;; the lives
+    spawn {
+        pin label = spawn kit.Text([
+            text = "3",
+            rect = &['%', x=0.9, y=0.05, h=0.075],
+        ])
+        loop _, n on :lives {
+            emit @label :text, to.string(n)
         }
-    } with {
+    }
+
+    ;; the enemies, the bullets, faster as the score grows, and the bonuses
+    spawn {
         loop on 250ms {
-            spawn @enemies1 Enemy()
+            spawn @enemies1 Enemy(booms)
         }
-    } with {
+    }
+    spawn {
         loop {
-            await((1000 - (score//2)) * 1ms)    ;; faster as the score grows
+            await((1000 - (score//2)) * 1ms)
             spawn @enemies2 Bullet()
         }
-    } with {
+    }
+    spawn {
         loop on 5s {
             spawn @bonuses Bonus()
         }
-    } with {
-        loop on :clock {
-            loop e in enemies1 {
-                loop shot in player.shots {
-                    if pico.vs.rect.rect(e.rect, shot.rect) {
-                        emit @shot :hit
-                        emit @e :hit
-                        spawn @boom HitAnimation(e.rect.x, e.rect.y, 300, 10)
-                        pico.output.sound "media/exp.wav"
-                        set score += 10
-                        emit :score
-                    }
-                }
-            }
-            loop e in iter.chain(iter.v(enemies1), iter.v(enemies2)) {
-                if pico.vs.rect.rect(e.rect, player.rect) {
-                    emit @e :hit
-                    emit @player :hit
-                }
-            }
-            loop b in bonuses {
-                if pico.vs.rect.rect(player.rect, b.rect) {
-                    emit @b :hit
-                    emit @player :bonus
-                    set score += 100
-                    emit :score
-                }
-            }
-        }
-    } with {
-        await player
-        pico.output.sound "media/dead.wav"
     }
+
+    spawn kit.Collisions([enemies1], [player.shots])
+    spawn kit.Collisions([enemies1, enemies2, bonuses], [[player]])
+
+    await player
+    pico.output.sound "media/dead.wav"
     score
 }
 
