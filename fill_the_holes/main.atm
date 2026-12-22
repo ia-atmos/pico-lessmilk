@@ -1,0 +1,287 @@
+import iter, math, to
+
+val easing = import "../lib/easing.atm"
+val tween  = import "../lib/tween.atm"
+
+val LEVELS = import "maps.atm"
+
+val W, H = (500, 400)
+
+pico.open &[
+    title = "Fill the Holes (Atmos)",
+    dim   = ['!', w=500, h=400],
+]
+math.randomseed()
+
+pico.set.effect &[color=[r=26, g=188, b=156]]
+pico.set.pencil &[
+    color = :white,
+    text  = [font="media/Arial.ttf"],
+]
+
+val TILE  = &[w=0.1, h=0.125]
+val SLIDE = 1.2                 ;; how far the tiles go at the end of a level
+
+var clicks = -1                 ;; the first one starts the game
+
+func over (evt, rect) {
+    pico.vs.pos.rect(pico.layer.window, evt, nil, rect)
+}
+
+func out (rect) {
+    (rect.x - (rect.w/2) > 1) || (rect.x + (rect.w/2) < 0) ||
+    (rect.y - (rect.h/2) > 1) || (rect.y + (rect.h/2) < 0)
+}
+
+pin sprites = [
+    pico.layer.image &[path="media/box.png"],
+    pico.layer.image &[path="media/wall.png"],
+    pico.layer.image &[path="media/hole.png"],
+]
+task Particle (x0, y0, vx, vy0, gravity, lifespan, sprite) {
+    pin rect  = ['%', x=x0, y=y0, w=TILE.w, h=TILE.h]
+    var vy    = vy0
+    var angle = math.random() * 360
+    val spin  = math.random(90, 361)
+
+    watching(lifespan * 1ms) {
+        par {
+            loop us on :clock {
+                val dt = us / 1s
+                set vy += gravity * dt
+                set rect.x += vx * dt
+                set rect.y += vy * dt
+                set angle += spin * dt
+            }
+        } with {
+            loop on :draw {
+                pico.set.layer(sprite)
+                pico.set.effect <- [rotate=[angle=(angle//1)%360, anchor=:C]]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(sprite, rect)
+            }
+        }
+    }
+}
+
+task Fountain (x0, y0, lifespan, quantity) {
+    pin party = tasks(quantity)
+    loop in quantity {
+        val ang   = math.random() * 2 * math.pi
+        val speed = 0.1 + (math.random() * 0.25)
+        spawn @party Particle(x0, y0, speed * math.cos(ang), speed * math.sin(ang), 0.5, lifespan, math.random(sprites))
+        await 250ms
+    }
+    await :all party
+}
+
+;; the click is on one of the four arrows of the box
+func direction (evt, box) {
+    val dx = ((evt.x / W) - box.x) / box.w
+    val dy = ((evt.y / H) - box.y) / box.h
+    ifs {
+        math.abs(dx) > math.abs(dy) => ((if dx > 0 => 1 => -1), 0)
+        dy > 0                      => (0, 1)
+        else                        => (0, -1)
+    }
+}
+
+;; appears from a point to the size of a tile
+task Appear (rect) {
+    await tween.from(rect, &[w=0.005, h=0.005], TILE, 1000, easing.Bounce.Out)
+}
+
+task Box (x0, y0, appear) {
+    val SPEED = 400
+    set pub.rect = ['%', x=x0, y=y0, w=TILE.w, h=TILE.h]
+
+    watching :clock until out(pub.rect) {
+        par {
+            if appear {
+                await Appear(pub.rect)
+            }
+        } with {
+            watching :hole {
+                loop {
+                    val evt = await :mouse.button.dn until over(it, pub.rect)
+                    val dx, dy = direction(evt, pub.rect)
+                    set clicks += 1
+                    val _, wall = watching :wall {
+                        loop us on :clock {
+                            set pub.rect.x += (dx * SPEED * us) / (W * 1s)
+                            set pub.rect.y += (dy * SPEED * us) / (H * 1s)
+                        }
+                    }
+                    set pub.rect.x = wall.x - (dx * pub.rect.w)
+                    set pub.rect.y = wall.y - (dy * pub.rect.h)
+                }
+            }
+        } with {
+            loop on :draw {
+                pico.output.draw.image("media/box.png", pub.rect)
+            }
+        }
+    }
+}
+
+task Tile (x0, y0, path) {
+    set pub.rect = ['%', x=x0, y=y0, w=TILE.w, h=TILE.h]
+    watching :clock until out(pub.rect) {
+        par {
+            await Appear(pub.rect)
+        } with {
+            ::open::
+            await :fill
+            ::filled::
+            await false
+        } with {
+            loop on :draw {
+                pico.output.draw.image(path, pub.rect)
+            }
+        }
+    }
+}
+
+pin arrow = pico.layer.image &[path="media/arrows.png"]
+task Intro () {
+    pin box  = spawn Box(0.5, 0.5, false)
+    pin rect = ['%', x=0.5, y=0.5, w=0.2, h=0.25]
+    pin fade = [alpha=255]
+    par :any {
+        loop {
+            await tween.to(rect, &[w=0.24, h=0.3], 1000)
+            await tween.to(rect, &[w=0.2, h=0.25], 1000)
+        }
+    } with {
+        await :mouse.button.dn until over(it, box.rect)
+        await tween.to(fade, &[alpha=0], 400)
+        await box
+    } with {
+        loop on :draw {
+            pico.set.layer(arrow)
+            pico.set.effect <- [alpha=fade.alpha//1]
+            pico.set.layer(pico.layer.world)
+            pico.output.draw.layer(arrow, rect)
+            pico.output.draw.text("Fill the Holes") <- &['%', x=0.5, y=0.125, h=0.125]
+            pico.output.draw.text("click on the box above to start") <- &['%', x=0.5, y=0.925, w=0.6, h=0.05]
+        }
+    }
+}
+
+task End () {
+    pin rect  = ['%', x=0.5, y=0.45, w=0.5, h=0.1]
+    pin score = pico.layer.text <- [
+        dim  = ['!', h=20],
+        text = to.stringf("you clicked #%d# times during the game", clicks),
+    ]
+    par {
+        loop {
+            await tween.to(rect, &[w=0.6, h=0.12], 1000)
+            await tween.to(rect, &[w=0.5, h=0.1], 1000)
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.text("you won! :-D", rect)
+            pico.output.draw.layer(score) <- &['%', x=0.5, y=0.55, w=0.7, h=0.05]
+        }
+    } with {
+        loop {
+            await Fountain(0.5, -0.5, 5000, 100)
+        }
+    }
+}
+
+;; evaluates to whether the level is over, or else it restarts
+task Level (n) {
+    val RESTART = &['%', x=0.885, y=0.05, w=0.15, h=0.06]
+    val lvl   = LEVELS[n]
+    pin boxes = tasks(10)
+    pin holes = tasks(10)
+    pin walls = tasks(10)
+    var total = 0               ;; holes to fill
+
+    pico.output.sound "media/next.wav"
+    loop i, row in lvl.map {
+        loop j, cell in row {
+            val x = 0.5 + ((j - ((#row - 1) / 2)) * TILE.w)
+            val y = 0.5 + ((i - ((#lvl.map - 1) / 2)) * TILE.h)
+            match cell {
+                0 => nil
+                1 => {
+                    spawn @holes Tile(x, y, "media/hole.png")
+                    set total += 1
+                }
+                2 => {
+                    spawn @boxes Box(x, y, true)
+                }
+                3 => {
+                    spawn @walls Tile(x, y, "media/wall.png")
+                }
+            }
+        }
+    }
+
+    pin hint = ['%', x=0.5, y=0.95, h=0.06]
+    spawn {
+        await tween.from(hint, &[h=0.005], &[h=0.06], 1000, easing.Bounce.Out)
+    }
+
+    par :any {
+        loop on :clock {
+            loop box in boxes {
+                loop hole in holes {
+                    if (hole ?? ::open::) && pico.vs.rect.rect(hole.rect, box.rect) {
+                        emit @box :hole
+                        emit @hole :fill
+                        pico.output.sound "media/hit.wav"
+                        await tween.to(box.rect, [x=hole.rect.x, y=hole.rect.y], 300)
+                        await tween.to(box.rect, [w=box.rect.w*0.8, h=box.rect.h*0.8], 300)
+                        set total -= 1
+                    }
+                }
+                loop wall in walls {
+                    if pico.vs.rect.rect(box.rect, wall.rect) {
+                        emit @box :wall [x=wall.rect.x, y=wall.rect.y]
+                        pico.output.sound "media/hit.wav"
+                    }
+                }
+            }
+        }
+    } with {
+        await :clock until total == 0
+        ;; all slide to the left
+        pin slides = tasks()
+        loop t in iter.chain(iter.v(boxes), iter.v(holes), iter.v(walls)) {
+            spawn @slides tween.to(t.rect, [x=t.rect.x-SLIDE], 600, easing.Quadratic.In)
+        }
+        await tween.to(hint, [x=hint.x-SLIDE], 600, easing.Quadratic.In)
+        true
+    } with {
+        await :mouse.button.dn until over(it, RESTART)
+        set clicks += 1
+        false
+    } with {
+        pin txt = pico.layer.text <- [
+            dim  = ['!', h=24],
+            text = to.stringf("%d/%d", n+1, #LEVELS),
+        ]
+        loop on :draw {
+            pico.output.draw.text("Fill the Holes") <- &['%', x=0.175, y=0.05, h=0.06]
+            pico.output.draw.text("Restart", RESTART)
+            pico.output.draw.layer(txt) <- &['%', x=0.5, y=0.05]
+            pico.output.draw.text(lvl.hint, hint)
+        }
+    }
+}
+
+await Intro()
+pico.output.sound "media/music.wav"
+var level = 0
+loop {
+    val done = await Level(level)
+    if done {
+        set level += 1
+    }
+    until level == #LEVELS
+}
+await End()
