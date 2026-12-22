@@ -13,9 +13,7 @@ task Tween (obj, dst, dur) {
             }
         }
     }
-    loop k, v in dst {
-        set obj[k] = v
-    }
+    set obj ++= dst
 }
 
 ;; Emits `:collided` to each two tasks, one of `as` and one of `bs`, whose

@@ -83,9 +83,7 @@ task Tween (obj, dst, dur) {
             }
         }
     }
-    loop k, v in dst {
-        set obj[k] = v
-    }
+    set obj ++= dst
 }
 ```
 
@@ -94,7 +92,7 @@ await engine.Tween(fade, &[alpha=0], 800ms)         ;; the hint of Run
 ```
 
 - `dur` is a time (`800ms`), not a number of ms as in `lib/tween.atm`.
-- No `defer` for the last loop: a tween that is aborted stays where it is, and
+- No `defer` for the last line: a tween that is aborted stays where it is, and
   does not jump to `dst`.
 - Only what `Run` needs: linear, with no easing, `from`, or `yoyo`. They come
   with the first game that uses them.
