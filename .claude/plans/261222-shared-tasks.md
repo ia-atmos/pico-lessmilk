@@ -49,22 +49,17 @@ cfg = [ layer, n, every, life, speed, gy, spin ]  ;; every=0: explosion; every=2
 `motion.linear`, `accelerate`, and `decelerate` are `tween.to` with `Linear`,
 `Quadratic.In`, and `Quadratic.Out`.
 
-Example: the body of `Enemy` in `Run` (a sketch, not compiled):
+Example: the body of `Enemy` in `Run`, decided by the author. What never ends goes
+in a `spawn`, and what decides the end is the `await`, with no `par :any`:
 
 ```
-set pub.rect = ['%', x=x0, y=y0, w=kind.w, h=kind.h]
-pin s = [rect=pub.rect, layer=kind.layers[0], angle=ang]
-
-watching :clock until out(pub.rect) {               ;; outOfBoundsKill
-    par {
-        await Move(pub.rect, [x=vx, y=vy])          ;; body.velocity
-    } with {
-        await Animate(s, kind.layers, 200)          ;; animations.play
-    } with {
-        await Sprite(s)                             ;; add.sprite
-    }
-}
+spawn engine.Animate(pub, &[0, 1], 200ms)
+spawn engine.Sprite(pub, kind.layers)
+await engine.Tween(pub.rect, &[x=xf, y=yf], 3s)
 ```
+
+So too `spawn engine.Sprite(pub, player_layers)` in `Player`, and
+`spawn engine.Collisions([[player]], [enemies])` in `Play`.
 
 ## Sprite
 
