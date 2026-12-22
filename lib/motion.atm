@@ -1,0 +1,67 @@
+;; The motions of the games: each one takes `rect` from where it is to
+;; `target` in `duration` (in ms), on the fields that `target` has.
+
+task Linear (rect, target, duration) {
+    pin vel = []
+    loop k, v in target {
+        set vel[k] = (v - rect[k]) / duration   ;; v = (pf - p0)/t
+    }
+
+    watching(duration * 1ms) {
+        loop us on :clock {
+            val dt = us / 1ms
+            loop k, v in vel {
+                set rect[k] += v * dt           ;; pos = pos + v*dt
+            }
+        }
+    }
+    loop k, v in target {
+        set rect[k] = v
+    }
+}
+
+task Accelerate (rect, target, duration) {
+    pin acc = []
+    pin vel = []
+    loop k, v in target {
+        set acc[k] = (2 * (v - rect[k])) / (duration * duration)    ;; a = 2(pf - p0)/t²
+        set vel[k] = 0
+    }
+
+    watching(duration * 1ms) {
+        loop us on :clock {
+            val dt = us / 1ms
+            loop k, a in acc {
+                set rect[k] += (vel[k] * dt) + ((a * dt * dt) / 2)  ;; pos = pos + v*dt + a*dt²/2
+                set vel[k] += a * dt                                ;; v = v + a*dt
+            }
+        }
+    }
+    loop k, v in target {
+        set rect[k] = v
+    }
+}
+
+task Decelerate (rect, target, duration) {
+    pin acc = []
+    pin vel = []
+    loop k, v in target {
+        set acc[k] = -(2 * (v - rect[k])) / (duration * duration)   ;; a = -2(pf - p0)/t²
+        set vel[k] = (2 * (v - rect[k])) / duration                 ;; v = 2(pf - p0)/t
+    }
+
+    watching(duration * 1ms) {
+        loop us on :clock {
+            val dt = us / 1ms
+            loop k, a in acc {
+                set rect[k] += (vel[k] * dt) + ((a * dt * dt) / 2)
+                set vel[k] += a * dt
+            }
+        }
+    }
+    loop k, v in target {
+        set rect[k] = v
+    }
+}
+
+[linear=Linear, accelerate=Accelerate, decelerate=Decelerate]

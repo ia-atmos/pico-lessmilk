@@ -1,0 +1,190 @@
+import math, to
+
+val WIN_W, WIN_H = 350, 350
+pico.open &[title="Run (Atmos)", dim=['!', w=350, h=350]]
+math.randomseed()
+
+pico.set.effect &[color=[r=52, g=73, b=94]]
+pico.set.pencil &[color=:white, text=[font="media/Arial.ttf"]]
+
+val ROBOT = &[speed=0.85, w=0.057, h=0.068]
+val ENEMY = &[
+    travel   = 3.0,
+    interval = 500ms,
+    anim     = 200ms,
+    max      = 30,
+    size     = [
+        enemy1 = [w=0.09, h=0.1],
+        enemy2 = [w=0.08, h=0.1],
+    ],
+]
+
+val SCORE_PERIOD = 1s
+val LABEL_FADE   = 800ms
+
+func is_arrow (k) {
+    k ?? :Arrow
+}
+
+pin robot_layers = pico.layer.images <- &[path="media/player.png", sheet=['#', w=2, h=4]]
+task Robot () {
+    set pub.rect = ['%', x=0.5, y=0.5, w=ROBOT.w, h=ROBOT.h]
+    val rect = pub.rect
+    var frame = 2
+
+    par :any {
+        await :dead
+    } with {
+        loop evt on :key.dn until is_arrow(evt.key) {
+            val k = evt.key
+            watching :key.up until it.key == k {
+                loop us on :clock {
+                    val ds = (ROBOT.speed * us) / 1s
+                    match k {
+                        :Arrow.Left  => set rect.x = math.clamp(rect.x - ds, rect.w/2, 1 - (rect.w/2))
+                        :Arrow.Right => set rect.x = math.clamp(rect.x + ds, rect.w/2, 1 - (rect.w/2))
+                        :Arrow.Up    => set rect.y = math.clamp(rect.y - ds, rect.h/2, 1 - (rect.h/2))
+                        :Arrow.Down  => set rect.y = math.clamp(rect.y + ds, rect.h/2, 1 - (rect.h/2))
+                    }
+                }
+            }
+        }
+    } with {
+        val COLS = 2
+        val ROW = &[.[:Arrow.Down]=0, .[:Arrow.Right]=1, .[:Arrow.Up]=2, .[:Arrow.Left]=3]
+        var col = 0
+        loop evt on :key.dn until is_arrow(evt.key) {
+            set col = (col + 1) % COLS
+            set frame = (ROW[evt.key] * COLS) + col
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.layer(robot_layers[frame], rect)
+        }
+    }
+}
+
+pin enemies_layers = [
+    enemy1 = pico.layer.images <- &[path="media/enemy1.png", sheet=['#', w=2, h=1]],
+    enemy2 = pico.layer.images <- &[path="media/enemy2.png", sheet=['#', w=2, h=1]],
+]
+task Enemy (x0, y0, xf, yf, kind) {
+    val size = ENEMY.size[kind]
+    set pub.rect = ['%', x=x0, y=y0, w=size.w, h=size.h]
+    val rect = pub.rect
+
+    val sprites = enemies_layers[kind]
+    val vx = (xf - x0) / ENEMY.travel
+    val vy = (yf - y0) / ENEMY.travel
+    var frame = 0
+
+    val func out_of_screen () {
+        (rect.x - (rect.w/2) > 1) || (rect.x + (rect.w/2) < 0) ||
+        (rect.y - (rect.h/2) > 1) || (rect.y + (rect.h/2) < 0)
+    }
+
+    watching :clock until out_of_screen() {
+        par {
+            loop us on :clock {
+                val dt = us / 1s
+                set rect.x += vx * dt
+                set rect.y += vy * dt
+            }
+        } with {
+            loop on ENEMY.anim {
+                set frame = (frame + 1) % 2
+            }
+        } with {
+            ;; offset so the sprite points along the movement angle
+            val angle = ((math.atan2(vy, vx) - (math.pi/2)) * 180) / math.pi
+            loop on :draw {
+                pico.set.layer(sprites[frame])
+                pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(sprites[frame], rect)
+            }
+        }
+    }
+}
+
+task End (score) {
+    par :any {
+        val txt = "Score: " ++ to.string(score)
+        loop on :draw {
+            pico.output.draw.text("Game Over",              ['%', x=0.5, y=0.2, h=0.085])
+            pico.output.draw.text(txt,                      ['%', x=0.5, y=0.4, h=0.085])
+            pico.output.draw.text("press the UP arrow key", ['%', x=0.5, y=0.6, h=0.085])
+            pico.output.draw.text("to restart",             ['%', x=0.5, y=0.7, h=0.085])
+        }
+    } with {
+        await :key.dn until it.key == :Arrow.Up
+    }
+}
+
+task Play () {
+    pin enemies = tasks(ENEMY.max)
+    pin player = spawn Robot()
+    var score = 0
+
+    spawn {
+        var alpha = 255
+        pin label = pico.layer.text <- &[dim=['!', h=25], text="use the arrow keys to move"]
+        par :any {
+            pin txt_pos = ['%', x=0.5, y=0.6, h=0.065]
+            loop on :draw {
+                pico.set.layer(label)
+                pico.set.effect <- [alpha=alpha]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(label, txt_pos)
+            }
+        } with {
+            await :key.dn until it.key == :Arrow.Up
+            watching(LABEL_FADE) {
+                var t = 0
+                loop us on :clock {
+                    set t += us
+                    set alpha = 255 - ((255 * t) // LABEL_FADE)
+                }
+            }
+            set alpha = 0
+        }
+    }
+
+    par :any {
+        loop on SCORE_PERIOD {
+            set score += 1
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.text("score:" ++ to.string(score), ['%', x=0.2, y=0.1, h=0.075])
+        }
+    } with {
+        loop on ENEMY.interval {
+            val x0, y0, xf, yf = match math.random(4) {
+                0 => (0, math.random(), 1, math.random())   ;; left  -> right
+                1 => (1, math.random(), 0, math.random())   ;; right -> left
+                2 => (math.random(), 0, math.random(), 1)   ;; up    -> down
+                3 => (math.random(), 1, math.random(), 0)   ;; down  -> up
+            }
+            val kind = math.random &[:enemy1, :enemy2]
+            spawn @enemies Enemy(x0, y0, xf, yf, kind)
+        }
+    } with {
+        loop on :clock {
+            loop e in enemies {
+                if pico.vs.rect.rect(player.rect, e.rect) {
+                    emit @player :dead
+                }
+            }
+        }
+    } with {
+        await player
+        pico.output.sound "media/hit.wav"
+    }
+    score
+}
+
+loop {
+    val score = await Play()
+    await End(score)
+}

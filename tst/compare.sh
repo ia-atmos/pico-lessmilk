@@ -1,0 +1,61 @@
+#!/bin/bash
+# Compares the ports with the original programs, with the same script of keys
+# and mouse, the same time, and the same random numbers:
+#
+#       tst/compare.sh [-v] [<game>...]
+#
+# See `setup.sh` for what it needs. Results go to `build/cmp/<game>/{ref,new}`.
+cd "$(dirname "$0")/.." || exit 1
+ROOT=$PWD
+REF=${REF:-$ROOT/build/ref}
+ATMOS=${ATMOS:-$ROOT/../ia-atmos/lang/atmos}
+OUT=$ROOT/build/cmp
+V=; [ "$1" = -v ] && { V=-v; shift; }
+GAMES=("$@"); [ $# = 0 ] && GAMES=($(cd tst/scripts && ls | sed 's/\.sh$//'))
+
+export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy PICO_TESTS=1
+mkdir -p "$OUT"
+gcc -shared -fPIC -O1 -o "$OUT/sound.so" tst/sound.c -ldl || exit 1
+
+one () {
+    . "$ROOT/tst/scripts/$1.sh"     # ROCKS, FRAMES, KEYS, MOUSE
+    local g=$1 d=$OUT/$1
+    rm -rf "$d"; mkdir -p "$d/ref" "$d/new" "$d/src/$g"
+    local step=${STEP:-10}
+    shots () { for ((f=step; f<=FRAMES; f+=step)); do printf '%s:%s/%s.png,' $f "$1" $f; done; }
+    export PICO_ATM_FRAMES=$FRAMES:${MS:-10} PICO_ATM_KEYS=$KEYS PICO_ATM_MOUSE=$MOUSE
+    export SEED=${SEED:-1}
+
+    # the original, unchanged
+    local r=$REF/rocks-$ROCKS
+    (
+        cd "$REF/atmos-lessmilk/$g" || exit
+        export PICO_ATM_SHOT=$(shots "$d/ref") SOUND_LOG=$d/ref/sound.log
+        export LUA_PATH="$r/share/lua/5.4/?.lua;$r/share/lua/5.4/?/init.lua;;"
+        export LUA_CPATH="$r/lib/lua/5.4/?.so;;"
+        LD_PRELOAD=$OUT/sound.so lua5.4 "$ROOT/tst/ref.lua" \
+            "$r"/lib/luarocks/rocks-5.4/atmos-lang/*/bin/atmos main.atm
+    ) > "$d/ref.log" 2>&1
+
+    # the port: a copy, whose only change is the seed
+    cp "$ROOT/$g"/*.atm "$ROOT/$g/main.cfg" "$d/src/$g/"
+    ln -s "$ROOT/$g/media" "$d/src/$g/media"
+    ln -s "$ROOT/lib" "$d/src/lib"
+    sed -i "s/math\.randomseed()/math.randomseed($SEED)/" "$d/src/$g/main.atm"
+    (
+        cd "$d/src/$g" || exit
+        "$ATMOS" --env="$(dirname "$ATMOS")/../env-pico/" --emit=exe:./x main &&
+        PICO_ATM_SHOT=$(shots "$d/new") SOUND_LOG=$d/new/sound.log \
+            LD_PRELOAD=$OUT/sound.so ./x
+    ) > "$d/new.log" 2>&1
+    echo "$g: $(python3 "$ROOT/tst/diff.py" "$d/ref" "$d/new" $V 2>&1 | tail -n 40)" > "$d/result"
+    grep -v "iCCP" "$d/new.log" | head -5 | cut -c1-400 >> "$d/result"
+    grep -v "iCCP" "$d/ref.log" | head -5 | cut -c1-400 >> "$d/result"
+}
+
+for g in "${GAMES[@]}"; do
+    one "$g" &
+    while [ "$(jobs -rp | wc -l)" -ge "$(nproc)" ]; do wait -n; done
+done
+wait
+for g in "${GAMES[@]}"; do cat "$OUT/$g/result"; done
