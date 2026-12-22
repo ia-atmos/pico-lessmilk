@@ -40,34 +40,34 @@ task Robot () {
     val rect = pub.rect
     var frame = 2
 
-    par :any {
-        await :dead
-    } with {
-        loop evt on :key.dn until it.key ?? :Arrow {
-            val k = evt.key
-            watching :key.up [key=k] {
-                loop us on :clock {
-                    val ds = (ROBOT.speed * us) / 1s
-                    match k {
-                        :Arrow.Left  => set rect.x = math.clamp(rect.x - ds, rect.w/2, 1 - (rect.w/2))
-                        :Arrow.Right => set rect.x = math.clamp(rect.x + ds, rect.w/2, 1 - (rect.w/2))
-                        :Arrow.Up    => set rect.y = math.clamp(rect.y - ds, rect.h/2, 1 - (rect.h/2))
-                        :Arrow.Down  => set rect.y = math.clamp(rect.y + ds, rect.h/2, 1 - (rect.h/2))
+    watching :dead {
+        par {
+            loop evt on :key.dn until it.key ?? :Arrow {
+                val k = evt.key
+                watching :key.up [key=k] {
+                    loop us on :clock {
+                        val ds = (ROBOT.speed * us) / 1s
+                        match k {
+                            :Arrow.Left  => set rect.x = math.clamp(rect.x - ds, rect.w/2, 1 - (rect.w/2))
+                            :Arrow.Right => set rect.x = math.clamp(rect.x + ds, rect.w/2, 1 - (rect.w/2))
+                            :Arrow.Up    => set rect.y = math.clamp(rect.y - ds, rect.h/2, 1 - (rect.h/2))
+                            :Arrow.Down  => set rect.y = math.clamp(rect.y + ds, rect.h/2, 1 - (rect.h/2))
+                        }
                     }
                 }
             }
-        }
-    } with {
-        val COLS = 2
-        val ROW = &[.[:Arrow.Down]=0, .[:Arrow.Right]=1, .[:Arrow.Up]=2, .[:Arrow.Left]=3]
-        var col = 0
-        loop evt on :key.dn until it.key ?? :Arrow {
-            set col = (col + 1) % COLS
-            set frame = (ROW[evt.key] * COLS) + col
-        }
-    } with {
-        loop on :draw {
-            pico.output.draw.layer(robot_layers[frame], rect)
+        } with {
+            val COLS = 2
+            val ROW = &[.[:Arrow.Down]=0, .[:Arrow.Right]=1, .[:Arrow.Up]=2, .[:Arrow.Left]=3]
+            var col = 0
+            loop evt on :key.dn until it.key ?? :Arrow {
+                set col = (col + 1) % COLS
+                set frame = (ROW[evt.key] * COLS) + col
+            }
+        } with {
+            loop on :draw {
+                pico.output.draw.layer(robot_layers[frame], rect)
+            }
         }
     }
 }
@@ -122,16 +122,17 @@ task Enemy (x0, y0, xf, yf, kind) {
 }
 
 task End (score) {
-    par :any {
-        val txt = "Score: " ++ to.string(score)
+    pin txt = pico.layer.text <- [
+        dim  = ['!', h=30],
+        text = "Score: " ++ to.string(score),
+    ]
+    watching :key.dn &[key=:Arrow.Up] {
         loop on :draw {
             pico.output.draw.text("Game Over") <- &['%', x=0.5, y=0.2, h=0.085]
-            pico.output.draw.text(txt) <- &['%', x=0.5, y=0.4, h=0.085]
+            pico.output.draw.layer(txt) <- &['%', x=0.5, y=0.4]
             pico.output.draw.text("press the UP arrow key") <- &['%', x=0.5, y=0.6, h=0.085]
             pico.output.draw.text("to restart") <- &['%', x=0.5, y=0.7, h=0.085]
         }
-    } with {
-        await :key.dn &[key=:Arrow.Up]
     }
 }
 
@@ -168,12 +169,17 @@ task Play () {
     }
 
     par :any {
-        loop on SCORE_PERIOD {
+        loop {
+            pin txt = pico.layer.text <- [
+                dim  = ['!', h=26],
+                text = "score:" ++ to.string(score),
+            ]
+            watching SCORE_PERIOD {
+                loop on :draw {
+                    pico.output.draw.layer(txt) <- &['%', x=0.2, y=0.1]
+                }
+            }
             set score += 1
-        }
-    } with {
-        loop on :draw {
-            pico.output.draw.text("score:" ++ to.string(score)) <- &['%', x=0.2, y=0.1, h=0.075]
         }
     } with {
         loop on ENEMY.interval {

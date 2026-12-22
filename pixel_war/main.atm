@@ -13,26 +13,25 @@ pico.set.pencil &[
 ]
 
 task Intro () {
-    par :any {
+    watching :key.dn &[key=:Arrow.Up] {
         loop on :draw {
             pico.output.draw.image("media/bg.png") <- &['%', x=0.5, y=0.5]
         }
-    } with {
-        await :key.dn &[key=:Arrow.Up]
     }
 }
 
 task Over (score) {
-    par :any {
-        val txt = "score: " ++ to.string(score)
+    pin txt = pico.layer.text <- [
+        dim  = ['!', h=30],
+        text = "score: " ++ to.string(score),
+    ]
+    watching :key.dn &[key=:Arrow.Up] {
         loop on :draw {
-            pico.output.draw.text("game over") <- &['%', x=0.5, y=0.3,  h=0.06]
-            pico.output.draw.text(txt) <- &['%', x=0.5, y=0.45, h=0.06]
+            pico.output.draw.text("game over") <- &['%', x=0.5, y=0.3, h=0.06]
+            pico.output.draw.layer(txt) <- &['%', x=0.5, y=0.45]
             pico.output.draw.text("press the UP arrow") <- &['%', x=0.5, y=0.6, h=0.06]
-            pico.output.draw.text("key to restart") <- &['%', x=0.5, y=0.7,  h=0.06]
+            pico.output.draw.text("key to restart") <- &['%', x=0.5, y=0.7, h=0.06]
         }
-    } with {
-        await :key.dn &[key=:Arrow.Up]
     }
 }
 
@@ -257,8 +256,19 @@ task Play () {
     var score = 0
 
     par :any {
+        loop {
+            pin txt = pico.layer.text <- [
+                dim  = ['!', h=37],
+                text = to.string(score),
+            ]
+            watching :score {
+                loop on :draw {
+                    pico.output.draw.layer(txt) <- &['%', x=0.1, y=0.05]
+                }
+            }
+        }
+    } with {
         loop on :draw {
-            pico.output.draw.text(score) <- &['%', x=0.1, y=0.05, h=0.075]
             pico.output.draw.text(player.lives) <- &['%', x=0.9, y=0.05, h=0.075]
         }
     } with {
@@ -284,6 +294,7 @@ task Play () {
                         spawn @boom HitAnimation(e.rect.x, e.rect.y, 300, 10)
                         pico.output.sound "media/exp.wav"
                         set score += 10
+                        emit :score
                     }
                 }
             }
@@ -298,6 +309,7 @@ task Play () {
                     emit @b :hit
                     emit @player :bonus
                     set score += 100
+                    emit :score
                 }
             }
         }
