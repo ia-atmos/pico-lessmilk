@@ -94,6 +94,9 @@ await engine.Tween(fade, &[alpha=0], 800ms)         ;; the hint of Run
 - `dur` is a time (`800ms`), not a number of ms as in `lib/tween.atm`.
 - No `defer` for the last line: a tween that is aborted stays where it is, and
   does not jump to `dst`.
+- When `lang` has 1B (`<++` keeps the keys of a table; `TODO-concat.md` there),
+  change `[] ++ obj` to `[] <++ obj`, and `set obj ++= dst` to `obj <++ dst`.
+  Decided by the author. Before 1B, `<++` drops the keys, and the task fails.
 - Only what `Run` needs: linear, with no easing, `from`, or `yoyo`. They come
   with the first game that uses them.
 - Tried in a copy of `Run`: 400/400 frames equal. It waits for the author to be
