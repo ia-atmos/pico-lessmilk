@@ -1,0 +1,315 @@
+import iter, math, to
+
+pico.open &[
+    title = "Pixel War (Atmos)",
+    dim   = ['!', w=300, h=500],
+]
+math.randomseed()
+
+pico.set.effect &[color=[r=41, g=128, b=185]]
+pico.set.pencil &[
+    color = :white,
+    text  = [font="media/Arial.ttf"],
+]
+
+task Intro () {
+    par :any {
+        loop on :draw {
+            pico.output.draw.image("media/bg.png") <- &['%', x=0.5, y=0.5]
+        }
+    } with {
+        await :key.dn &[key=:Arrow.Up]
+    }
+}
+
+task Over (score) {
+    par :any {
+        val txt = "score: " ++ to.string(score)
+        loop on :draw {
+            pico.output.draw.text("game over") <- &['%', x=0.5, y=0.3,  h=0.06]
+            pico.output.draw.text(txt) <- &['%', x=0.5, y=0.45, h=0.06]
+            pico.output.draw.text("press the UP arrow") <- &['%', x=0.5, y=0.6, h=0.06]
+            pico.output.draw.text("key to restart") <- &['%', x=0.5, y=0.7,  h=0.06]
+        }
+    } with {
+        await :key.dn &[key=:Arrow.Up]
+    }
+}
+
+task KickAnimation (ship, ds_kick, total_time) {
+    val y0   = ship.y
+    val time = total_time / 2
+    val v    = ds_kick / time
+
+    watching(time * 1ms) {
+        loop us on :clock {
+            set ship.y += v * (us / 1ms)
+        }
+    }
+    set ship.y = y0 + ds_kick
+
+    watching(time * 1ms) {
+        loop us on :clock {
+            set ship.y -= v * (us / 1ms)
+        }
+    }
+    set ship.y = y0
+}
+
+task HitAnimation (x0, y0, lifespan, quantity) {
+    pin party = tasks(quantity)
+    loop in quantity {
+        val ang   = math.random() * 2 * math.pi
+        val speed = 0.1 + (math.random() * 0.25)
+        spawn @party Particle(x0, y0, speed * math.cos(ang), speed * math.sin(ang), 0, lifespan)
+    }
+    await :all party
+}
+
+pin pixel = pico.layer.image &[path="media/pixel.png"]
+task Particle (x0, y0, vx, vy0, gravity, lifespan) {
+    pin rect = ['%', x=x0, y=y0, w=0.023, h=0.016]
+    var vy = vy0
+    var angle = 0
+
+    par :any {
+        loop us on :clock {
+            val dt = us / 1s
+            set vy += gravity * dt
+            set rect.x += vx * dt
+            set rect.y += vy * dt
+            set angle = (math.atan2(vy, vx) * 180) / math.pi
+            until rect.x < 0 || rect.x > 1 || rect.y < 0 || rect.y > 1
+        }
+    } with {
+        loop on :draw {
+            pico.set.layer(pixel)
+            pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
+            pico.set.layer(pico.layer.world)
+            pico.output.draw.layer(pixel, rect)
+        }
+    } with {
+        await(lifespan * 1ms)
+    }
+}
+
+task Player (x0, y0) {
+    set pub.rect  = ['%', x=x0, y=y0, w=0.15, h=0.095]
+    set pub.lives = 3
+    set pub.shots = tasks(25)
+
+    val rect  = pub.rect
+    val shots = pub.shots
+    var evolution = 1
+
+    par :any {
+        loop evt on :key.dn until it.key == :Arrow.Left || it.key == :Arrow.Right {
+            val k = evt.key
+            watching :key.up [key=k] {
+                loop us on :clock {
+                    val ds = us / 1s
+                    val x = if k == :Arrow.Left => rect.x - ds => rect.x + ds
+                    set rect.x = math.clamp(x, rect.w/2, 1 - (rect.w/2))
+                }
+            }
+        }
+    } with {
+        loop on :key.dn &[key=:Arrow.Up] {
+            val y = rect.y - (rect.h/2)
+            match evolution {
+                1 => {
+                    spawn @shots Shot(rect.x, y)
+                }
+                2 => {
+                    spawn @shots Shot(rect.x - (rect.w/4), y)
+                    spawn @shots Shot(rect.x + (rect.w/4), y)
+                }
+                3 => {
+                    spawn @shots Shot(rect.x, y)
+                    spawn @shots Shot(rect.x - (rect.w/2), y)
+                    spawn @shots Shot(rect.x + (rect.w/2), y)
+                }
+            }
+            pico.output.sound "media/fire.wav"
+            await KickAnimation(rect, 0.04, 200)
+            await 100ms     ;; cooldown
+        }
+    } with {
+        loop on :bonus {
+            set evolution = math.min(evolution + 1, 3)
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.image("media/player.png", rect)
+        }
+    } with {
+        loop on :hit {
+            set pub.lives -= 1
+            set evolution = 1
+            pico.output.sound "media/hit.wav"
+            until pub.lives == 0
+            await KickAnimation(rect, 0.04, 100)
+        }
+    }
+}
+
+pin bonus = pico.layer.image &[path="media/bonus.png"]
+task Bonus () {
+    val W = 0.08
+    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.05]
+    val rect = pub.rect
+    var ang = 0
+
+    par :any {
+        val SPEED = 0.3
+        loop us on :clock {
+            set rect.y += (SPEED * us) / 1s
+            set ang += (360 * (us/1ms)) / 3500
+            until rect.y - (rect.h/2) > 1
+        }
+    } with {
+        loop on :draw {
+            pico.set.layer(bonus)
+            pico.set.effect <- [rotate=[angle=ang//1, anchor=:C]]
+            pico.set.layer(pico.layer.world)
+            pico.output.draw.layer(bonus, rect)
+        }
+    } with {
+        await :hit
+        pico.output.sound "media/bonus.wav"
+    }
+}
+
+task Shot (x0, y0) {
+    set pub.rect = ['%', x=x0, y=y0, w=0.023, h=0.065]
+    val rect = pub.rect
+
+    par :any {
+        val SPEED = 1
+        loop us on :clock {
+            set rect.y -= (SPEED * us) / 1s
+            until rect.y < -(rect.h/2)
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.image("media/fire.png", rect)
+        }
+    } with {
+        await :hit
+    }
+}
+
+pin bul = pico.layer.images &[
+    path  = "media/bullet.png",
+    sheet = ['#', w=2, h=1],
+]
+task Bullet () {
+    val W = 0.045
+    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.064]
+    val rect = pub.rect
+    var frame = 0
+
+    par :any {
+        val SPEED = 0.7
+        loop us on :clock {
+            set rect.y += (SPEED * us) / 1s
+            until rect.y - (rect.h/2) > 1
+        }
+    } with {
+        loop on 200ms {
+            set frame = (frame + 1) % 2
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.layer(bul[frame], rect)
+        }
+    } with {
+        await :hit
+    }
+}
+
+task Enemy () {
+    val W = 0.069
+    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.096]
+    val rect = pub.rect
+
+    par :any {
+        val SPEED = 0.6
+        loop us on :clock {
+            set rect.y += (SPEED * us) / 1s
+            until rect.y - (rect.h/2) > 1
+        }
+    } with {
+        loop on :draw {
+            pico.output.draw.image("media/enemy.png", rect)
+        }
+    } with {
+        await :hit
+    }
+}
+
+task Play () {
+    pin player   = spawn Player(0.5, 0.86)
+    pin enemies1 = tasks(30)
+    pin enemies2 = tasks(30)
+    pin bonuses  = tasks(3)
+    pin boom     = tasks()
+    var score = 0
+
+    par :any {
+        loop on :draw {
+            pico.output.draw.text(score) <- &['%', x=0.1, y=0.05, h=0.075]
+            pico.output.draw.text(player.lives) <- &['%', x=0.9, y=0.05, h=0.075]
+        }
+    } with {
+        loop on 250ms {
+            spawn @enemies1 Enemy()
+        }
+    } with {
+        loop {
+            await((1000 - (score//2)) * 1ms)    ;; faster as the score grows
+            spawn @enemies2 Bullet()
+        }
+    } with {
+        loop on 5s {
+            spawn @bonuses Bonus()
+        }
+    } with {
+        loop on :clock {
+            loop e in enemies1 {
+                loop shot in player.shots {
+                    if pico.vs.rect.rect(e.rect, shot.rect) {
+                        emit @shot :hit
+                        emit @e :hit
+                        spawn @boom HitAnimation(e.rect.x, e.rect.y, 300, 10)
+                        pico.output.sound "media/exp.wav"
+                        set score += 10
+                    }
+                }
+            }
+            loop e in iter.chain(iter.v(enemies1), iter.v(enemies2)) {
+                if pico.vs.rect.rect(e.rect, player.rect) {
+                    emit @e :hit
+                    emit @player :hit
+                }
+            }
+            loop b in bonuses {
+                if pico.vs.rect.rect(player.rect, b.rect) {
+                    emit @b :hit
+                    emit @player :bonus
+                    set score += 100
+                }
+            }
+        }
+    } with {
+        await player
+        pico.output.sound "media/dead.wav"
+    }
+    score
+}
+
+await Intro()
+loop {
+    val score = await Play()
+    await Over(score)
+}
