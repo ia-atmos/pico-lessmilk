@@ -57,9 +57,20 @@ numbers. It compares the screenshots and the sounds:
 
 A frame is 10ms, but 1ms in `man_penguins`. *Diff* is the percentage of pixels
 that differ. All sounds are the same, in the same order, and at most 1 frame
-apart. The scripts do not cover everything: `fill_the_holes` solves 5 of the 15
-levels, `box_jump` does not reach its end, `dark_blue` starts at each level but
-does not finish the last one, and random keys play most of the others.
+apart.
+
+Most scripts press random keys, but `crazy_snake` and `the_three_hearts` are
+played by a program (`tst/snake.py` and `tst/hearts.py`), up to all the effects
+of the first, and to the exit of the second. Some variants change both sides in
+the same way to reach what the scripts do not (`tst/scripts/<game>-<variant>.sh`):
+
+| Variant | What | Equal shots | Worst diff | Sounds |
+|---|---|--:|--:|--:|
+| `box_jump-end` | no cubes: up to the end | 393/400 | 0.02% | 42/42 |
+| `dark_blue-end` | no coins: up to the end | 150/160 | 0.01% | 12/12 |
+| `fill_the_holes-end` | levels that end alone: up to the end | 0/280 | 11.19% | 16/16 |
+| `princess_quest-heart` | the flight with the hearts | 78/300 | 1.02% | 7/7 |
+| `princess_quest-spike` | the death on a spike | 83/100 | 0.98% | 10/10 |
 
 The differences that remain:
 
@@ -68,8 +79,13 @@ The differences that remain:
 - `man_penguins`: 1 pixel, due to rounding.
 - `save_the_city`: after the first explosion, the original leaves the scene 1
   pixel off; the port restores it.
-- `connected`: the particles of the final screen are 1 frame ahead.
+- `connected`, `fill_the_holes`: the particles of the final screen, and the tiles
+  that slide away at the end of a level, are 1 frame
+  ahead.
 - `crazy_snake`, `the_three_hearts`: the texts of the menus as they appear.
+
+The original `fill_the_holes` breaks at level 8, whose hint is empty; the port
+does not.
 
 ## Comparison with lessmilk.com
 
@@ -81,7 +97,7 @@ The ports follow atmos-lessmilk, whose rules differ from the Phaser ones in:
 
 | Game | lessmilk.com | here |
 |---|---|---|
-| `pixel_war`        | one shot each 300ms | at least 100ms between shots |
+| `pixel_war`        | shoots while the key is held | one shot per press |
 | `fill_the_holes`   | boxes at 300 px/s | 400 px/s |
 | `princess_quest`   | walks at 300 px/s; platforms at 120 px/s | 281 px/s; 112 px/s |
 | `box_jump`         | jump is only accepted on the ground | also up to 120ms before it |
