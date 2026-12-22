@@ -4,8 +4,7 @@ Status: `Run/kit.atm` has `Sprite`, `Text`, `Texts`, `Tween`, `Move`, `Animate`,
 `Collisions`, with the minimum that `Run` needs. The other
 games do not use them yet.
 The name is `kit`, decided by the author: `val kit = import "kit.atm"`.
-`Run/main.atm` uses it, and is under review. Open: if `Play` has no `par :any`,
-as now.
+`Run/main.atm` uses it, with no `par :any`. Decided by the author.
 
 ## Goal
 
