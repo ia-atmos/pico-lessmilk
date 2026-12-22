@@ -42,22 +42,28 @@ task Robot () {
     watching :dead {
         par {
             loop evt on :key.dn &[key=:Arrow] {
-                val k = evt.key
-                watching :key.up [key=k] {
+                val dx, dy = match evt.key {
+                    :Arrow.Left  => (-1,  0)
+                    :Arrow.Right => ( 1,  0)
+                    :Arrow.Up    => ( 0, -1)
+                    :Arrow.Down  => ( 0,  1)
+                }
+                watching :key.up [key=evt.key] {
                     loop us on :clock {
                         val ds = (ROBOT.speed * us) / 1s
-                        match k {
-                            :Arrow.Left  => set pub.rect.x = math.clamp(pub.rect.x - ds, pub.rect.w/2, 1 - (pub.rect.w/2))
-                            :Arrow.Right => set pub.rect.x = math.clamp(pub.rect.x + ds, pub.rect.w/2, 1 - (pub.rect.w/2))
-                            :Arrow.Up    => set pub.rect.y = math.clamp(pub.rect.y - ds, pub.rect.h/2, 1 - (pub.rect.h/2))
-                            :Arrow.Down  => set pub.rect.y = math.clamp(pub.rect.y + ds, pub.rect.h/2, 1 - (pub.rect.h/2))
-                        }
+                        set pub.rect.x = math.clamp(pub.rect.x + (dx*ds), pub.rect.w/2, 1 - (pub.rect.w/2))
+                        set pub.rect.y = math.clamp(pub.rect.y + (dy*ds), pub.rect.h/2, 1 - (pub.rect.h/2))
                     }
                 }
             }
         } with {
             val COLS = 2
-            val ROW = &[.[:Arrow.Down]=0, .[:Arrow.Right]=1, .[:Arrow.Up]=2, .[:Arrow.Left]=3]
+            val ROW = &[
+                .[:Arrow.Down]  = 0,
+                .[:Arrow.Right] = 1,
+                .[:Arrow.Up]    = 2,
+                .[:Arrow.Left]  = 3,
+            ]
             var col = 0
             loop evt on :key.dn &[key=:Arrow] {
                 set col = (col + 1) % COLS
