@@ -1,13 +1,22 @@
 import math, to
 
-val WIN_W, WIN_H = 350, 350
-pico.open &[title="Run (Atmos)", dim=['!', w=350, h=350]]
+pico.open &[
+    title = "Run (Atmos)",
+    dim   = ['!', w=350, h=350],
+]
 math.randomseed()
 
 pico.set.effect &[color=[r=52, g=73, b=94]]
-pico.set.pencil &[color=:white, text=[font="media/Arial.ttf"]]
+pico.set.pencil &[
+    color = :white,
+    text  = [font="media/Arial.ttf"],
+]
 
-val ROBOT = &[speed=0.85, w=0.057, h=0.068]
+val ROBOT = &[
+    speed = 0.85,
+    w     = 0.057,
+    h     = 0.068,
+]
 val ENEMY = &[
     travel   = 3.0,
     interval = 500ms,
@@ -22,11 +31,10 @@ val ENEMY = &[
 val SCORE_PERIOD = 1s
 val LABEL_FADE   = 800ms
 
-func is_arrow (k) {
-    k ?? :Arrow
-}
-
-pin robot_layers = pico.layer.images <- &[path="media/player.png", sheet=['#', w=2, h=4]]
+pin robot_layers = pico.layer.images &[
+    path  = "media/player.png",
+    sheet = ['#', w=2, h=4],
+]
 task Robot () {
     set pub.rect = ['%', x=0.5, y=0.5, w=ROBOT.w, h=ROBOT.h]
     val rect = pub.rect
@@ -35,9 +43,9 @@ task Robot () {
     par :any {
         await :dead
     } with {
-        loop evt on :key.dn until is_arrow(evt.key) {
+        loop evt on :key.dn until it.key ?? :Arrow {
             val k = evt.key
-            watching :key.up until it.key == k {
+            watching :key.up [key=k] {
                 loop us on :clock {
                     val ds = (ROBOT.speed * us) / 1s
                     match k {
@@ -53,7 +61,7 @@ task Robot () {
         val COLS = 2
         val ROW = &[.[:Arrow.Down]=0, .[:Arrow.Right]=1, .[:Arrow.Up]=2, .[:Arrow.Left]=3]
         var col = 0
-        loop evt on :key.dn until is_arrow(evt.key) {
+        loop evt on :key.dn until it.key ?? :Arrow {
             set col = (col + 1) % COLS
             set frame = (ROW[evt.key] * COLS) + col
         }
@@ -65,8 +73,14 @@ task Robot () {
 }
 
 pin enemies_layers = [
-    enemy1 = pico.layer.images <- &[path="media/enemy1.png", sheet=['#', w=2, h=1]],
-    enemy2 = pico.layer.images <- &[path="media/enemy2.png", sheet=['#', w=2, h=1]],
+    enemy1 = pico.layer.images &[
+        path  = "media/enemy1.png",
+        sheet = ['#', w=2, h=1],
+    ],
+    enemy2 = pico.layer.images &[
+        path  = "media/enemy2.png",
+        sheet = ['#', w=2, h=1],
+    ],
 ]
 task Enemy (x0, y0, xf, yf, kind) {
     val size = ENEMY.size[kind]
@@ -111,13 +125,13 @@ task End (score) {
     par :any {
         val txt = "Score: " ++ to.string(score)
         loop on :draw {
-            pico.output.draw.text("Game Over",              ['%', x=0.5, y=0.2, h=0.085])
-            pico.output.draw.text(txt,                      ['%', x=0.5, y=0.4, h=0.085])
-            pico.output.draw.text("press the UP arrow key", ['%', x=0.5, y=0.6, h=0.085])
-            pico.output.draw.text("to restart",             ['%', x=0.5, y=0.7, h=0.085])
+            pico.output.draw.text("Game Over") <- &['%', x=0.5, y=0.2, h=0.085]
+            pico.output.draw.text(txt) <- &['%', x=0.5, y=0.4, h=0.085]
+            pico.output.draw.text("press the UP arrow key") <- &['%', x=0.5, y=0.6, h=0.085]
+            pico.output.draw.text("to restart") <- &['%', x=0.5, y=0.7, h=0.085]
         }
     } with {
-        await :key.dn until it.key == :Arrow.Up
+        await :key.dn &[key=:Arrow.Up]
     }
 }
 
@@ -128,7 +142,10 @@ task Play () {
 
     spawn {
         var alpha = 255
-        pin label = pico.layer.text <- &[dim=['!', h=25], text="use the arrow keys to move"]
+        pin label = pico.layer.text &[
+            dim  = ['!', h=25],
+            text = "use the arrow keys to move",
+        ]
         par :any {
             pin txt_pos = ['%', x=0.5, y=0.6, h=0.065]
             loop on :draw {
@@ -138,7 +155,7 @@ task Play () {
                 pico.output.draw.layer(label, txt_pos)
             }
         } with {
-            await :key.dn until it.key == :Arrow.Up
+            await :key.dn &[key=:Arrow.Up]
             watching(LABEL_FADE) {
                 var t = 0
                 loop us on :clock {
@@ -156,7 +173,7 @@ task Play () {
         }
     } with {
         loop on :draw {
-            pico.output.draw.text("score:" ++ to.string(score), ['%', x=0.2, y=0.1, h=0.075])
+            pico.output.draw.text("score:" ++ to.string(score)) <- &['%', x=0.2, y=0.1, h=0.075]
         }
     } with {
         loop on ENEMY.interval {
