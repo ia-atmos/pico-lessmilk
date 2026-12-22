@@ -97,7 +97,7 @@ await engine.Tween(fade, &[alpha=0], 800ms)         ;; the hint of Run
 - `[] <++ obj` and `obj <++ dst` need 1B of `lang` (main 1825cf1f, 2026-12-22).
   The first is in. The second, as the last line, makes `obj` the value of the
   task, and `Run` fails with "invalid escape : table pinned" (`fade`): it is
-  still `set obj ++= dst`, which has no value. Waits for the author.
+  `set obj ++= dst`, which has no value. Decided by the author.
 - Only what `Run` needs: linear, with no easing, `from`, or `yoyo`. They come
   with the first game that uses them.
 - Tried in a copy of `Run`: 400/400 frames equal. It waits for the author to be
