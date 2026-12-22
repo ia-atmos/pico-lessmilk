@@ -56,7 +56,7 @@ task Over (score) {
 }
 
 task Player (shots) {
-    set pub.rect = ['%', x=0.5, y=0.86, w=0.15, h=0.095]
+    set pub.rect = pico.get.image(sprites.player[0], '%') ++ [x=0.5, y=0.86]
     val lim = [x=[pub.rect.w/2, 1 - (pub.rect.w/2)]]
     var evolution = 1
 
@@ -134,7 +134,7 @@ task Kick (rect, dur) {
 }
 
 task Shot :Shot (x, y) {
-    set pub.rect = ['%', x=x, y=y, w=0.023, h=0.065]
+    set pub.rect = pico.get.image(sprites.fire[0], '%') ++ [x=x, y=y]
     spawn kit.Sprite(pub, sprites.fire)
     spawn kit.Move(pub.rect, &[y=-1])
     watching :collided {
@@ -143,8 +143,11 @@ task Shot :Shot (x, y) {
 }
 
 task Enemy (booms) {
-    val W = 0.069
-    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=-0.048, w=W, h=0.096]
+    val dim = pico.get.image(sprites.enemy[0], '%')
+    set pub.rect = dim ++ [
+        x = (dim.w/2) + (math.random() * (1 - dim.w)),
+        y = -dim.h/2,
+    ]
     spawn kit.Sprite(pub, sprites.enemy)
     spawn kit.Move(pub.rect, &[y=0.6])
     val _, _, obj = watching :collided {
@@ -153,7 +156,6 @@ task Enemy (booms) {
     if obj ?? :Shot {
         spawn @booms kit.Emitter(pub.rect.x, pub.rect.y, sprites.pixel, &[
             n     = 10,
-            w=0.023, h=0.016,
             speed = [0.1, 0.35],
             dur   = 300ms,
         ])
@@ -163,8 +165,11 @@ task Enemy (booms) {
 }
 
 task Bullet () {
-    val W = 0.045
-    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=-0.032, w=W, h=0.064]
+    val dim = pico.get.image(sprites.bullet[0], '%')
+    set pub.rect = dim ++ [
+        x = (dim.w/2) + (math.random() * (1 - dim.w)),
+        y = -dim.h/2,
+    ]
     spawn kit.Animate(pub, &[0, 1], 200ms)
     spawn kit.Sprite(pub, sprites.bullet)
     spawn kit.Move(pub.rect, &[y=0.7])
@@ -174,8 +179,11 @@ task Bullet () {
 }
 
 task Bonus :Bonus () {
-    val W = 0.08
-    set pub.rect  = ['%', x=(W/2)+(math.random()*(1-W)), y=-0.025, w=W, h=0.05]
+    val dim = pico.get.image(sprites.bonus[0], '%')
+    set pub.rect = dim ++ [
+        x = (dim.w/2) + (math.random() * (1 - dim.w)),
+        y = -dim.h/2,
+    ]
     set pub.angle = 0
     spawn kit.Sprite(pub, sprites.bonus)
     spawn kit.Move(pub.rect, &[y=0.3])

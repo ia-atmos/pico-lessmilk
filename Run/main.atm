@@ -32,7 +32,7 @@ pin sprites = [
 ]
 
 task Player () {
-    set pub.rect = ['%', x=0.5, y=0.5, w=0.057, h=0.068]
+    set pub.rect = pico.get.image(sprites.player[0], '%') ++ [x=0.5, y=0.5]
     set pub.frame = 2
     val lim = [
         x = [pub.rect.w/2, 1 - (pub.rect.w/2)],
@@ -72,24 +72,14 @@ task Player () {
     }
 }
 
-val ENEMIES = [
-    [
-        w=0.09, h=0.1,
-        sprite = sprites.enemies[0],
-    ],
-    [
-        w=0.08, h=0.1,
-        sprite = sprites.enemies[1],
-    ],
-]
-task Enemy (kind, src, dst) {
-    set pub.rect = ['%', w=kind.w, h=kind.h] ++ src
+task Enemy (sprite, src, dst) {
+    set pub.rect = pico.get.image(sprite[0], '%') ++ src
 
     ;; offset so the sprite points along the movement angle
     set pub.angle = ((math.atan2(dst.y - src.y, dst.x - src.x) - (math.pi/2)) * 180) / math.pi
 
     spawn kit.Animate(pub, &[0, 1], 200ms)
-    spawn kit.Sprite(pub, kind.sprite)
+    spawn kit.Sprite(pub, sprite)
     await kit.Tween(pub.rect, dst, 3s)
 }
 
@@ -154,8 +144,9 @@ task Play () {
     ;; the enemies, from a random side
     spawn {
         loop on 500ms {
-            val kind = math.random(ENEMIES)
-            val w, h = (kind.w, kind.h)
+            val sprite = math.random(sprites.enemies)
+            val dim = pico.get.image(sprite[0], '%')
+            val w, h = (dim.w, dim.h)
             ;; from the border, with 2 pixels inside, to out of the other one
             val src, dst = match math.random(4) {
                 0 => ([x=0.006-(w/2), y=math.random()], [x=1+w, y=math.random()])   ;; left  -> right
@@ -163,7 +154,7 @@ task Play () {
                 2 => ([x=math.random(), y=0.006-(h/2)], [x=math.random(), y=1+h])   ;; up    -> down
                 3 => ([x=math.random(), y=0.994+(h/2)], [x=math.random(), y=-h] )   ;; down  -> up
             }
-            spawn @enemies Enemy(kind, src, dst)
+            spawn @enemies Enemy(sprite, src, dst)
         }
     }
 

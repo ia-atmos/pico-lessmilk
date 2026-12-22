@@ -3,9 +3,22 @@ MS=5            # the time of the bullets is a multiple of 5ms
 FRAMES=6000
 # up to start; then moves and shoots at random
 # changes the original as the port, after lessmilk.com: a hit on the ship does not
-# end its shots; the ship moves between two fixed lines; what falls comes from
-# out of the screen; and the final screen waits before it accepts the key
-SED_REF='/^task Shot/,/^}/s/await :hit/await :shot/
+# end its shots; an enemy takes only one shot; the ship moves between two fixed
+# lines; what falls comes from out of the screen; and the final screen waits before
+# it accepts the key
+# the sizes are those of the images in both, as `pico.get.image` gives them
+SED_REF='s/w = 0.023, h = 0.016/w = 0.026666667312384, h = 0.016000000759959/
+s/w = 0.15, h = 0.095/w = 0.13333334028721, h = 0.096000000834465/
+s/w = 0.023, h = 0.065/w = 0.026666667312384, h = 0.064000003039837/
+s/wc *= *0.08/wc = 0.079999998211861/
+s/hc *= *0.05/hc = 0.048000000417233/
+s/wb *= *0.045/wb = 0.053333334624767/
+s/hb *= *0.064/hb = 0.064000003039837/
+s/we *= *0.069/we = 0.079999998211861/
+s/he *= *0.096/he = 0.096000000834465/
+s/loop _, e1 in enemies1 {/&\nvar hit = false/
+s/if \(pico.vs.rect.rect(e1.pub.rect, shot.pub.rect)\) {/if (!hit) \&\& \1 {\nset hit = true/
+/^task Shot/,/^}/s/await :hit/await :shot/
 s/\(emit @shot[ \t]*\):hit/\1:shot/
 /^task KickAnimation/,/^}/{
 s/val p_push, p_pull.*/val p_push, p_pull = (0.90, 0.86)\n\tvar src, now = (ship.y, 0)/

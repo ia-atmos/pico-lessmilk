@@ -2,7 +2,12 @@ ROCKS=0.8
 FRAMES=4000
 # moves around, waits to be hit, and restarts
 # the enemies of the original also cross from out of the screen to out of it
-SED_REF='/^            val kind = if math.random(1,2) == 1/d
+# the sizes are those of the images in both, as `pico.get.image` gives them
+SED_REF='s/w = 0.057/w = 0.057142857462168/
+s/h = 0.068/h = 0.068571425974369/
+s/w = 0.09, h = 0.1 /w = 0.091428570449352, h = 0.10285714268684 /
+s/w = 0.08, h = 0.1 /w = 0.079999998211861, h = 0.11428571492434 /
+/^            val kind = if math.random(1,2) == 1/d
 s/val spawn_side = .*/val kind = if math.random(1,2) == 1 => :enemy1 => :enemy2 ; val sz = ENEMY.size@kind ; val spawn_side = math.random(1, 4)/
 s/1 => (0, math.random(), 1, math.random())/1 => (0.006-(sz.w\/2), math.random(), 1+sz.w, math.random())/
 s/2 => (1, math.random(), 0, math.random())/2 => (0.994+(sz.w\/2), math.random(), 0-sz.w, math.random())/
