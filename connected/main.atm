@@ -1,0 +1,370 @@
+import math, to
+
+val motion = import "../lib/motion.atm"
+
+pico.open &[
+    title = "Connected (Atmos)",
+    dim   = ['!', w=400, h=500],
+]
+math.randomseed()
+
+pico.set.effect &[color=[r=236, g=240, b=241]]
+pico.set.pencil &[
+    color = [r=44, g=62, b=88],
+    text  = [font="media/Arial.ttf"],
+]
+
+val MAX_MOVES = 20
+val N         = 6                   ;; the grid is N x N
+val DOT       = &[w=0.125, h=0.1]
+val SPOT      = &[w=0.15, h=0.12]   ;; the distance between dots
+
+var SOUND = true
+
+func play (path) {
+    if SOUND {
+        pico.output.sound(path)
+    }
+}
+
+func over (evt, rect) {
+    pico.vs.pos.rect(pico.layer.window, evt, nil, rect)
+}
+
+pin dot_layers = pico.layer.images &[
+    path  = "media/dot.png",
+    sheet = ['#', w=2, h=4],        ;; for each color, off and on
+]
+
+task Particle (x0, y0, vx, vy0, gravity, lifespan) {
+    pin rect  = ['%', x=x0, y=y0, w=DOT.w, h=DOT.h]
+    var vy    = vy0
+    var angle = math.random() * 360
+    val spin  = math.random(90, 361)
+
+    watching(lifespan * 1ms) {
+        par {
+            loop us on :clock {
+                val dt = us / 1s
+                set vy += gravity * dt
+                set rect.x += vx * dt
+                set rect.y += vy * dt
+                set angle += spin * dt
+            }
+        } with {
+            loop on :draw {
+                pico.set.layer(dot_layers[0])
+                pico.set.effect <- [rotate=[angle=(angle//1)%360, anchor=:C]]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(dot_layers[0], rect)
+            }
+        }
+    }
+}
+
+task Fountain (x0, y0, lifespan, quantity) {
+    pin party = tasks(quantity)
+    loop in quantity {
+        val ang   = math.random() * 2 * math.pi
+        val speed = 0.1 + (math.random() * 0.25)
+        spawn @party Particle(x0, y0, speed * math.cos(ang), speed * math.sin(ang), 0.35, lifespan)
+        await 250ms
+    }
+    await :all party
+}
+
+;; the dot at the line `i` and the column `j`, which grows after `delay`
+task Dot (i, j, color, delay) {
+    set pub.rect  = ['%', x=0.125+(j*SPOT.w), y=0.16+(i*SPOT.h), w=0.002, h=0.001]
+    set pub.color = color
+    pin fade = [alpha=255]
+
+    par :any {
+        loop {
+            ::free::
+            val _, n = await :select    ;; the `n`-th of the combo
+            ::selected::
+            play(ifs {
+                n < 5 => "media/tap1.wav"
+                n < 9 => "media/tap2.wav"
+                else  => "media/tap3.wav"
+            })
+            await :reset
+        }
+    } with {
+        loop _, n on :fall {
+            await 100ms
+            await motion.linear(pub.rect, [y=pub.rect.y+(n*SPOT.h)], 100*n)
+        }
+    } with {
+        await :kill
+        par :all {
+            await motion.linear(pub.rect, [w=2*pub.rect.w, h=2*pub.rect.h], 300)
+        } with {
+            await motion.linear(fade, &[alpha=0.01], 300)
+        }
+    } with {
+        if delay == 0 {
+            set pub.rect.w = DOT.w
+            set pub.rect.h = DOT.h
+        } else {
+            await(delay * 1ms)
+            await motion.linear(pub.rect, DOT, 400)
+        }
+        await false
+    } with {
+        loop on :draw {
+            val l = dot_layers[(color*2) + (if pub ?? ::selected:: => 1 => 0)]
+            pico.set.layer(l)
+            pico.set.effect <- [alpha=fade.alpha//1]
+            pico.set.layer(pico.layer.world)
+            pico.output.draw.layer(l, pub.rect)
+        }
+    }
+}
+
+task Swing (rot) {
+    loop {
+        await motion.linear(rot, &[angle=2], 300)
+        await motion.linear(rot, &[angle=-2], 300)
+    }
+}
+
+pin sound = pico.layer.images &[
+    path  = "media/sound.png",
+    sheet = ['#', w=1, h=2],
+]
+task Menu () {
+    val ICON = &['%', x=0.85, y=0.1, w=0.07, h=0.044]
+    pin start = pico.layer.text &[
+        dim  = ['!', h=20],
+        text = "connect the two dots to start",
+    ]
+    pin rot  = [angle=2]
+    pin dots = tasks(2)
+    val dot1 = spawn @dots Dot(3, 2, 0, 0)
+    val dot2 = spawn @dots Dot(3, 3, 0, 0)
+
+    val func touch (evt) {
+        loop dot in dots {
+            if (dot ?? ::free::) && over(evt, dot.rect) {
+                emit @dot :select, 1
+            }
+        }
+    }
+
+    par :any {
+        loop {
+            val evt = await :mouse.button.dn
+            watching :mouse.button.up {
+                touch(evt)
+                loop mv on :mouse.motion {
+                    touch(mv)
+                }
+            }
+            emit :reset
+        }
+    } with {
+        await :clock until (dot1 ?? ::selected::) && (dot2 ?? ::selected::)
+        await :mouse.button.up
+        play("media/combo.wav")
+    } with {
+        loop on :mouse.button.dn until over(it, ICON) {
+            set SOUND = !SOUND
+        }
+    } with {
+        await Swing(rot)
+    } with {
+        loop on :draw {
+            pico.set.layer(start)
+            pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
+            pico.set.layer(pico.layer.world)
+            pico.output.draw.text("connected") <- &['%', x=0.5, y=0.1, h=0.06]
+            pico.output.draw.layer(start) <- &['%', x=0.5, y=0.9, h=0.04]
+            pico.output.draw.layer(sound[if SOUND => 0 => 1], ICON)
+        }
+    }
+}
+
+task Game () {
+    pin dots  = tasks(2*N*N)        ;; the first to be drawn
+    pin combo = []
+    pin grid  = []
+    var score = 0
+    var moves = 0
+
+    ;; the progress of the combo
+    spawn {
+        pin rect = ['%', x=0.08125, y=0.862, w=0.01, h=0.076, anchor=:NW]
+        par {
+            loop {
+                await motion.linear(rect, [w=math.min(#combo * 0.07, 0.83)+0.005], 100)
+            }
+        } with {
+            loop {
+                pin txt1 = pico.layer.text <- [
+                    dim  = ['!', h=20],
+                    text = to.string(score),
+                ]
+                pin txt2 = pico.layer.text <- [
+                    dim  = ['!', h=20],
+                    text = to.stringf("%d/%d", moves, MAX_MOVES),
+                ]
+                watching :score {
+                    loop on :draw {
+                        pico.output.draw.layer(txt1) <- &['%', x=0.12, y=0.065]
+                        pico.output.draw.layer(txt2) <- &['%', x=0.87, y=0.065]
+                        pico.output.draw.image("media/question.png") <- &['%', x=0.5, y=0.06]
+                        pico.output.draw.image("media/progress.png", rect)
+                        pico.output.draw.image("media/bar.png") <- &['%', x=0.5, y=0.9]
+                    }
+                }
+            }
+        }
+    }
+
+    ;; the help
+    spawn {
+        val icon = pico.get.image("media/question.png", ['%', x=0.5, y=0.06])
+        loop {
+            await :mouse.button.dn until over(it, icon)
+            watching :mouse.button.dn {
+                loop on :draw {
+                    pico.output.draw.image("media/tuto.png") <- &['%', x=0.5, y=0.5]
+                }
+            }
+        }
+    }
+
+    loop i in N {
+        set grid[i] = []
+        loop j in N {
+            set grid[i][j] = spawn @dots Dot(i, j, math.random(4), (j+1)*100)
+        }
+    }
+
+    var li = 0                      ;; the last dot of the combo
+    var lj = 0
+    val func select (i, j) {
+        set combo[+] = grid[i][j]
+        set li = i
+        set lj = j
+        emit @(grid[i][j]) :select, #combo
+    }
+
+    loop {
+        val evt = await :mouse.button.dn
+        watching :mouse.button.up {
+            loop i in N {
+                loop j in N {
+                    if over(evt, grid[i][j].rect) {
+                        select(i, j)
+                    }
+                }
+            }
+            loop mv on :mouse.motion {
+                loop i in N {
+                    loop j in N {
+                        val dot = grid[i][j]
+                        if (dot ?? ::free::) && over(mv, dot.rect) {
+                            val near = math.abs(i-li) + math.abs(j-lj) == 1
+                            if #combo == 0 || (near && dot.color == combo[#].color) {
+                                select(i, j)
+                            } else {
+                                emit @dots :reset
+                                loop in #combo {
+                                    set combo[#] = nil
+                                }
+                                await false     ;; waits for the release
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if #combo > 1 {
+            ;; the dots above the combo fall, and others come from the top
+            loop j in N {
+                var land = N-1
+                loop k in N {
+                    val i   = N-1-k
+                    val dot = grid[i][j]
+                    if dot ?? ::free:: {
+                        if land > i {
+                            set grid[land][j] = dot
+                            emit @dot :fall, land-i
+                        }
+                        set land -= 1
+                    }
+                }
+                loop i in land+1 {
+                    set grid[i][j] = spawn @dots Dot(i, j, math.random(4), 400)
+                }
+            }
+            loop _, dot in combo {
+                emit @dot :kill
+            }
+
+            set score += #combo * (ifs {
+                #combo < 5 => 1
+                #combo < 9 => 5
+                else       => 10
+            })
+            set moves += 1
+            emit :score
+            play("media/combo.wav")
+        } else {
+            emit @dots :reset
+        }
+        loop in #combo {
+            set combo[#] = nil
+        }
+        until moves == MAX_MOVES
+    }
+    score
+}
+
+task End (score, best) {
+    pin restart = pico.layer.text &[
+        dim  = ['!', h=20],
+        text = "click anywhere to restart",
+    ]
+    pin txt_score = pico.layer.text <- [
+        dim  = ['!', h=30],
+        text = "you scored:" ++ to.string(score),
+    ]
+    pin txt_best = pico.layer.text <- [
+        dim  = ['!', h=30],
+        text = "your best score:" ++ to.string(best),
+    ]
+    pin rot = [angle=2]
+
+    watching :mouse.button.dn {
+        par {
+            await Swing(rot)
+        } with {
+            loop on :draw {
+                pico.set.layer(restart)
+                pico.set.effect <- [rotate=[angle=rot.angle//1, anchor=:C]]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(restart) <- &['%', x=0.5, y=0.9]
+                pico.output.draw.text("you ended your 20 turns") <- &['%', x=0.5, y=0.4, h=0.06]
+                pico.output.draw.layer(txt_score) <- &['%', x=0.5, y=0.61]
+                pico.output.draw.layer(txt_best) <- &['%', x=0.5, y=0.665]
+            }
+        } with {
+            loop {
+                await Fountain(0.5, -0.2, 5000, 200)
+            }
+        }
+    }
+}
+
+await Menu()
+var record = 0
+loop {
+    val total = await Game()
+    set record = math.max(record, total)
+    await End(total, record)
+}
