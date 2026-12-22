@@ -137,7 +137,9 @@ task Shot :Shot (x, y) {
     set pub.rect = pico.get.image(sprites.fire[0], '%') ++ [x=x, y=y]
     spawn kit.Sprite(pub, sprites.fire)
     spawn kit.Move(pub.rect, &[y=-1])
-    watching :collided {
+    par :any {
+        await :collided
+    } with {
         await kit.Out(pub.rect)
     }
 }
@@ -150,17 +152,19 @@ task Enemy (booms) {
     ]
     spawn kit.Sprite(pub, sprites.enemy)
     spawn kit.Move(pub.rect, &[y=0.6])
-    val _, _, obj = watching :collided {
+    par :any {
+        val _, obj = await :collided
+        if obj ?? :Shot {
+            spawn @booms kit.Particles(pub.rect, sprites.pixel, &[
+                n     = 10,
+                speed = [0.1, 0.35],
+                dur   = 300ms,
+            ])
+            pico.output.sound "media/exp.wav"
+            emit @:global :score, 10
+        }
+    } with {
         await kit.Out(pub.rect)
-    }
-    if obj ?? :Shot {
-        spawn @booms kit.Emitter(pub.rect.x, pub.rect.y, sprites.pixel, &[
-            n     = 10,
-            speed = [0.1, 0.35],
-            dur   = 300ms,
-        ])
-        pico.output.sound "media/exp.wav"
-        emit @:global :score, 10
     }
 }
 
@@ -173,7 +177,9 @@ task Bullet () {
     spawn kit.Animate(pub, &[0, 1], 200ms)
     spawn kit.Sprite(pub, sprites.bullet)
     spawn kit.Move(pub.rect, &[y=0.7])
-    watching :collided {
+    par :any {
+        await :collided
+    } with {
         await kit.Out(pub.rect)
     }
 }
@@ -188,12 +194,12 @@ task Bonus :Bonus () {
     spawn kit.Sprite(pub, sprites.bonus)
     spawn kit.Move(pub.rect, &[y=0.3])
     spawn kit.Move(pub, &[angle=100])
-    val out = watching :collided {
-        await kit.Out(pub.rect)
-    }
-    if !out {
+    par :any {
+        await :collided
         pico.output.sound "media/bonus.wav"
         emit @:global :score, 100
+    } with {
+        await kit.Out(pub.rect)
     }
 }
 
