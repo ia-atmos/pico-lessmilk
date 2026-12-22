@@ -55,9 +55,8 @@ task Over (score) {
     await :key.dn &[key=:Arrow.Up]
 }
 
-task Player () {
-    set pub.rect  = ['%', x=0.5, y=0.86, w=0.15, h=0.095]
-    set pub.shots = tasks(25)
+task Player (shots) {
+    set pub.rect = ['%', x=0.5, y=0.86, w=0.15, h=0.095]
     val lim = [x=[pub.rect.w/2, 1 - (pub.rect.w/2)]]
     var evolution = 1
 
@@ -86,16 +85,16 @@ task Player () {
             val x, y, w = (pub.rect.x, pub.rect.y - (pub.rect.h/2), pub.rect.w)
             match evolution {
                 1 => {
-                    spawn @(pub.shots) Shot(x, y)
+                    spawn @shots Shot(x, y)
                 }
                 2 => {
-                    spawn @(pub.shots) Shot(x - (w/4), y)
-                    spawn @(pub.shots) Shot(x + (w/4), y)
+                    spawn @shots Shot(x - (w/4), y)
+                    spawn @shots Shot(x + (w/4), y)
                 }
                 3 => {
-                    spawn @(pub.shots) Shot(x, y)
-                    spawn @(pub.shots) Shot(x - (w/2), y)
-                    spawn @(pub.shots) Shot(x + (w/2), y)
+                    spawn @shots Shot(x, y)
+                    spawn @shots Shot(x - (w/2), y)
+                    spawn @shots Shot(x + (w/2), y)
                 }
             }
             pico.output.sound "media/fire.wav"
@@ -139,7 +138,7 @@ task Shot :Shot (x, y) {
 
 task Enemy (booms) {
     val W = 0.069
-    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.096]
+    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=-0.048, w=W, h=0.096]
     spawn kit.Sprite(pub, sprites.enemy)
     spawn kit.Move(pub.rect, &[y=0.6])
     val _, _, obj = watching :collided {
@@ -159,7 +158,7 @@ task Enemy (booms) {
 
 task Bullet () {
     val W = 0.045
-    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.064]
+    set pub.rect = ['%', x=(W/2)+(math.random()*(1-W)), y=-0.032, w=W, h=0.064]
     spawn kit.Animate(pub, &[0, 1], 200ms)
     spawn kit.Sprite(pub, sprites.bullet)
     spawn kit.Move(pub.rect, &[y=0.7])
@@ -170,22 +169,23 @@ task Bullet () {
 
 task Bonus :Bonus () {
     val W = 0.08
-    set pub.rect  = ['%', x=(W/2)+(math.random()*(1-W)), y=0, w=W, h=0.05]
+    set pub.rect  = ['%', x=(W/2)+(math.random()*(1-W)), y=-0.025, w=W, h=0.05]
     set pub.angle = 0
     spawn kit.Sprite(pub, sprites.bonus)
     spawn kit.Move(pub.rect, &[y=0.3])
     spawn kit.Move(pub, &[angle=360/3.5])
-    val _, _, obj = watching :collided {
+    val out = watching :collided {
         await kit.Out(pub.rect)
     }
-    if obj {
+    if !out {
         pico.output.sound "media/bonus.wav"
         emit @:global :score, 100
     }
 }
 
 task Play () {
-    pin player   = spawn Player()
+    pin shots    = tasks(25)
+    pin player   = spawn Player(shots)
     pin enemies  = tasks(30)
     pin bullets  = tasks(30)
     pin bonuses  = tasks(3)
@@ -237,7 +237,7 @@ task Play () {
         }
     }
 
-    spawn kit.Collisions([enemies], [player.shots])
+    spawn kit.Collisions([enemies], [shots])
     spawn kit.Collisions([enemies, bullets, bonuses], [[player]])
 
     await player

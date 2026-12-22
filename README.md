@@ -44,7 +44,7 @@ numbers. It compares the screenshots and the sounds:
 | Game | Frames | Equal shots | Mean diff | Worst diff | Sounds |
 |---|--:|--:|--:|--:|--:|
 | `Run`              |  4000 | 337/400 | 0.14% | 0.90% | 3/3     |
-| `pixel_war`        |  6000 | 103/600 | 0.01% | 0.10% | 66/66   |
+| `pixel_war`        |  6000 |  93/600 | 0.01% | 0.09% | 68/68   |
 | `box_jump`         |  3000 | 280/300 | 0.00% | 0.04% | 54/54   |
 | `man_penguins`     | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `fill_the_holes`   |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
@@ -70,7 +70,7 @@ the same way to reach what the scripts do not (`tst/scripts/<game>-<variant>.sh`
 | `box_jump-end` | no cubes: up to the end | 393/400 | 0.02% | 42/42 |
 | `dark_blue-end` | no coins: up to the end | 150/160 | 0.01% | 12/12 |
 | `fill_the_holes-end` | levels that end alone: up to the end | 0/280 | 11.19% | 16/16 |
-| `pixel_war-2` | starts with two shots, up to three | 45/300 | 0.96% | 36/36 |
+| `pixel_war-2` | starts with two shots, and more bonuses, up to three | 28/300 | 0.15% | 41/41 |
 | `princess_quest-heart` | the flight with the hearts | 78/300 | 1.02% | 7/7 |
 | `princess_quest-spike` | the death on a spike | 83/100 | 0.98% | 10/10 |
 
@@ -82,10 +82,11 @@ The differences that remain:
 - `Run`: the hint has another font size (that of lessmilk.com). The enemies come
   from out of the screen and leave it, as in lessmilk.com, and not from border to
   border: `tst/scripts/Run.sh` changes the original in the same way.
-- `pixel_war`: the final screen waits 800ms
-  before it accepts the key, as in lessmilk.com, which `tst/scripts/pixel_war.sh`
-  also puts in the original. Two hits in a row leave the original ship off its
-  line; the port returns it.
+- `pixel_war`: as in lessmilk.com, what falls comes from out of the screen, the
+  final screen waits 800ms before it accepts the key, a hit on the ship does not
+  end its shots, and the ship always returns to its line. The original does not:
+  `tst/scripts/pixel_war.sh` changes it in the same way. The particles born above
+  the screen may fall into it; in the original they end at once.
 - `save_the_city`: after the first explosion, the original leaves the scene 1
   pixel off; the port restores it.
 - `connected`, `fill_the_holes`: the particles of the final screen, and the tiles
