@@ -22,7 +22,8 @@ The games were originally created by Thomas Palef, in Phaser, for
 | `crazy_snake`      | [Crazy Snake](https://www.lessmilk.com/crazy-snake/) |
 
 Each game is a single `main.atm`, plus the maps in some of them.
-`lib/` has the auxiliary modules `motion`, `tween`, and `easing`.
+`lib/` has the auxiliary modules `motion`, `tween`, and `easing`, and `Run` has
+its own, `kit`, with tasks analogous to those of Phaser.
 
 ## Run
 
@@ -42,7 +43,7 @@ numbers. It compares the screenshots and the sounds:
 
 | Game | Frames | Equal shots | Mean diff | Worst diff | Sounds |
 |---|--:|--:|--:|--:|--:|
-| `Run`              |  4000 | 400/400 | 0     | 0     | 3/3     |
+| `Run`              |  4000 | 325/400 | 0.18% | 6.73% | 3/3     |
 | `pixel_war`        |  6000 |  54/600 | 0.01% | 0.02% | 69/69   |
 | `box_jump`         |  3000 | 280/300 | 0.00% | 0.04% | 54/54   |
 | `man_penguins`     | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
@@ -77,6 +78,9 @@ The differences that remain:
 - `fill_the_holes`, `princess_quest`, `pixel_war`: texts that are 1 pixel
   apart, or slightly different in size.
 - `man_penguins`: 1 pixel, due to rounding.
+- `Run`: the hint has another font size (that of lessmilk.com); an enemy that is
+  born over the player kills it 1 frame later (the worst diff: the screen of the
+  end); and an enemy disappears when its center reaches the border.
 - `save_the_city`: after the first explosion, the original leaves the scene 1
   pixel off; the port restores it.
 - `connected`, `fill_the_holes`: the particles of the final screen, and the tiles

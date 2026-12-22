@@ -1,12 +1,11 @@
 # Shared tasks, analogous to those of Phaser
 
 Status: `Run/kit.atm` has `Sprite`, `Text`, `Tween`, `Move`, `Animate`, and
-`Collisions`, with the minimum that `Run` needs. No game uses them yet, `Run` included.
+`Collisions`, with the minimum that `Run` needs. The other
+games do not use them yet.
 The name is `kit`, decided by the author: `val kit = import "kit.atm"`.
-Waits for the author to finish the review of `Run`.
-The draft of `Run` with `kit`, under review, is `261222-run-kit.atm`, to replace
-`Run/main.atm`. Its `Over` waits 800ms before the key, as the original. Open: if
-`Play` has no `par :any`, as in the draft.
+`Run/main.atm` uses it, and is under review. Open: if `Play` has no `par :any`,
+as now.
 
 ## Goal
 

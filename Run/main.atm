@@ -1,5 +1,7 @@
 import math, to
 
+val kit = import "kit.atm"
+
 pico.open &[
     title = "Run (Atmos)",
     dim   = ['!', w=350, h=350],
@@ -18,26 +20,27 @@ pin player_layers = pico.layer.images &[
 ]
 task Player () {
     set pub.rect = ['%', x=0.5, y=0.5, w=0.057, h=0.068]
-    var frame = 2
+    set pub.frame = 2
+    val lim = [
+        x = [pub.rect.w/2, 1 - (pub.rect.w/2)],
+        y = [pub.rect.h/2, 1 - (pub.rect.h/2)],
+    ]
 
-    watching :kill {
+    spawn kit.Sprite(pub, player_layers)
+    watching :collided {
         par {
             loop {
                 ::still::
                 val evt = await :key.dn &[key=:Arrow]
-                val dx, dy = match evt.key {
-                    :Arrow.Left  => (-1,  0)
-                    :Arrow.Right => ( 1,  0)
-                    :Arrow.Up    => ( 0, -1)
-                    :Arrow.Down  => ( 0,  1)
+                val vel = match evt.key {
+                    :Arrow.Left  => &[x=-0.85]
+                    :Arrow.Right => &[x=0.85]
+                    :Arrow.Up    => &[y=-0.85]
+                    :Arrow.Down  => &[y=0.85]
                 }
                 ::moving::
                 watching :key.up [key=evt.key] {
-                    loop us on :clock {
-                        val ds = (0.85 * us) / 1s
-                        set pub.rect.x = (pub.rect.x + (dx*ds)) -> math.clamp(pub.rect.w/2, 1 - (pub.rect.w/2))
-                        set pub.rect.y = (pub.rect.y + (dy*ds)) -> math.clamp(pub.rect.h/2, 1 - (pub.rect.h/2))
-                    }
+                    await kit.Move(pub.rect, vel, lim)
                 }
             }
         } with {
@@ -50,11 +53,7 @@ task Player () {
             var col = 0
             loop evt on :key.dn &[key=:Arrow] {
                 set col = (col + 1) % 2
-                set frame = (ROW[evt.key] * 2) + col
-            }
-        } with {
-            loop on :draw {
-                pico.output.draw.layer(player_layers[frame], pub.rect)
+                set pub.frame = (ROW[evt.key] * 2) + col
             }
         }
     }
@@ -81,53 +80,22 @@ pin ENEMIES = [
 task Enemy (x0, y0, xf, yf, kind) {
     set pub.rect = ['%', x=x0, y=y0, w=kind.w, h=kind.h]
 
-    val vx = (xf - x0) / 3.0
-    val vy = (yf - y0) / 3.0
-    var frame = 0
+    set pub.frame = 0
+    ;; offset so the sprite points along the movement angle
+    set pub.angle = ((math.atan2(yf - y0, xf - x0) - (math.pi/2)) * 180) / math.pi
 
-    par :any {
-        loop us on :clock {
-            val dt = us / 1s
-            set pub.rect.x += vx * dt
-            set pub.rect.y += vy * dt
-            until (
-                (pub.rect.x - (pub.rect.w/2) > 1) || (pub.rect.x + (pub.rect.w/2) < 0) ||
-                (pub.rect.y - (pub.rect.h/2) > 1) || (pub.rect.y + (pub.rect.h/2) < 0)
-            )
-        }
-    } with {
-        loop on 200ms {
-            set frame = (frame + 1) % 2
-        }
-    } with {
-        ;; offset so the sprite points along the movement angle
-        val angle = ((math.atan2(vy, vx) - (math.pi/2)) * 180) / math.pi
-        loop on :draw {
-            pico.set.layer(kind.layers[frame])
-            pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
-            pico.set.layer(pico.layer.world)
-            pico.output.draw.layer(kind.layers[frame], pub.rect)
-        }
-    }
+    spawn kit.Animate(pub, &[0, 1], 200ms)
+    spawn kit.Sprite(pub, kind.layers)
+    await kit.Tween(pub.rect, &[x=xf, y=yf], 3s)
 }
 
 task Over (score) {
-    pin txt = pico.layer.text <- [
-        dim  = ['!', h=30],
-        text = "Score: " ++ to.string(score),
-    ]
-    watching :key.dn &[key=:Arrow.Up] {
-        loop on :draw {
-            pico.output.draw.text("Game Over")
-                <-- &['%', x=0.5, y=0.2, h=0.085]
-            pico.output.draw.layer(txt)
-                <-- &['%', x=0.5, y=0.4]
-            pico.output.draw.text("press the UP arrow key")
-                <-- &['%', x=0.5, y=0.6, h=0.085]
-            pico.output.draw.text("to restart")
-                <-- &['%', x=0.5, y=0.7, h=0.085]
-        }
-    }
+    spawn kit.Text([text="Game Over", rect=['%', x=0.5, y=0.2, h=0.0857]])
+    spawn kit.Text([text="Score: " ++ to.string(score), rect=['%', x=0.5, y=0.4, h=0.0857]])
+    spawn kit.Text([text="press the UP arrow key", rect=['%', x=0.5, y=0.6, h=0.0857]])
+    spawn kit.Text([text="to restart", rect=['%', x=0.5, y=0.7, h=0.0857]])
+    await 800ms
+    await :key.dn &[key=:Arrow.Up]
 }
 
 task Play () {
@@ -136,48 +104,31 @@ task Play () {
     var score = 0
 
     spawn {
-        var alpha = 255
-        pin label = pico.layer.text &[
-            dim  = ['!', h=25],
-            text = "use the arrow keys to move",
+        pin hint = [
+            text  = "use the arrow keys to move",
+            rect  = ['%', x=0.5, y=0.6, h=0.057],
+            alpha = 255,
         ]
-        par :any {
-            pin txt_pos = ['%', x=0.5, y=0.6, h=0.065]
-            loop on :draw {
-                pico.set.layer(label)
-                pico.set.effect <- [alpha=alpha]
-                pico.set.layer(pico.layer.world)
-                pico.output.draw.layer(label, txt_pos)
-            }
-        } with {
-            ::shown::
-            await :key.dn &[key=:Arrow.Up]
-            ::fading::
-            watching 800ms {
-                var t = 0
-                loop us on :clock {
-                    set t += us
-                    set alpha = 255 - ((255 * t) // 800ms)
-                }
-            }
-        }
+        ::shown::
+        spawn kit.Text(hint)
+        await :key.dn &[key=:Arrow.Up]
+        ::fading::
+        await kit.Tween(hint, &[alpha=0], 800ms)
     }
 
-    par :any {
-        loop {
-            pin txt = pico.layer.text <- [
-                dim  = ['!', h=26],
-                text = "score:" ++ to.string(score),
-            ]
-            watching 1s {
-                loop on :draw {
-                    pico.output.draw.layer(txt)
-                        <-- &['%', x=0.2, y=0.1]
-                }
-            }
+    spawn kit.Collisions([[player]], [enemies])
+
+    spawn {
+        pin label = spawn kit.Text([
+            text = "score:0",
+            rect = ['%', x=0.2, y=0.1, h=0.0743],
+        ])
+        loop on 1s {
             set score += 1
+            emit @label :text, "score:" ++ to.string(score)
         }
-    } with {
+    }
+    spawn {
         loop on 500ms {
             val x0, y0, xf, yf = match math.random(4) {
                 0 => (0, math.random(), 1, math.random())   ;; left  -> right
@@ -187,18 +138,9 @@ task Play () {
             }
             spawn @enemies Enemy(x0, y0, xf, yf, math.random(ENEMIES))
         }
-    } with {
-        loop on :clock {
-            loop e in enemies {
-                if pico.vs.rect.rect(player.rect, e.rect) {
-                    emit @player :kill
-                }
-            }
-        }
-    } with {
-        await player
-        pico.output.sound "media/hit.wav"
     }
+    await player
+    pico.output.sound "media/hit.wav"
     score
 }
 
