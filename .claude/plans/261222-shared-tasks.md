@@ -34,7 +34,7 @@ lib/tween.atm    to(t, target, ms, ease)  from(t, start, target, ms, ease)  yoyo
 lib/sprite.atm   Sprite(s)                Animate(s, frames, ms)
 lib/move.atm     Move(t, v)               out(rect)
 lib/emitter.atm  Emitter(x, y, cfg)
-lib/collisions.atm  Collisions(groups)
+lib/collisions.atm  Collisions(groups, [filter])
 lib/ui.atm       over(evt, rect)          play(path)
 removed          lib/motion.atm
 ```
@@ -72,15 +72,19 @@ the groups after it, never inside the same group. A group is a pool, or a list
 of tasks. Each object that touches another receives `:collided`, with the other
 as a value after the head. The reaction stays in the game.
 
+`filter(a, b)` is optional, and says if the two may collide: it is the
+`processCallback` of `overlap` in Phaser. It comes before the test of the
+rectangles, and serves for a condition on the state of the objects.
+
 ```
-task Collisions (groups) {
+task Collisions (groups, filter) {
     loop on :clock {
         loop i, as in groups {
             loop j, bs in groups {
                 if j > i {
                     loop a in iter.v(as) {
                         loop b in iter.v(bs) {
-                            if pico.vs.rect.rect(a.rect, b.rect) {
+                            if (filter == nil || filter(a, b)) && pico.vs.rect.rect(a.rect, b.rect) {
                                 emit @a :collided, b
                                 emit @b :collided, a
                             }
@@ -95,6 +99,7 @@ task Collisions (groups) {
 
 ```
 spawn Collisions([[player], enemies])                               ;; Run
+spawn Collisions([boxes, holes], \(_, h) { h ?? ::open:: })         ;; fill_the_holes
 
 watching :collided { ... }                                          ;; with anything
 watching :collided -> filter \(_, by) { by ?? :Shot } { ... }       ;; only with a shot
