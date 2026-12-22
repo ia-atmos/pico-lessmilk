@@ -16,6 +16,16 @@ task Tween (obj, dst, dur) {
     set obj ++= dst
 }
 
+;; Changes the fields of `obj` that `vel` has, by those of `vel` in each second,
+;; until it is aborted.
+task Move (obj, vel) {
+    loop us on :clock {
+        loop k, v in vel {
+            set obj[k] += (v * us) / 1s
+        }
+    }
+}
+
 ;; Emits `:collided` to each two tasks, one of `as` and one of `bs`, whose
 ;; `rect` touch, with the other as a value. Each side is a list of groups, and a
 ;; group is a pool, or a list of tasks.
@@ -36,4 +46,4 @@ task Collisions (as, bs) {
     }
 }
 
-[Tween=Tween, Collisions=Collisions]
+[Tween=Tween, Move=Move, Collisions=Collisions]

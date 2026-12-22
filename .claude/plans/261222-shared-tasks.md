@@ -1,6 +1,6 @@
 # Shared tasks, analogous to those of Phaser
 
-Status: `Run/engine.atm` has `Tween` and `Collisions`, with the minimum that
+Status: `Run/engine.atm` has `Tween`, `Move`, and `Collisions`, with the minimum that
 `Run` needs. No game uses them yet, `Run` included.
 Waits for the author to finish the review of `Run`.
 
@@ -102,6 +102,33 @@ await engine.Tween(fade, &[alpha=0], 800ms)         ;; the hint of Run
   with the first game that uses them.
 - Tried in a copy of `Run`: 400/400 frames equal. It waits for the author to be
   applied.
+
+## Move
+
+Changes the fields of `obj` that `vel` has, by those of `vel` in each second,
+until it is aborted (`body.velocity`).
+
+```
+task Move (obj, vel) {
+    loop us on :clock {
+        loop k, v in vel {
+            set obj[k] += (v * us) / 1s
+        }
+    }
+}
+```
+
+```
+watching :key.up [key=evt.key] {
+    await engine.Move(pub.rect, &[x=-0.85])         ;; the player of Run
+}
+```
+
+- The limits of the screen (`collideWorldBounds`, 3 of the originals) stay in
+  the game, with `math.clamp`, in a `loop on :clock` after `Move`.
+- Criterion of the author: a task is for a behavior that is abstract enough,
+  not for fewer lines; except for code that is trivial and does not repeat.
+- Tried in a copy of `Run`: 400/400 frames equal.
 
 ## Collisions
 
