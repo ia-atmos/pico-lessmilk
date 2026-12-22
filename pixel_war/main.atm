@@ -81,7 +81,9 @@ task Player (shots) {
 
     ;; shoots
     spawn {
-        loop on :key.dn &[key=:Arrow.Up] {
+        loop {
+            ::ready::
+            await :key.dn &[key=:Arrow.Up]
             val x, y, w = (pub.rect.x, pub.rect.y - (pub.rect.h/2), pub.rect.w)
             match evolution {
                 1 => {
@@ -98,8 +100,12 @@ task Player (shots) {
                 }
             }
             pico.output.sound "media/fire.wav"
+
+            ::kicking::
             await Kick(pub.rect, 100ms)
-            await 100ms     ;; cooldown
+
+            ::cooldown::
+            await 100ms
         }
     }
 
