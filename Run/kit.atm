@@ -40,7 +40,7 @@ task Text (obj) {
             dim  = ['%', h=obj.rect.h],
             text = obj.text,
         ]
-        val _, _, text = watching :text {
+        spawn {
             loop on :draw {
                 if obj.alpha {
                     pico.set.layer(layer)
@@ -51,6 +51,7 @@ task Text (obj) {
                     <-- ['%', x=obj.rect.x, y=obj.rect.y]
             }
         }
+        val _, text = await :text
         set obj.text = text
     }
 }
