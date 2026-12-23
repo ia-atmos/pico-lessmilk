@@ -38,13 +38,14 @@ task Player () {
         x = [pub.rect.w/2, 1 - (pub.rect.w/2)],
         y = [pub.rect.h/2, 1 - (pub.rect.h/2)],
     ]
-
-    spawn kit.Sprite(pub, sprites.player)
-
-    ;; as in Phaser: at each frame, the first arrow held gives the side
     pin vel  = [x=0, y=0]
     pin step = [frame=0]
+
+    spawn kit.Sprite(pub, sprites.player)
     spawn kit.Animate(step, &[0, 1], 100ms)
+    spawn kit.Move(pub.rect, vel, lim)
+
+    ;; as in Phaser: at each frame, the first arrow held gives the side
     spawn {
         loop on :clock {
             val keys = pico.get.keyboard().keys
@@ -60,8 +61,6 @@ task Player () {
             }
         }
     }
-
-    spawn kit.Move(pub.rect, vel, lim)
 
     await :collided
 }
