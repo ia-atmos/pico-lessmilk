@@ -2,7 +2,7 @@ import iter, math
 
 ;;;
 ;; Sprite: draws a layer at a rectangle.
-;; Never terminates.
+;; `never`: runs forever
 ;; `obj`: the object to draw, read at each frame
 ;;    - `rect`: where to draw
 ;;    - `frame`: index of the layer in `layers`
@@ -23,7 +23,7 @@ task Sprite (obj, layers) {
 
 ;;;
 ;; Text: draws a text.
-;; Never terminates.
+;; `never`: runs forever
 ;; `obj`: the text to draw
 ;;    - `text`: the string
 ;;    - `rect`: `x`,`y` are the center, and `h` is the height of the font
@@ -53,7 +53,7 @@ task Text (obj) {
 
 ;;;
 ;; Texts: draws many texts.
-;; Never terminates.
+;; `never`: runs forever
 ;; `objs`: list of objects, each as in `Text`
 ;;;
 task Texts (objs) {
@@ -66,7 +66,7 @@ task Texts (objs) {
 
 ;;;
 ;; Tween: changes fields of an object up to given values, at a constant rate.
-;; Terminates after `dur`, with no return.
+;; `nil`: terminates after `dur`
 ;; `obj`: the object to change
 ;; `dst`: the final values, only of the fields to change
 ;; `dur`: the duration
@@ -87,7 +87,7 @@ task Tween (obj, dst, dur) {
 
 ;;;
 ;; Move: changes fields of an object at a constant speed.
-;; Never terminates.
+;; `never`: runs forever
 ;; `obj`: the object to change
 ;; `vel`: the change per second, only of the fields to change
 ;; `lim`: `[min, max]` of each field in `vel` (default: no limits)
@@ -105,7 +105,7 @@ task Move (obj, vel, lim) {
 
 ;;;
 ;; Animate: cycles through the frames of an object.
-;; Never terminates.
+;; `never`: runs forever
 ;; `obj`: the object to change
 ;;    - `frame`: set to the current frame
 ;; `frames`: list of indexes, in order
@@ -122,7 +122,7 @@ task Animate (obj, frames, dur) {
 
 ;;;
 ;; Collisions: detects the overlaps between two sides.
-;; Never terminates.
+;; `never`: runs forever
 ;; `as`, `bs`: the sides, each a list of groups
 ;;    - a group is a pool, or a list of tasks
 ;;    - each task has a `rect`
