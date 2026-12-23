@@ -141,6 +141,7 @@ task Animate (obj, frames, dur) {
 ;;    * `as`, `bs`: the sides, each a list of groups
 ;;       * a group is a pool, or a list of tasks
 ;;       * each task has a `rect`
+;;    * a task in both sides does not collide with itself
 ;; * Emits:
 ;;    * `:collided, other`: at both tasks, with the other one
 ;;;
@@ -150,7 +151,7 @@ task Collisions (as, bs) {
             loop _, gb in bs {
                 loop a in iter.v(ga) {
                     loop b in iter.v(gb) {
-                        if pico.vs.rect.rect(a.rect, b.rect) {
+                        if (a != b) && pico.vs.rect.rect(a.rect, b.rect) {
                             emit @a :collided, b
                             emit @b :collided, a
                         }
