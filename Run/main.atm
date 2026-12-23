@@ -77,7 +77,7 @@ task Enemy (sprite, src, dst) {
 }
 
 task Over (score) {
-    spawn kit.Texts([
+    spawn kit.Texts <- [
         &[
             text = "Game Over",
             rect = ['%', x=0.5, y=0.2, h=0.09],
@@ -94,7 +94,7 @@ task Over (score) {
             text = "to restart",
             rect = ['%', x=0.5, y=0.7, h=0.09],
         ],
-    ])
+    ]
     await 800ms
     await :key.dn &[key=:Arrow.Up]
 }
@@ -123,10 +123,10 @@ task Play () {
             await kit.Tween(hint, &[alpha=0], 800ms)
         } with {
             ;; the score, 1 point per second
-            pin label = spawn kit.Text([
+            pin label = spawn kit.Text <- [
                 text = "score:0",
                 rect = &['%', x=0.2, y=0.1, h=0.07],
-            ])
+            ]
             loop on 1s {
                 set score += 1
                 emit @label :text, "score:" ++ to.string(score)
