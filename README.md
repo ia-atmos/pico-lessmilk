@@ -22,8 +22,8 @@ The games were originally created by Thomas Palef, in Phaser, for
 | `crazy_snake`      | [Crazy Snake](https://www.lessmilk.com/crazy-snake/) |
 
 Each game is a single `main.atm`, plus the maps in some of them.
-`lib/` has the auxiliary modules `motion`, `tween`, and `easing`, and `Run` has
-its own, `kit`, with tasks analogous to those of Phaser.
+`lib/` has the auxiliary modules `motion`, `tween`, and `easing`, and `Run` and
+`pixel_war` have their own, `kit`, with tasks analogous to those of Phaser.
 
 ## Run
 
@@ -43,22 +43,22 @@ numbers. It compares the screenshots and the sounds:
 
 | Game | Frames | Equal shots | Mean diff | Worst diff | Sounds |
 |---|--:|--:|--:|--:|--:|
-| `Run`              |  4000 | 338/400 | 0.16% | 1.05% | 3/3     |
-| `pixel_war`        |  6000 | 540/600 | 0.00% | 0.10% | 67/67   |
+| `Run`              |  4000 | 294/400 | 0.50% | 8.02% | 3/3     |
+| `pixel_war`        |  6000 | 535/600 | 0.00% | 0.10% | 67/67   |
 | `box_jump`         |  3000 | 280/300 | 0.00% | 0.04% | 54/54   |
 | `man_penguins`     | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `fill_the_holes`   |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
-| `princess_quest`   |  5000 | 420/500 | 0.11% | 0.98% | 24/24   |
-| `connected`        | 11400 | 529/570 | 0.04% | 1.81% | 270/270 |
+| `princess_quest`   |  5000 | 418/500 | 0.11% | 0.98% | 24/24   |
+| `connected`        | 11400 | 529/570 | 0.04% | 1.89% | 270/270 |
 | `save_the_city`    |  4000 | 284/400 | 0.24% | 1.53% | 121/121 |
-| `i_hate_rabbits`   |  5200 | 513/520 | 0.00% | 0.05% | 123/123 |
+| `i_hate_rabbits`   |  5200 | 452/520 | 0.03% | 1.02% | 123/123 |
 | `dark_blue` (5 levels) | 13000 | 1300/1300 | 0 | 0   | 133/133 |
 | `the_three_hearts` |  9000 | 448/450 | 0.01% | 1.13% | 9/9     |
 | `crazy_snake`      | 14950 | 727/747 | 0.02% | 1.29% | 55/55   |
 
 A frame is 10ms, but 1ms in `man_penguins`. *Diff* is the percentage of pixels
 that differ. All sounds are the same, in the same order, and at most 1 frame
-apart.
+apart, but in `Run` (see below).
 
 Most scripts press random keys, but `crazy_snake` and `the_three_hearts` are
 played by a program (`tst/snake.py` and `tst/hearts.py`), up to all the effects
@@ -70,8 +70,8 @@ the same way to reach what the scripts do not (`tst/scripts/<game>-<variant>.sh`
 | `box_jump-end` | no cubes: up to the end | 393/400 | 0.02% | 42/42 |
 | `dark_blue-end` | no coins: up to the end | 150/160 | 0.01% | 12/12 |
 | `fill_the_holes-end` | levels that end alone: up to the end | 0/280 | 11.19% | 16/16 |
-| `pixel_war-2` | starts with two shots, and more bonuses, up to three | 260/300 | 0.12% | 39/39 |
-| `princess_quest-heart` | the flight with the hearts | 78/300 | 1.02% | 7/7 |
+| `pixel_war-2` | starts with two shots, and more bonuses, up to three | 226/300 | 0.14% | 39/39 |
+| `princess_quest-heart` | the flight with the hearts | 62/300 | 1.02% | 7/7 |
 | `princess_quest-spike` | the death on a spike | 83/100 | 0.98% | 10/10 |
 
 The differences that remain:
@@ -86,6 +86,8 @@ The differences that remain:
   down, in this order; the original ignores the second one.
   The player alternates its two images 10 times per second while it moves, as in
   lessmilk.com; the original changes the image only at each key.
+  The arrow up that restarts the game also moves the new player while it is held,
+  so that the second match differs, and its end comes 114 frames apart.
 - `pixel_war`: as in lessmilk.com, what falls comes from out of the screen, the
   final screen waits 800ms before it accepts the key, a hit on the ship does not
   end its shots, an enemy takes only one shot, and the ship always returns to its
@@ -94,6 +96,8 @@ The differences that remain:
   the screen may fall into it; in the original they end at once.
   From 2000 points on, the original hangs, as the wait between two bullets gets
   to 0; the port creates one per frame, up to 25 at a time, as lessmilk.com.
+- Rotated or flipped images that cross the borders of the screen: env-pico now
+  clips them after the rotation, while the original shows the wrong part.
 - `Run`, `pixel_war`: the texts have smooth edges, as in a browser; the comparison
   is without them.
 - `Run`, `pixel_war`: the sizes are those of the images, as in lessmilk.com, and
@@ -115,6 +119,9 @@ does not.
 with a virtual clock. `tst/side.py` puts the three versions side by side.
 A comparison by pixels makes no sense here, since the physics and the use of
 random numbers differ, so that the games diverge after some seconds.
+[Run/README.md](Run/README.md) compares the code of `Run` in both: size, control
+variables, `kit`, and behavior.
+
 The ports follow atmos-lessmilk, whose rules differ from the Phaser ones in:
 
 | Game | lessmilk.com | here |
