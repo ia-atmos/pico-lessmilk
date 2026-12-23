@@ -40,34 +40,39 @@ task Player () {
     ]
 
     spawn kit.Sprite(pub, sprites.player)
-    watching :collided {
-        par {
-            loop {
-                ::still::
-                val evt = await :key.dn &[key=:Arrow]
-                val vel = match evt.key {
-                    :Arrow.Left  => &[x=-0.85]
-                    :Arrow.Right => &[x=0.85]
-                    :Arrow.Up    => &[y=-0.85]
-                    :Arrow.Down  => &[y=0.85]
-                }
-                ::moving::
-                watching :key.up [key=evt.key] {
-                    await kit.Move(pub.rect, vel, lim)
-                }
-            }
-        } with {
-            val ROW = &[
-                .[:Arrow.Down]  = 0,
-                .[:Arrow.Right] = 1,
-                .[:Arrow.Up]    = 2,
-                .[:Arrow.Left]  = 3,
-            ]
-            var col = 0
-            loop evt on :key.dn &[key=:Arrow] {
-                set col = (col + 1) % 2
-                set pub.frame = (ROW[evt.key] * 2) + col
-            }
+
+    ;; moves: each key on its own, so that two go diagonally
+    spawn Walk(pub.rect, :Arrow.Left,  &[x=-0.85], lim)
+    spawn Walk(pub.rect, :Arrow.Right, &[x=0.85],  lim)
+    spawn Walk(pub.rect, :Arrow.Up,    &[y=-0.85], lim)
+    spawn Walk(pub.rect, :Arrow.Down,  &[y=0.85],  lim)
+
+    ;; steps to the side of the last key
+    spawn {
+        val ROW = &[
+            .[:Arrow.Down]  = 0,
+            .[:Arrow.Right] = 1,
+            .[:Arrow.Up]    = 2,
+            .[:Arrow.Left]  = 3,
+        ]
+        var col = 0
+        loop evt on :key.dn &[key=:Arrow] {
+            set col = (col + 1) % 2
+            set pub.frame = (ROW[evt.key] * 2) + col
+        }
+    }
+
+    await :collided
+}
+
+task Walk (rect, key, vel, lim) {
+    loop {
+        ::still::
+        await :key.dn [key=key]
+
+        ::moving::
+        watching :key.up [key=key] {
+            await kit.Move(rect, vel, lim)
         }
     }
 }

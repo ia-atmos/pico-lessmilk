@@ -113,6 +113,7 @@ The ports follow atmos-lessmilk, whose rules differ from the Phaser ones in:
 
 | Game | lessmilk.com | here |
 |---|---|---|
+| `Run`              | one direction at a time, left before right, up, and down | each key on its own: two go diagonally |
 | `pixel_war`        | shoots while the key is held | one shot per press |
 | `fill_the_holes`   | boxes at 300 px/s | 400 px/s |
 | `princess_quest`   | walks at 300 px/s; platforms at 120 px/s | 281 px/s; 112 px/s |
