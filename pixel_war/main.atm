@@ -58,23 +58,20 @@ task Over (score) {
 task Player (shots) {
     set pub.rect = pico.get.image(sprites.player[0], '%') ++ [x=0.5, y=0.85]
     val lim = [x=[pub.rect.w/2, 1 - (pub.rect.w/2)]]
+    pin vel = [x=0]
     var evolution = 1
 
     spawn kit.Sprite(pub, sprites.player)
+    spawn kit.Move(pub.rect, vel, lim)
 
-    ;; moves
+    ;; as in Phaser: at each frame, the first arrow held gives the side
     spawn {
-        val VEL = &[
-            .[:Arrow.Left]  = [x=-1],
-            .[:Arrow.Right] = [x=1],
-        ]
-        loop {
-            ::still::
-            val evt = await :key.dn until VEL[it.key]
-
-            ::moving::
-            watching :key.up [key=evt.key] {
-                await kit.Move(pub.rect, VEL[evt.key], lim)
+        loop on :clock {
+            val keys = pico.get.keyboard().keys
+            set vel.x = ifs {
+                keys[:Arrow.Left]  => -1
+                keys[:Arrow.Right] => 1
+                else => 0
             }
         }
     }
