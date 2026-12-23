@@ -2,9 +2,10 @@ ROCKS=0.8
 FRAMES=4000
 # moves around, waits to be hit, and restarts
 # the enemies of the original also cross from out of the screen to out of it
-# the heights of the texts are the same too
+# the heights of the texts, and the place of the hint, are the same too
 # the sizes are those of the images in both, as `pico.get.image` gives them
-SED_REF='s/(enemy_rect.w\/2)) > 1)/(enemy_rect.w\/2)) > (1+enemy_rect.w))/
+SED_REF='s/y=0.6, h=0.065/y=0.82, h=0.065/
+s/(enemy_rect.w\/2)) > 1)/(enemy_rect.w\/2)) > (1+enemy_rect.w))/
 s/(enemy_rect.w\/2)) < 0)/(enemy_rect.w\/2)) < (0-enemy_rect.w))/
 s/(enemy_rect.h\/2)) > 1)/(enemy_rect.h\/2)) > (1+enemy_rect.h))/
 s/(enemy_rect.h\/2)) < 0)/(enemy_rect.h\/2)) < (0-enemy_rect.h))/
