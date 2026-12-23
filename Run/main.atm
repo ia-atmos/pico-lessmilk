@@ -49,34 +49,26 @@ task Player () {
         }
     }
 
-    ;; moves to one side at a time: the first of `SIDES` whose arrow is held
+    ;; as in Phaser: at each frame, the first arrow held gives the side
+    pin vel  = [x=0, y=0]
+    pin step = [frame=0]
+    spawn kit.Animate(step, &[0, 1], 100ms)
     spawn {
-        val SIDES = &[
-            [key=:Arrow.Left,  row=3, vel=[x=-0.85]],
-            [key=:Arrow.Right, row=1, vel=[x=0.85]],
-            [key=:Arrow.Up,    row=2, vel=[y=-0.85]],
-            [key=:Arrow.Down,  row=0, vel=[y=0.85]],
-        ]
-        val side = \{
-            loop _, s in SIDES { until held[s.key] && s }
-        }
-        var col = 0
-        loop {
-            ::still::
-            await :key until side()
-
-            ::moving::
-            loop {
-                val s = side()
-                until !s
-                set col = (col + 1) % 2
-                set pub.frame = (s.row * 2) + col
-                watching :key until side() != s {
-                    await kit.Move(pub.rect, s.vel, lim)
-                }
+        loop on :clock {
+            set vel.x, vel.y = (0, 0)
+            val row = ifs {
+                held[:Arrow.Left]  => { set vel.x = -0.85 ; 3 }
+                held[:Arrow.Right] => { set vel.x =  0.85 ; 1 }
+                held[:Arrow.Up]    => { set vel.y = -0.85 ; 2 }
+                held[:Arrow.Down]  => { set vel.y =  0.85 ; 0 }
+            }
+            if row {
+                set pub.frame = (row * 2) + step.frame
             }
         }
     }
+
+    spawn kit.Move(pub.rect, vel, lim)
 
     await :collided
 }

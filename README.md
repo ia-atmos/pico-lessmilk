@@ -84,6 +84,8 @@ The differences that remain:
   border: `tst/scripts/Run.sh` changes the original in the same way.
   With two arrows held, one prevails, as in lessmilk.com: left, right, up, and
   down, in this order; the original ignores the second one.
+  The player alternates its two images 10 times per second while it moves, as in
+  lessmilk.com; the original changes the image only at each key.
 - `pixel_war`: as in lessmilk.com, what falls comes from out of the screen, the
   final screen waits 800ms before it accepts the key, a hit on the ship does not
   end its shots, an enemy takes only one shot, and the ship always returns to its
