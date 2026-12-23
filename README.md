@@ -44,7 +44,7 @@ numbers. It compares the screenshots and the sounds:
 | Game | Frames | Equal shots | Mean diff | Worst diff | Sounds |
 |---|--:|--:|--:|--:|--:|
 | `Run`              |  4000 | 294/400 | 0.50% | 8.02% | 3/3     |
-| `pixel_war`        |  6000 | 535/600 | 0.00% | 0.10% | 67/67   |
+| `pixel_war`        |  6000 | 412/600 | 0.03% | 0.29% | 67/67   |
 | `box_jump`         |  3000 | 280/300 | 0.00% | 0.04% | 54/54   |
 | `man_penguins`     | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `fill_the_holes`   |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
@@ -70,7 +70,7 @@ the same way to reach what the scripts do not (`tst/scripts/<game>-<variant>.sh`
 | `box_jump-end` | no cubes: up to the end | 393/400 | 0.02% | 42/42 |
 | `dark_blue-end` | no coins: up to the end | 150/160 | 0.01% | 12/12 |
 | `fill_the_holes-end` | levels that end alone: up to the end | 0/280 | 11.19% | 16/16 |
-| `pixel_war-2` | starts with two shots, and more bonuses, up to three | 226/300 | 0.14% | 39/39 |
+| `pixel_war-2` | starts with two shots, and more bonuses, up to three | 158/300 | 0.68% | 39/39 |
 | `princess_quest-heart` | the flight with the hearts | 62/300 | 1.02% | 7/7 |
 | `princess_quest-spike` | the death on a spike | 83/100 | 0.98% | 10/10 |
 
@@ -94,6 +94,8 @@ The differences that remain:
   line. The original does not:
   `tst/scripts/pixel_war.sh` changes it in the same way. The particles born above
   the screen may fall into it; in the original they end at once.
+  With both arrows held, left prevails; the original ignores the second one. The
+  ship moves 1 frame after the key.
   From 2000 points on, the original hangs, as the wait between two bullets gets
   to 0; the port creates one per frame, up to 25 at a time, as lessmilk.com.
 - Rotated or flipped images that cross the borders of the screen: env-pico now
