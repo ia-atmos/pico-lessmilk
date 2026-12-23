@@ -2,12 +2,14 @@ import iter, math
 
 ;;;
 ;; Sprite: draws a layer at a rectangle.
-;; `never`: runs forever
-;; `obj`: the object to draw, read at each frame
-;;    - `rect`: where to draw
-;;    - `frame`: index of the layer in `layers`
-;;    - `angle`: rotation around the center, in degrees (default: none)
-;; `layers`: list of layers, one for each frame of the animation
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to draw, read at each frame
+;;       * `rect`: where to draw
+;;       * `frame`: index of the layer in `layers`
+;;       * `angle`: rotation around the center, in degrees (default: none)
+;;    * `layers`: list of layers, one for each frame of the animation
 ;;;
 task Sprite (obj, layers) {
     loop on :draw {
@@ -23,12 +25,14 @@ task Sprite (obj, layers) {
 
 ;;;
 ;; Text: draws a text.
-;; `never`: runs forever
-;; `obj`: the text to draw
-;;    - `text`: the string
-;;    - `rect`: `x`,`y` are the center, and `h` is the height of the font
-;;    - `alpha`: opacity, from 0 to 255 (default: opaque)
-;; `:text, str`: event at the task, which changes the text to `str`
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the text to draw
+;;       * `text`: the string
+;;       * `rect`: `x`,`y` are the center, and `h` is the height of the font
+;;       * `alpha`: opacity, from 0 to 255 (default: opaque)
+;;    * `:text, str`: event that changes the text to `str`
 ;;;
 task Text (obj) {
     loop {
@@ -53,8 +57,10 @@ task Text (obj) {
 
 ;;;
 ;; Texts: draws many texts.
-;; `never`: runs forever
-;; `objs`: list of objects, each as in `Text`
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `objs`: list of objects, each as in `Text`
 ;;;
 task Texts (objs) {
     pin texts = tasks()
@@ -66,10 +72,12 @@ task Texts (objs) {
 
 ;;;
 ;; Tween: changes fields of an object up to given values, at a constant rate.
-;; `nil`: terminates after `dur`
-;; `obj`: the object to change
-;; `dst`: the final values, only of the fields to change
-;; `dur`: the duration
+;; * Returns:
+;;    * `nil`: terminates after `dur`
+;; * Receives:
+;;    * `obj`: the object to change
+;;    * `dst`: the final values, only of the fields to change
+;;    * `dur`: the duration
 ;;;
 task Tween (obj, dst, dur) {
     pin src = [] <++ obj
@@ -87,10 +95,12 @@ task Tween (obj, dst, dur) {
 
 ;;;
 ;; Move: changes fields of an object at a constant speed.
-;; `never`: runs forever
-;; `obj`: the object to change
-;; `vel`: the change per second, only of the fields to change
-;; `lim`: `[min, max]` of each field in `vel` (default: no limits)
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to change
+;;    * `vel`: the change per second, only of the fields to change
+;;    * `lim`: `[min, max]` of each field in `vel` (default: no limits)
 ;;;
 task Move (obj, vel, lim) {
     loop us on :clock {
@@ -105,11 +115,13 @@ task Move (obj, vel, lim) {
 
 ;;;
 ;; Animate: cycles through the frames of an object.
-;; `never`: runs forever
-;; `obj`: the object to change
-;;    - `frame`: set to the current frame
-;; `frames`: list of indexes, in order
-;; `dur`: the duration of each frame
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to change
+;;       * `frame`: set to the current frame
+;;    * `frames`: list of indexes, in order
+;;    * `dur`: the duration of each frame
 ;;;
 task Animate (obj, frames, dur) {
     loop {
@@ -122,11 +134,14 @@ task Animate (obj, frames, dur) {
 
 ;;;
 ;; Collisions: detects the overlaps between two sides.
-;; `never`: runs forever
-;; `as`, `bs`: the sides, each a list of groups
-;;    - a group is a pool, or a list of tasks
-;;    - each task has a `rect`
-;; `:collided, other`: event emitted at both tasks, with the other one
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `as`, `bs`: the sides, each a list of groups
+;;       * a group is a pool, or a list of tasks
+;;       * each task has a `rect`
+;; * Emits:
+;;    * `:collided, other`: at both tasks, with the other one
 ;;;
 task Collisions (as, bs) {
     loop on :clock {
