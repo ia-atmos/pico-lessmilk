@@ -208,8 +208,8 @@ task Play () {
     pin player  = spawn Player(shots)
     pin bonuses = tasks(3)
 
-    pin enemies = tasks(30)
-    pin bullets = tasks(30)
+    pin enemies = tasks(25)
+    pin bullets = tasks(25)
     pin booms   = tasks()
 
     var score = 0
@@ -244,10 +244,10 @@ task Play () {
         }
     }
 
-    ;; the bullets, faster as the score grows
+    ;; the bullets, faster as the score grows, up to one per frame
     spawn {
         loop {
-            await(math.max(1000 - (score//2), 100) * 1ms)
+            await(math.max(1000 - (score//2), 16) * 1ms)
             spawn @bullets Bullet()
         }
     }

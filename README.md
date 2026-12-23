@@ -89,7 +89,7 @@ The differences that remain:
   `tst/scripts/pixel_war.sh` changes it in the same way. The particles born above
   the screen may fall into it; in the original they end at once.
   From 2000 points on, the original hangs, as the wait between two bullets gets
-  to 0; the port waits at least 100ms (lessmilk.com, one bullet per frame).
+  to 0; the port creates one per frame, up to 25 at a time, as lessmilk.com.
 - `Run`, `pixel_war`: the sizes are those of the images, as in lessmilk.com, and
   the other numbers are round, such as the heights of the texts. The scripts put
   them in the original too.
