@@ -41,40 +41,44 @@ task Player () {
 
     spawn kit.Sprite(pub, sprites.player)
 
-    ;; moves: each key on its own, so that two go diagonally
-    spawn Walk(pub.rect, :Arrow.Left,  &[x=-0.85], lim)
-    spawn Walk(pub.rect, :Arrow.Right, &[x=0.85],  lim)
-    spawn Walk(pub.rect, :Arrow.Up,    &[y=-0.85], lim)
-    spawn Walk(pub.rect, :Arrow.Down,  &[y=0.85],  lim)
-
-    ;; steps to the side of the last key
+    ;; the arrows held
+    pin held = []
     spawn {
-        val ROW = &[
-            .[:Arrow.Down]  = 0,
-            .[:Arrow.Right] = 1,
-            .[:Arrow.Up]    = 2,
-            .[:Arrow.Left]  = 3,
+        loop evt on :key &[key=:Arrow] {
+            set held[evt.key] = evt ?? :key.dn
+        }
+    }
+
+    ;; moves to one side at a time: the first of `SIDES` whose arrow is held
+    spawn {
+        val SIDES = &[
+            [key=:Arrow.Left,  row=3, vel=[x=-0.85]],
+            [key=:Arrow.Right, row=1, vel=[x=0.85]],
+            [key=:Arrow.Up,    row=2, vel=[y=-0.85]],
+            [key=:Arrow.Down,  row=0, vel=[y=0.85]],
         ]
+        val side = \{
+            loop _, s in SIDES { until held[s.key] && s }
+        }
         var col = 0
-        loop evt on :key.dn &[key=:Arrow] {
-            set col = (col + 1) % 2
-            set pub.frame = (ROW[evt.key] * 2) + col
+        loop {
+            ::still::
+            await :key until side()
+
+            ::moving::
+            loop {
+                val s = side()
+                until !s
+                set col = (col + 1) % 2
+                set pub.frame = (s.row * 2) + col
+                watching :key until side() != s {
+                    await kit.Move(pub.rect, s.vel, lim)
+                }
+            }
         }
     }
 
     await :collided
-}
-
-task Walk (rect, key, vel, lim) {
-    loop {
-        ::still::
-        await :key.dn [key=key]
-
-        ::moving::
-        watching :key.up [key=key] {
-            await kit.Move(rect, vel, lim)
-        }
-    }
 }
 
 task Enemy (sprite, src, dst) {

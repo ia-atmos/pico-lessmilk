@@ -82,6 +82,8 @@ The differences that remain:
 - `Run`: the hint has another font size (that of lessmilk.com). The enemies come
   from out of the screen and leave it, as in lessmilk.com, and not from border to
   border: `tst/scripts/Run.sh` changes the original in the same way.
+  With two arrows held, one prevails, as in lessmilk.com: left, right, up, and
+  down, in this order; the original ignores the second one.
 - `pixel_war`: as in lessmilk.com, what falls comes from out of the screen, the
   final screen waits 800ms before it accepts the key, a hit on the ship does not
   end its shots, an enemy takes only one shot, and the ship always returns to its
@@ -113,7 +115,6 @@ The ports follow atmos-lessmilk, whose rules differ from the Phaser ones in:
 
 | Game | lessmilk.com | here |
 |---|---|---|
-| `Run`              | one direction at a time, left before right, up, and down | each key on its own: two go diagonally |
 | `pixel_war`        | shoots while the key is held | one shot per press |
 | `fill_the_holes`   | boxes at 300 px/s | 400 px/s |
 | `princess_quest`   | walks at 300 px/s; platforms at 120 px/s | 281 px/s; 112 px/s |
