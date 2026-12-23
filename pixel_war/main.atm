@@ -11,7 +11,7 @@ math.randomseed()
 pico.set.effect &[color=[r=41, g=128, b=185]]
 pico.set.pencil &[
     color = :white,
-    text  = [font="media/Arial.ttf"],
+    text  = [font="media/Arial.ttf", smooth=true],
 ]
 
 pin sprites = [

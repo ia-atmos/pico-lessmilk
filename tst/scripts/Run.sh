@@ -22,3 +22,5 @@ s/2 => (1, math.random(), 0, math.random())/2 => (1+sz.w, math.random(), 0-sz.w,
 s/3 => (math.random(), 0, math.random(), 1)/3 => (math.random(), 0-sz.h, math.random(), 1+sz.h)/
 s/4 => (math.random(), 1, math.random(), 0)/4 => (math.random(), 1+sz.h, math.random(), 0-sz.h)/'
 KEYS=100:dn:Arrow.Up,150:up:Arrow.Up,200:dn:Arrow.Left,240:up:Arrow.Left,300:dn:Arrow.Down,360:up:Arrow.Down,420:dn:Arrow.Right,500:up:Arrow.Right,2000:dn:Arrow.Up,2010:up:Arrow.Up,2600:dn:Arrow.Left,2660:up:Arrow.Left,3500:dn:Arrow.Up,3510:up:Arrow.Up
+# the texts of the original have no smooth edges
+SED_NEW='s/, smooth=true//'

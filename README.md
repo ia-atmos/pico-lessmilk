@@ -92,6 +92,8 @@ The differences that remain:
   the screen may fall into it; in the original they end at once.
   From 2000 points on, the original hangs, as the wait between two bullets gets
   to 0; the port creates one per frame, up to 25 at a time, as lessmilk.com.
+- `Run`, `pixel_war`: the texts have smooth edges, as in a browser; the comparison
+  is without them.
 - `Run`, `pixel_war`: the sizes are those of the images, as in lessmilk.com, and
   the other numbers are round, such as the heights of the texts. The scripts put
   them in the original too.
