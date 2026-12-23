@@ -59,7 +59,7 @@ task Player (shots) {
     set pub.rect = pico.get.image(sprites.player, '%') ++ [x=0.5, y=0.85]
     val lim = [x=[pub.rect.w/2, 1 - (pub.rect.w/2)]]
     pin vel = [x=0]
-    var evolution = 1
+    var evolution = 0
 
     spawn kit.Sprite(pub, sprites.player)
     spawn kit.Move(pub.rect, vel, lim)
@@ -78,23 +78,17 @@ task Player (shots) {
 
     ;; shoots
     spawn {
+        val SHOTS = &[      ;; from the center of the ship, for each evolution
+            [0],
+            [-0.25, 0.25],
+            [0, -0.5, 0.5],
+        ]
         loop {
             ::ready::
             await :key.dn &[key=:Arrow.Up]
             val x, y, w = (pub.rect.x, pub.rect.y - (pub.rect.h/2), pub.rect.w)
-            match evolution {
-                1 => {
-                    spawn @shots Shot(x, y)
-                }
-                2 => {
-                    spawn @shots Shot(x - (w/4), y)
-                    spawn @shots Shot(x + (w/4), y)
-                }
-                3 => {
-                    spawn @shots Shot(x, y)
-                    spawn @shots Shot(x - (w/2), y)
-                    spawn @shots Shot(x + (w/2), y)
-                }
+            loop _, dx in SHOTS[evolution] {
+                spawn @shots Shot(x + (dx*w), y)
             }
             pico.output.sound "media/fire.wav"
 
@@ -109,14 +103,14 @@ task Player (shots) {
     ;; evolves
     spawn {
         loop on :collided until \(_, obj) { obj ?? :Bonus } {
-            set evolution = math.min(evolution + 1, 3)
+            set evolution = math.min(evolution + 1, 2)
         }
     }
 
     ;; loses its lives
     loop _, lives in &[2, 1, 0] {
         await :collided until \(_, obj) { !(obj ?? :Bonus) }
-        set evolution = 1
+        set evolution = 0
         emit @:global :lives, lives
         pico.output.sound "media/hit.wav"
         if lives > 0 {
