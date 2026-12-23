@@ -15,12 +15,12 @@ pico.set.pencil &[
 ]
 
 pin sprites = [
-    bg     = [pico.layer.image &[path="media/bg.png"]],
-    player = [pico.layer.image &[path="media/player.png"]],
-    enemy  = [pico.layer.image &[path="media/enemy.png"]],
-    fire   = [pico.layer.image &[path="media/fire.png"]],
-    bonus  = [pico.layer.image &[path="media/bonus.png"]],
-    pixel  = [pico.layer.image &[path="media/pixel.png"]],
+    bg     = pico.layer.image &[path="media/bg.png"],
+    player = pico.layer.image &[path="media/player.png"],
+    enemy  = pico.layer.image &[path="media/enemy.png"],
+    fire   = pico.layer.image &[path="media/fire.png"],
+    bonus  = pico.layer.image &[path="media/bonus.png"],
+    pixel  = pico.layer.image &[path="media/pixel.png"],
     bullet = pico.layer.images &[
         path  = "media/bullet.png",
         sheet = ['#', w=2, h=1],
@@ -56,7 +56,7 @@ task Over (score) {
 }
 
 task Player (shots) {
-    set pub.rect = pico.get.image(sprites.player[0], '%') ++ [x=0.5, y=0.85]
+    set pub.rect = pico.get.image(sprites.player, '%') ++ [x=0.5, y=0.85]
     val lim = [x=[pub.rect.w/2, 1 - (pub.rect.w/2)]]
     pin vel = [x=0]
     var evolution = 1
@@ -131,7 +131,7 @@ task Kick (rect, dur) {
 }
 
 task Shot :Shot (x, y) {
-    set pub.rect = pico.get.image(sprites.fire[0], '%') ++ [x=x, y=y]
+    set pub.rect = pico.get.image(sprites.fire, '%') ++ [x=x, y=y]
     spawn kit.Sprite(pub, sprites.fire)
     spawn kit.Move(pub.rect, &[y=-1])
     par :any {
@@ -142,7 +142,7 @@ task Shot :Shot (x, y) {
 }
 
 task Enemy (booms) {
-    val dim = pico.get.image(sprites.enemy[0], '%')
+    val dim = pico.get.image(sprites.enemy, '%')
     set pub.rect = dim ++ [
         x = (dim.w/2) + (math.random() * (1 - dim.w)),
         y = -dim.h/2,
@@ -182,7 +182,7 @@ task Bullet () {
 }
 
 task Bonus :Bonus () {
-    val dim = pico.get.image(sprites.bonus[0], '%')
+    val dim = pico.get.image(sprites.bonus, '%')
     set pub.rect = dim ++ [
         x = (dim.w/2) + (math.random() * (1 - dim.w)),
         y = -dim.h/2,
