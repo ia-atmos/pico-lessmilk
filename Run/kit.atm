@@ -101,15 +101,12 @@ task Tween (obj, dst, dur) {
 ;; * Receives:
 ;;    * `obj`: the object to change
 ;;    * `vel`: the change per second, only of the fields to change
-;;    * `lim`: `[min, max]` of each field in `vel` (default: no limits)
+;;    * `lim`: `[min, max]` of each field in `vel`
 ;;;
 task Move (obj, vel, lim) {
     loop us on :clock {
         loop k, v in vel {
-            set obj[k] += (v * us) / 1s
-            if lim {
-                set obj[k] = obj[k] -> math.clamp(lim[k][0], lim[k][1])
-            }
+            set obj[k] = (obj[k] + ((v * us) / 1s)) -> math.clamp(lim[k][0], lim[k][1])
         }
     }
 }

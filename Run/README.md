@@ -9,7 +9,7 @@ How it was measured:
   taken out of it and indented again, so that tokens say more than lines.
 - Lines do not count comments and empty lines. Tokens do not count comments nor
   the `;` of JavaScript. `:key.dn` and `500ms` are one token each.
-- Not counted: Phaser, on one side, and `kit.atm`, on the other (96 lines, 554
+- Not counted: Phaser, on one side, and `kit.atm`, on the other (93 lines, 549
   tokens).
 
 ## Size
