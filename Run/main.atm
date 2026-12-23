@@ -41,26 +41,19 @@ task Player () {
 
     spawn kit.Sprite(pub, sprites.player)
 
-    ;; the arrows held
-    pin held = []
-    spawn {
-        loop evt on :key &[key=:Arrow] {
-            set held[evt.key] = evt ?? :key.dn
-        }
-    }
-
     ;; as in Phaser: at each frame, the first arrow held gives the side
     pin vel  = [x=0, y=0]
     pin step = [frame=0]
     spawn kit.Animate(step, &[0, 1], 100ms)
     spawn {
         loop on :clock {
+            val keys = pico.get.keyboard().keys
             set vel.x, vel.y = (0, 0)
             val row = ifs {
-                held[:Arrow.Left]  => { set vel.x = -0.85 ; 3 }
-                held[:Arrow.Right] => { set vel.x =  0.85 ; 1 }
-                held[:Arrow.Up]    => { set vel.y = -0.85 ; 2 }
-                held[:Arrow.Down]  => { set vel.y =  0.85 ; 0 }
+                keys[:Arrow.Left]  => { set vel.x = -0.85 ; 3 }
+                keys[:Arrow.Right] => { set vel.x =  0.85 ; 1 }
+                keys[:Arrow.Up]    => { set vel.y = -0.85 ; 2 }
+                keys[:Arrow.Down]  => { set vel.y =  0.85 ; 0 }
             }
             if row {
                 set pub.frame = (row * 2) + step.frame
