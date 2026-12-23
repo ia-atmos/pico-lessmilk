@@ -245,7 +245,7 @@ task Play () {
     ;; the bullets, faster as the score grows
     spawn {
         loop {
-            await((1000 - (score//2)) * 1ms)
+            await(math.max(1000 - (score//2), 100) * 1ms)
             spawn @bullets Bullet()
         }
     }
