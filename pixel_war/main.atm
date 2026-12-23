@@ -204,12 +204,14 @@ task Bonus :Bonus () {
 }
 
 task Play () {
-    pin shots    = tasks(25)
-    pin player   = spawn Player(shots)
-    pin enemies  = tasks(30)
-    pin bullets  = tasks(30)
-    pin bonuses  = tasks(3)
-    pin booms    = tasks()
+    pin shots   = tasks(25)
+    pin player  = spawn Player(shots)
+    pin bonuses = tasks(3)
+
+    pin enemies = tasks(30)
+    pin bullets = tasks(30)
+    pin booms   = tasks()
+
     var score = 0
 
     ;; the score
@@ -257,8 +259,8 @@ task Play () {
         }
     }
 
+    spawn kit.Collisions([[player]], [enemies, bullets, bonuses])
     spawn kit.Collisions([enemies], [shots])
-    spawn kit.Collisions([enemies, bullets, bonuses], [[player]])
 
     await player
     pico.output.sound "media/dead.wav"
