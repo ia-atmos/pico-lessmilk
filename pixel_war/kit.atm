@@ -1,7 +1,13 @@
 import iter, math
 
-;; Draws the one of `layers` at the index `obj.frame`, or the first, in `obj.rect`,
-;; rotated by `obj.angle`, in degrees, if it has one.
+;;;
+;; Sprite: draws a layer at a rectangle, until it is aborted.
+;; `obj`: the object to draw, read at each frame
+;;    - `rect`: where to draw
+;;    - `frame`: index of the layer in `layers` (default: 0)
+;;    - `angle`: rotation around the center, in degrees (default: none)
+;; `layers`: list of layers, one for each frame of the animation
+;;;
 task Sprite (obj, layers) {
     loop on :draw {
         val layer = layers[obj.frame || 0]
@@ -14,8 +20,13 @@ task Sprite (obj, layers) {
     }
 }
 
-;; Draws `obj.text` at `obj.rect`, whose `h` is the height of the font. To change
-;; the text: `emit @t :text, "..."`.
+;;;
+;; Text: draws a text, until it is aborted.
+;; `obj`: the text to draw
+;;    - `text`: the string
+;;    - `rect`: `x`,`y` are the center, and `h` is the height of the font
+;; `:text, str`: event at the task, which changes the text to `str`
+;;;
 task Text (obj) {
     loop {
         pin layer = pico.layer.text <- [
@@ -32,7 +43,10 @@ task Text (obj) {
     }
 }
 
-;; A `Text` for each of `objs`, a list, until it is aborted.
+;;;
+;; Texts: draws many texts, until it is aborted.
+;; `objs`: list of objects, each as in `Text`
+;;;
 task Texts (objs) {
     pin texts = tasks()
     loop _, obj in objs {
@@ -41,8 +55,12 @@ task Texts (objs) {
     await(false)
 }
 
-;; Takes the fields of `obj` that `dst` has, from their current values to those
-;; of `dst`, in `dur`.
+;;;
+;; Tween: changes fields of an object up to given values, in a given time.
+;; `obj`: the object to change
+;; `dst`: the final values, only of the fields to change
+;; `dur`: the duration
+;;;
 task Tween (obj, dst, dur) {
     pin src = [] <++ obj
     watching dur {
@@ -57,8 +75,12 @@ task Tween (obj, dst, dur) {
     set obj ++= dst
 }
 
-;; Changes the fields of `obj` that `vel` has, by those of `vel` in each second,
-;; until it is aborted. With `lim`, each one stays in its `[min, max]`.
+;;;
+;; Move: changes fields of an object at a constant speed, until it is aborted.
+;; `obj`: the object to change
+;; `vel`: the change per second, only of the fields to change
+;; `lim`: `[min, max]` of each field in `vel` (default: no limits)
+;;;
 task Move (obj, vel, lim) {
     loop us on :clock {
         loop k, v in vel {
@@ -70,8 +92,13 @@ task Move (obj, vel, lim) {
     }
 }
 
-;; Sets `obj.frame` to each of `frames`, a list of indexes, for `dur` each, again
-;; and again, until it is aborted.
+;;;
+;; Animate: cycles through the frames of an object, until it is aborted.
+;; `obj`: the object to change
+;;    - `frame`: set to the current frame
+;; `frames`: list of indexes, in order
+;; `dur`: the duration of each frame
+;;;
 task Animate (obj, frames, dur) {
     loop {
         loop _, f in frames {
@@ -81,7 +108,10 @@ task Animate (obj, frames, dur) {
     }
 }
 
-;; Ends when `rect` is out of the screen.
+;;;
+;; Out: waits until a rectangle is totally out of the screen.
+;; `rect`: the rectangle, in `'%'`, read at each frame
+;;;
 task Out (rect) {
     await :clock until (
         (rect.x + (rect.w/2) < 0) || (rect.x - (rect.w/2) > 1) ||
@@ -89,9 +119,15 @@ task Out (rect) {
     )
 }
 
-;; An explosion of `cfg.n` particles from the center of `rect`, to all directions.
-;; Each one has the size of its image, a random speed in `cfg.speed`, a
-;; `[min, max]`, and lasts `cfg.dur`.
+;;;
+;; Particles: an explosion to all directions, until all particles terminate.
+;; `rect`: `x`,`y` are the center of the explosion, read only at the start
+;; `layers`: list with the layer of the particles, which gives their size
+;; `cfg`: the configuration
+;;    - `n`: number of particles
+;;    - `speed`: `[min, max]` of the random speeds, in screens per second
+;;    - `dur`: the duration of each particle
+;;;
 task Particles (rect, layers, cfg) {
     pin parts = tasks(cfg.n)
     loop in cfg.n {
@@ -103,6 +139,12 @@ task Particles (rect, layers, cfg) {
     await :all parts
 }
 
+;;;
+;; Particle: one of the `Particles`, in a straight line, rotated to where it goes.
+;; `src`, `layers`, `cfg`: as `rect`, `layers`, and `cfg` in `Particles`
+;; `ang`: direction, in radians
+;; `speed`: speed, in screens per second
+;;;
 task Particle (src, layers, cfg, ang, speed) {
     pin obj = [
         rect  = pico.get.image(layers[0], '%') ++ [x=src.x, y=src.y],
@@ -113,9 +155,13 @@ task Particle (src, layers, cfg, ang, speed) {
     await(cfg.dur)
 }
 
-;; Emits `:collided` to each two tasks, one of `as` and one of `bs`, whose
-;; `rect` touch, with the other as a value. Each side is a list of groups, and a
-;; group is a pool, or a list of tasks.
+;;;
+;; Collisions: detects the overlaps between two sides, until it is aborted.
+;; `as`, `bs`: the sides, each a list of groups
+;;    - a group is a pool, or a list of tasks
+;;    - each task has a `rect`
+;; `:collided, other`: event emitted at both tasks, with the other one
+;;;
 task Collisions (as, bs) {
     loop on :clock {
         loop _, ga in as {
