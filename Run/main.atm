@@ -99,58 +99,7 @@ task Over (score) {
     await :key.dn &[key=:Arrow.Up]
 }
 
-task Play () {
-    pin enemies = tasks(30)
-    pin player = spawn Player()
-    var score = 0
-
-    spawn kit.Collisions([[player]], [enemies])
-
-    watching player {
-        par {
-            ;; the hint, which fades at the first key up
-            pin hint = [
-                text  = "use the arrow keys to move",
-                rect  = &['%', x=0.5, y=0.82, h=0.06],
-                alpha = 255,
-            ]
-
-            ::shown::
-            spawn kit.Text(hint)
-            await :key.dn &[key=:Arrow.Up]
-
-            ::fading::
-            await kit.Tween(hint, &[alpha=0], 800ms)
-        } with {
-            ;; the score, 1 point per second
-            pin label = spawn kit.Text <- [
-                text = "score:0",
-                rect = &['%', x=0.2, y=0.1, h=0.07],
-            ]
-            loop on 1s {
-                set score += 1
-                emit @label :text, "score:" ++ to.string(score)
-            }
-        } with {
-            ;; the enemies, from a random side
-            loop on 500ms {
-                val sprite = math.random(sprites.enemies)
-                val dim = pico.get.image(sprite[0], '%')
-                val w, h = (dim.w, dim.h)
-                ;; from out of the screen to out of the other side
-                val src, dst = match math.random(4) {
-                    0 => ([x=-w, y=math.random()], [x=1+w, y=math.random()])    ;; left  -> right
-                    1 => ([x=1+w, y=math.random()], [x=-w, y=math.random()])    ;; right -> left
-                    2 => ([x=math.random(), y=-h], [x=math.random(), y=1+h])    ;; up    -> down
-                    3 => ([x=math.random(), y=1+h], [x=math.random(), y=-h])    ;; down  -> up
-                }
-                spawn @enemies Enemy(sprite, src, dst)
-            }
-        }
-    }
-    pico.output.sound "media/hit.wav"
-    score
-}
+val Play = import task "play.atm"
 
 loop {
     val score = await Play()

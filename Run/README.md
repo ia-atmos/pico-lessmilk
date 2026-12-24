@@ -1,7 +1,8 @@
 # Run: Atmos and Phaser
 
-A comparison of the game in Atmos (`main.atm`, with the tasks of `kit.atm`) with
-the original of [lessmilk.com](https://www.lessmilk.com/run/), in Phaser 1.1.3.
+A comparison of the game in Atmos (`main.atm` and `play.atm`, with the tasks of
+`kit.atm`) with the original of [lessmilk.com](https://www.lessmilk.com/run/), in
+Phaser 1.1.3.
 
 How it was measured:
 
@@ -18,11 +19,11 @@ How it was measured:
 |---|--:|--:|--:|--:|
 | player     |  22 |  29 |  291 |  277 |
 | enemies    |  44 |  20 |  394 |  326 |
-| score      |  11 |   9 |   73 |   60 |
+| score      |  11 |   9 |   73 |   59 |
 | hint       |  12 |  10 |  111 |   65 |
 | collisions |   5 |   3 |   62 |   19 |
-| game over  |  16 |  22 |  142 |  136 |
-| **whole game** | **149** | **134** (-10%) | **1365** | **1105** (-19%) |
+| game over  |  16 |  22 |  142 |  135 |
+| **whole game** | **149** | **133** (-11%) | **1365** | **1103** (-19%) |
 
 The whole game also has what is in no part, such as the window and the images.
 
