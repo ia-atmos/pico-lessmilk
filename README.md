@@ -46,7 +46,7 @@ numbers. It compares the screenshots and the sounds:
 | Game | Frames | Equal shots | Mean diff | Worst diff | Sounds |
 |---|--:|--:|--:|--:|--:|
 | `Run`              |  4000 | 294/400 | 0.50% | 8.02% | 3/3     |
-| `pixel_war`        |  6000 | 412/600 | 0.03% | 0.29% | 67/67   |
+| `pixel_war`        |  6000 | 373/600 | 0.04% | 0.38% | 89/89   |
 | `box_jump`         |  7600 | 155/380 | 0.02% | 0.51% | 55/55   |
 | `man_penguins`     | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `fill_the_holes`   |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
@@ -71,7 +71,7 @@ the same way to reach what the scripts do not (`tst/scripts/<game>-<variant>.sh`
 |---|---|--:|--:|--:|
 | `dark_blue-end` | no coins: up to the end | 150/160 | 0.01% | 12/12 |
 | `fill_the_holes-end` | levels that end alone: up to the end | 0/280 | 11.19% | 16/16 |
-| `pixel_war-2` | starts with two shots, and more bonuses, up to three | 158/300 | 0.68% | 39/39 |
+| `pixel_war-2` | starts with two shots, and more bonuses, up to three | 157/300 | 0.28% | 46/46 |
 | `princess_quest-heart` | the flight with the hearts | 62/300 | 1.02% | 7/7 |
 | `princess_quest-spike` | the death on a spike | 83/100 | 0.98% | 10/10 |
 
@@ -92,7 +92,9 @@ The differences that remain:
 - `pixel_war`: as in lessmilk.com, what falls comes from out of the screen, the
   final screen waits 800ms before it accepts the key, a hit on the ship does not
   end its shots, an enemy takes only one shot, and the ship always returns to its
-  line. The original does not:
+  line. The ship also shoots while the key is held, moves at 350 px/s, and has the
+  kicks of lessmilk.com, the bullets change their image each 250ms, and the first
+  enemy, bullet, and bonus come at once. The original does not:
   `tst/scripts/pixel_war.sh` changes it in the same way. The particles born above
   the screen may fall into it; in the original they end at once.
   With both arrows held, left prevails; the original ignores the second one. The
@@ -135,7 +137,7 @@ The ports follow atmos-lessmilk, whose rules differ from the Phaser ones in:
 
 | Game | lessmilk.com | here |
 |---|---|---|
-| `pixel_war`        | shoots while the key is held | one shot per press |
+| `pixel_war`        | each hit counts; the enemies are hit in half of their height | no hits in the 200ms of the kick; in the whole height |
 | `fill_the_holes`   | boxes at 300 px/s | 400 px/s |
 | `princess_quest`   | walks at 300 px/s; platforms at 120 px/s | 281 px/s; 112 px/s |
 | `man_penguins`     | 200 px/s on the ground, 150 px/s in the air | 160 px/s |

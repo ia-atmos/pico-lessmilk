@@ -29,8 +29,8 @@ val task Player () {
     spawn kit.Sprite(pub, sprites.player)
     spawn kit.Move(pub.rect, vel, lim)
 
-    val task Kick (rect, dur) {
-        await kit.Tween(rect, &[y=0.90], dur)
+    val task Kick (rect, y, dur) {
+        await kit.Tween(rect, [y=y], dur)
         await kit.Tween(rect, &[y=0.85], dur)
     }
 
@@ -39,13 +39,13 @@ val task Player () {
         loop on :clock {
             val keys = pico.get.keyboard().keys
             set vel.x = ifs {
-                keys[:Arrow.Left]  => -1
-                keys[:Arrow.Right] => 1
+                keys[:Arrow.Left]  => -1.17
+                keys[:Arrow.Right] =>  1.17
                 else => 0
             }
         }
     } with {
-        ;; shoots
+        ;; shoots, while the key is held
         val SHOTS = &[      ;; from the center of the ship, for each evolution
             [0],
             [-0.25, 0.25],
@@ -53,7 +53,7 @@ val task Player () {
         ]
         loop {
             ::ready::
-            await :key.dn &[key=:Arrow.Up]
+            await :clock until pico.get.keyboard().keys[:Arrow.Up]
             val x, y, w = (pub.rect.x, pub.rect.y - (pub.rect.h/2), pub.rect.w)
             loop _, dx in SHOTS[evolution] {
                 spawn @shots Shot(x + (dx*w), y)
@@ -61,10 +61,10 @@ val task Player () {
             pico.output.sound "media/fire.wav"
 
             ::kicking::
-            await Kick(pub.rect, 100ms)
+            await Kick(pub.rect, 0.86, 50ms)
 
             ::cooldown::
-            await 100ms
+            await 200ms
         }
     } with {
         ;; evolves
@@ -77,7 +77,7 @@ val task Player () {
             set evolution = 0
             pico.output.sound "media/hit.wav"
             emit @game :hit
-            await Kick(pub.rect, 50ms)
+            await Kick(pub.rect, 0.89, 100ms)
         }
     }
 }
@@ -112,7 +112,7 @@ val task Bullet () {
         x = (dim.w/2) + (math.random() * (1 - dim.w)),
         y = -dim.h/2,
     ]
-    spawn kit.Animate(pub, &[0, 1], 200ms)
+    spawn kit.Animate(pub, &[0, 1], 250ms)
     spawn kit.Sprite(pub, sprites.bullet)
     spawn kit.Move(pub.rect, &[y=0.7])
     par :any {
@@ -169,19 +169,21 @@ spawn {
         }
     } with {
         ;; the enemies
-        loop on 250ms {
+        loop {
             spawn @enemies Enemy()
+            await 250ms
         }
     } with {
         ;; the bullets, faster as the score grows, up to one per frame
         loop {
-            await(math.max(1000 - (score//2), 16) * 1ms)
             spawn @bullets Bullet()
+            await(math.max(1000 - (score//2), 16) * 1ms)
         }
     } with {
         ;; the bonuses
-        loop on 5s {
+        loop {
             spawn @bonuses Bonus()
+            await 5s
         }
     }
 }
