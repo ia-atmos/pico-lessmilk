@@ -34,8 +34,8 @@ val task Player () {
     spawn kit.Sprite(pub, sprites.player)
     spawn kit.Move(pub.rect, vel, lim)
 
-    ;; as in Phaser: at each frame, the first arrow held gives the side
-    spawn {
+    par {
+        ;; as in Phaser: at each frame, the first arrow held gives the side
         loop on :clock {
             val keys = pico.get.keyboard().keys
             set vel.x = ifs {
@@ -44,10 +44,8 @@ val task Player () {
                 else => 0
             }
         }
-    }
-
-    ;; shoots
-    spawn {
+    } with {
+        ;; shoots
         val SHOTS = &[      ;; from the center of the ship, for each evolution
             [0],
             [-0.25, 0.25],
@@ -68,21 +66,19 @@ val task Player () {
             ::cooldown::
             await 100ms
         }
-    }
-
-    ;; evolves
-    spawn {
+    } with {
+        ;; evolves
         loop on :collided until \(_, obj) { obj ?? :Bonus } {
             set evolution = math.min(evolution + 1, 2)
         }
-    }
-
-    ;; is hit
-    loop on :collided until \(_, obj) { !(obj ?? :Bonus) } {
-        set evolution = 0
-        pico.output.sound "media/hit.wav"
-        emit @game :hit
-        await Kick(pub.rect, 50ms)
+    } with {
+        ;; is hit
+        loop on :collided until \(_, obj) { !(obj ?? :Bonus) } {
+            set evolution = 0
+            pico.output.sound "media/hit.wav"
+            emit @game :hit
+            await Kick(pub.rect, 50ms)
+        }
     }
 }
 
