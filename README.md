@@ -22,8 +22,8 @@ The games were originally created by Thomas Palef, in Phaser, for
 | `crazy_snake`      | [Crazy Snake](https://www.lessmilk.com/crazy-snake/) |
 
 Each game is a single `main.atm`, plus the maps in some of them, but in
-`Run` and `pixel_war` the match is in `play.atm`, which `main.atm` imports as a
-task.
+`Run` and `pixel_war` the match, with its tasks, is in `play.atm`, which
+`main.atm` imports as a task.
 `lib/` has the auxiliary modules `motion`, `tween`, and `easing`, and `Run` and
 `pixel_war` have their own, `kit`, with tasks analogous to those of Phaser.
 

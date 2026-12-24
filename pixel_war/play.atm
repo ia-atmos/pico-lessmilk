@@ -1,5 +1,4 @@
 pin shots   = tasks(25)
-pin player  = spawn Player(shots)
 pin bonuses = tasks(3)
 
 pin enemies = tasks(25)
@@ -8,6 +7,144 @@ pin booms   = tasks()
 
 var score = 0
 var lives = 3
+
+val task Kick (rect, dur) {
+    await kit.Tween(rect, &[y=0.90], dur)
+    await kit.Tween(rect, &[y=0.85], dur)
+}
+
+val task Shot :Shot (x, y) {
+    set pub.rect = pico.get.image(sprites.fire, '%') ++ [x=x, y=y]
+    spawn kit.Sprite(pub, sprites.fire)
+    spawn kit.Move(pub.rect, &[y=-1])
+    par :any {
+        await :collided
+    } with {
+        await kit.Out(pub.rect)
+    }
+}
+
+val task Player () {
+    set pub.rect = pico.get.image(sprites.player, '%') ++ [x=0.5, y=0.85]
+    val lim = [x=[pub.rect.w/2, 1 - (pub.rect.w/2)]]
+    pin vel = [x=0]
+    var evolution = 0
+
+    spawn kit.Sprite(pub, sprites.player)
+    spawn kit.Move(pub.rect, vel, lim)
+
+    ;; as in Phaser: at each frame, the first arrow held gives the side
+    spawn {
+        loop on :clock {
+            val keys = pico.get.keyboard().keys
+            set vel.x = ifs {
+                keys[:Arrow.Left]  => -1
+                keys[:Arrow.Right] => 1
+                else => 0
+            }
+        }
+    }
+
+    ;; shoots
+    spawn {
+        val SHOTS = &[      ;; from the center of the ship, for each evolution
+            [0],
+            [-0.25, 0.25],
+            [0, -0.5, 0.5],
+        ]
+        loop {
+            ::ready::
+            await :key.dn &[key=:Arrow.Up]
+            val x, y, w = (pub.rect.x, pub.rect.y - (pub.rect.h/2), pub.rect.w)
+            loop _, dx in SHOTS[evolution] {
+                spawn @shots Shot(x + (dx*w), y)
+            }
+            pico.output.sound "media/fire.wav"
+
+            ::kicking::
+            await Kick(pub.rect, 100ms)
+
+            ::cooldown::
+            await 100ms
+        }
+    }
+
+    ;; evolves
+    spawn {
+        loop on :collided until \(_, obj) { obj ?? :Bonus } {
+            set evolution = math.min(evolution + 1, 2)
+        }
+    }
+
+    ;; is hit
+    loop on :collided until \(_, obj) { !(obj ?? :Bonus) } {
+        set evolution = 0
+        pico.output.sound "media/hit.wav"
+        emit @:global :hit
+        await Kick(pub.rect, 50ms)
+    }
+}
+
+val task Enemy () {
+    val dim = pico.get.image(sprites.enemy, '%')
+    set pub.rect = dim ++ [
+        x = (dim.w/2) + (math.random() * (1 - dim.w)),
+        y = -dim.h/2,
+    ]
+    spawn kit.Sprite(pub, sprites.enemy)
+    spawn kit.Move(pub.rect, &[y=0.6])
+    par :any {
+        val _, obj = await :collided
+        if obj ?? :Shot {
+            spawn @booms kit.Particles(pub.rect, sprites.pixel, &[
+                n     = 10,
+                speed = [0.1, 0.35],
+                dur   = 300ms,
+            ])
+            pico.output.sound "media/exp.wav"
+            emit @:global :score, 10
+        }
+    } with {
+        await kit.Out(pub.rect)
+    }
+}
+
+val task Bullet () {
+    val dim = pico.get.image(sprites.bullet[0], '%')
+    set pub.rect = dim ++ [
+        x = (dim.w/2) + (math.random() * (1 - dim.w)),
+        y = -dim.h/2,
+    ]
+    spawn kit.Animate(pub, &[0, 1], 200ms)
+    spawn kit.Sprite(pub, sprites.bullet)
+    spawn kit.Move(pub.rect, &[y=0.7])
+    par :any {
+        await :collided
+    } with {
+        await kit.Out(pub.rect)
+    }
+}
+
+val task Bonus :Bonus () {
+    val dim = pico.get.image(sprites.bonus, '%')
+    set pub.rect = dim ++ [
+        x = (dim.w/2) + (math.random() * (1 - dim.w)),
+        y = -dim.h/2,
+    ]
+    set pub.angle = 0
+    spawn kit.Sprite(pub, sprites.bonus)
+    spawn kit.Move(pub.rect, &[y=0.3])
+    spawn kit.Move(pub, &[angle=100])
+    par :any {
+        await :collided
+        pico.output.sound "media/bonus.wav"
+        emit @:global :score, 100
+    } with {
+        await kit.Out(pub.rect)
+    }
+}
+
+pin player = spawn Player()
 
 spawn kit.Collisions([[player]], [enemies, bullets, bonuses])
 spawn kit.Collisions([enemies], [shots])
@@ -36,7 +173,7 @@ spawn {
     } with {
         ;; the enemies
         loop on 250ms {
-            spawn @enemies Enemy(booms)
+            spawn @enemies Enemy()
         }
     } with {
         ;; the bullets, faster as the score grows, up to one per frame
