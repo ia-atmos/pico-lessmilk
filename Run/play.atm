@@ -1,6 +1,52 @@
 pin enemies = tasks(30)
-pin player = spawn Player()
 var score = 0
+
+val task Player () {
+    set pub.rect = pico.get.image(sprites.player[0], '%') ++ [x=0.5, y=0.5]
+    set pub.frame = 2
+    val lim = [
+        x = [pub.rect.w/2, 1 - (pub.rect.w/2)],
+        y = [pub.rect.h/2, 1 - (pub.rect.h/2)],
+    ]
+    pin vel  = [x=0, y=0]
+    pin step = [frame=0]
+
+    spawn kit.Sprite(pub, sprites.player)
+    spawn kit.Animate(step, &[0, 1], 100ms)
+    spawn kit.Move(pub.rect, vel, lim)
+
+    ;; as in Phaser: at each frame, the first arrow held gives the side
+    spawn {
+        loop on :clock {
+            val keys = pico.get.keyboard().keys
+            set vel.x, vel.y = (0, 0)
+            val row = ifs {
+                keys[:Arrow.Left]  => { set vel.x = -0.85 ; 3 }
+                keys[:Arrow.Right] => { set vel.x =  0.85 ; 1 }
+                keys[:Arrow.Up]    => { set vel.y = -0.85 ; 2 }
+                keys[:Arrow.Down]  => { set vel.y =  0.85 ; 0 }
+            }
+            if row {
+                set pub.frame = (row * 2) + step.frame
+            }
+        }
+    }
+
+    await :collided
+}
+
+val task Enemy (sprite, src, dst) {
+    set pub.rect = pico.get.image(sprite[0], '%') ++ src
+
+    ;; offset so the sprite points along the movement angle
+    set pub.angle = ((math.atan2(dst.y - src.y, dst.x - src.x) - (math.pi/2)) * 180) / math.pi
+
+    spawn kit.Animate(pub, &[0, 1], 200ms)
+    spawn kit.Sprite(pub, sprite)
+    await kit.Tween(pub.rect, dst, 3s)
+}
+
+pin player = spawn Player()
 
 spawn kit.Collisions([[player]], [enemies])
 
