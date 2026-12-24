@@ -22,10 +22,10 @@ The games were originally created by Thomas Palef, in Phaser, for
 | `crazy_snake`      | [Crazy Snake](https://www.lessmilk.com/crazy-snake/) |
 
 Each game is a single `main.atm`, plus the maps in some of them, but in
-`Run` and `pixel_war` the match, with its tasks, is in `play.atm`, which
-`main.atm` imports as a task.
-`lib/` has the auxiliary modules `motion`, `tween`, and `easing`, and `Run` and
-`pixel_war` have their own, `kit`, with tasks analogous to those of Phaser.
+`Run`, `pixel_war`, and `box_jump` the match, with its tasks, is in `play.atm`,
+which `main.atm` imports as a task.
+`lib/` has the auxiliary modules `motion`, `tween`, and `easing`, and those
+three games have their own, `kit`, with tasks analogous to those of Phaser.
 
 ## Run
 
@@ -47,7 +47,7 @@ numbers. It compares the screenshots and the sounds:
 |---|--:|--:|--:|--:|--:|
 | `Run`              |  4000 | 294/400 | 0.50% | 8.02% | 3/3     |
 | `pixel_war`        |  6000 | 412/600 | 0.03% | 0.29% | 67/67   |
-| `box_jump`         |  3000 | 280/300 | 0.00% | 0.04% | 54/54   |
+| `box_jump`         |  7600 | 155/380 | 0.02% | 0.51% | 55/55   |
 | `man_penguins`     | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `fill_the_holes`   |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
 | `princess_quest`   |  5000 | 418/500 | 0.11% | 0.98% | 24/24   |
@@ -69,7 +69,6 @@ the same way to reach what the scripts do not (`tst/scripts/<game>-<variant>.sh`
 
 | Variant | What | Equal shots | Worst diff | Sounds |
 |---|---|--:|--:|--:|
-| `box_jump-end` | no cubes: up to the end | 393/400 | 0.02% | 42/42 |
 | `dark_blue-end` | no coins: up to the end | 150/160 | 0.01% | 12/12 |
 | `fill_the_holes-end` | levels that end alone: up to the end | 0/280 | 11.19% | 16/16 |
 | `pixel_war-2` | starts with two shots, and more bonuses, up to three | 158/300 | 0.68% | 39/39 |
@@ -100,10 +99,16 @@ The differences that remain:
   ship moves 1 frame after the key.
   From 2000 points on, the original hangs, as the wait between two bullets gets
   to 0; the port creates one per frame, up to 25 at a time, as lessmilk.com.
+- `box_jump`: as in lessmilk.com, a key that is held jumps again at the ground. In
+  the original, each jump takes a new press, up to 120ms before the ground.
+  The player also lands exactly at the ground, and the final screen says "and died
+  2 times", and not "and died #2'times". The cubes use `cube.png`, and the
+  particles have the size of their image. `tst/scripts/box_jump.sh` changes the
+  original in the same way; its keys clear the 20 levels.
 - Rotated or flipped images that cross the borders of the screen: env-pico now
   clips them after the rotation, while the original shows the wrong part.
-- `Run`, `pixel_war`: the texts have smooth edges, as in a browser; the comparison
-  is without them.
+- `Run`, `pixel_war`, `box_jump`: the texts have smooth edges, as in a browser; the
+  comparison is without them.
 - `Run`, `pixel_war`: the sizes are those of the images, as in lessmilk.com, and
   the other numbers are round, such as the heights of the texts. The scripts put
   them in the original too.
@@ -133,7 +138,6 @@ The ports follow atmos-lessmilk, whose rules differ from the Phaser ones in:
 | `pixel_war`        | shoots while the key is held | one shot per press |
 | `fill_the_holes`   | boxes at 300 px/s | 400 px/s |
 | `princess_quest`   | walks at 300 px/s; platforms at 120 px/s | 281 px/s; 112 px/s |
-| `box_jump`         | jump is only accepted on the ground | also up to 120ms before it |
 | `man_penguins`     | 200 px/s on the ground, 150 px/s in the air | 160 px/s |
 | `dark_blue`        | 250 px/s on the ground, 200 px/s in the air | 300 px/s |
 | `the_three_hearts` | the player slows down as the camera moves | same speed |
