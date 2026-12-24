@@ -10,12 +10,15 @@ How it was measured:
   taken out of it and indented again, so that words say more than lines.
 - Lines do not count comments and empty lines.
 - Words are counted by a single rule for both languages: each name, number, and
-  whole string is one word; comments, punctuation, and operators do not count:
+  string is one word; comments, punctuation, and operators do not count. A string
+  with special characters (`\`, `$`, `{`, and `}`) is one word for each piece
+  between them:
 
 ```
 if (this.cursor.up.isDown)          if this cursor up isDown        5 words
 await :key.dn &[key=:Arrow.Up]      await key dn key Arrow Up       6 words
-"game over\n\nscore: " + score      "game over\n\nscore: " score    2 words
+"score: " + score                   "score: " score                 2 words
+"game over\n\nscore: " + score      "game over" "score: " score     3 words
 await 250ms                         await 250ms                     2 words
 ```
 
@@ -31,8 +34,8 @@ await 250ms                         await 250ms                     2 words
 | score      |  11 |   9 |   37 |   31 | -16% |
 | hint       |  12 |  12 |   51 |   34 | -33% |
 | collisions |   5 |   3 |   30 |    7 | -77% |
-| game over  |  16 |  22 |   65 |   57 | -12% |
-| **whole game** | **149** | **133** | **652** | **507** | **-22%** |
+| game over  |  16 |  22 |   67 |   57 | -15% |
+| **whole game** | **149** | **133** | **654** | **507** | **-22%** |
 
 The whole game also has what is in no part, such as the window and the images.
 
@@ -71,7 +74,7 @@ await :key.dn &[key=:Arrow.Up]
 
 | Excerpt | Lines: js | atm | Words: js | atm | |
 |---|--:|--:|--:|--:|--:|
-| texts of the game over | 6 | 18 | 22 | 46 | +109% |
+| texts of the game over | 6 | 18 | 24 | 46 |  +92% |
 | walls of the player    | 1 |  5 |  5 | 23 | +360% |
 
 They are about data, or about what Phaser gives ready:
