@@ -39,8 +39,8 @@ val task Player () {
         loop on :clock {
             val keys = pico.get.keyboard().keys
             set vel.x = ifs {
-                keys[:Arrow.Left]  => -1.17
-                keys[:Arrow.Right] =>  1.17
+                keys[:Arrow.Left]  => -1.2
+                keys[:Arrow.Right] =>  1.2
                 else => 0
             }
         }
@@ -77,7 +77,7 @@ val task Player () {
             set evolution = 0
             pico.output.sound "media/hit.wav"
             emit @game :hit
-            await Kick(pub.rect, 0.89, 100ms)
+            await Kick(pub.rect, 0.90, 100ms)
         }
     }
 }
@@ -169,21 +169,19 @@ spawn {
         }
     } with {
         ;; the enemies
-        loop {
+        loop on 250ms {
             spawn @enemies Enemy()
-            await 250ms
         }
     } with {
         ;; the bullets, faster as the score grows, up to one per frame
         loop {
-            spawn @bullets Bullet()
             await(math.max(1000 - (score//2), 16) * 1ms)
+            spawn @bullets Bullet()
         }
     } with {
         ;; the bonuses
-        loop {
+        loop on 5s {
             spawn @bonuses Bonus()
-            await 5s
         }
     }
 }

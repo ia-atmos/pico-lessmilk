@@ -46,7 +46,7 @@ numbers. It compares the screenshots and the sounds:
 | Game | Frames | Equal shots | Mean diff | Worst diff | Sounds |
 |---|--:|--:|--:|--:|--:|
 | `Run`              |  4000 | 294/400 | 0.50% | 8.02% | 3/3     |
-| `pixel_war`        |  6000 | 373/600 | 0.04% | 0.38% | 89/89   |
+| `pixel_war`        |  6000 | 410/600 | 0.05% | 6.98% | 84/84   |
 | `box_jump`         |  7600 | 155/380 | 0.02% | 0.51% | 55/55   |
 | `man_penguins`     | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `fill_the_holes`   |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
@@ -71,7 +71,7 @@ the same way to reach what the scripts do not (`tst/scripts/<game>-<variant>.sh`
 |---|---|--:|--:|--:|
 | `dark_blue-end` | no coins: up to the end | 150/160 | 0.01% | 12/12 |
 | `fill_the_holes-end` | levels that end alone: up to the end | 0/280 | 11.19% | 16/16 |
-| `pixel_war-2` | starts with two shots, and more bonuses, up to three | 157/300 | 0.28% | 46/46 |
+| `pixel_war-2` | starts with two shots, and more bonuses, up to three | 173/300 | 0.20% | 47/47 |
 | `princess_quest-heart` | the flight with the hearts | 62/300 | 1.02% | 7/7 |
 | `princess_quest-spike` | the death on a spike | 83/100 | 0.98% | 10/10 |
 
@@ -92,13 +92,16 @@ The differences that remain:
 - `pixel_war`: as in lessmilk.com, what falls comes from out of the screen, the
   final screen waits 800ms before it accepts the key, a hit on the ship does not
   end its shots, an enemy takes only one shot, and the ship always returns to its
-  line. The ship also shoots while the key is held, moves at 350 px/s, and has the
-  kicks of lessmilk.com, the bullets change their image each 250ms, and the first
-  enemy, bullet, and bonus come at once. The original does not:
+  line. The ship also shoots while the key is held, moves at 360 px/s (350 there),
+  has kicks close to those of lessmilk.com, and the bullets change their image each
+  250ms.
+  The original does not:
   `tst/scripts/pixel_war.sh` changes it in the same way. The particles born above
   the screen may fall into it; in the original they end at once.
   With both arrows held, left prevails; the original ignores the second one. The
-  ship moves 1 frame after the key.
+  ship moves 1 frame after the key, which may turn into a hit, or not, during a
+  kick; the script has a seed with no such case. The final screen comes 1 frame
+  later: the 6.98% are from a screenshot in that frame.
   From 2000 points on, the original hangs, as the wait between two bullets gets
   to 0; the port creates one per frame, up to 25 at a time, as lessmilk.com.
 - `box_jump`: as in lessmilk.com, a key that is held jumps again at the ground. In

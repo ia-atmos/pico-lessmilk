@@ -1,14 +1,14 @@
 ROCKS=0.7
 MS=5            # the time of the bullets is a multiple of 5ms
 FRAMES=6000
-SEED=4          # with 1 and 2, a contact by a single frame splits the two matches
+SEED=2          # no contact differs by a single frame, which would split the matches
 # up to start; then moves and shoots at random
 # changes the original as the port, after lessmilk.com: a hit on the ship does not
 # end its shots; an enemy takes only one shot; the ship moves between two fixed
 # lines; what falls comes from out of the screen; and the final screen waits before
-# it accepts the key; the ship shoots while the key is held; the first enemy, bullet,
-# and bonus come at once; and the kicks, the speed of the ship, and the images of
-# the bullets are those of lessmilk.com
+# it accepts the key; the ship shoots while the key is held; and the
+# kicks, the speed of the ship, and the images of the bullets are those of
+# lessmilk.com
 # the line of the ship, the turn of the bonus, and the heights of the texts are the
 # same too
 # the sizes are those of the images in both, as `pico.get.image` gives them
@@ -36,17 +36,14 @@ s/set ship.y = ship.y - .*/set now = now + (us\/1000)\n\t\t\tset ship.y = src + 
 }
 s/y *= 0, w = w\([cbe]\), h = h/y = -(h\1\/2), w = w\1, h = h/
 /^task Player/,/^}/{
-s/val speed = 1$/val speed = 1.17/
+s/val speed = 1$/val speed = 1.2/
 s/await :key.dn \[key=:Up\]/await :clock until HELD/
 s/(rect_player, 0.04, 200)/(rect_player, 0.01, 0)/
-s/(rect_player, 0.04, 100)/(rect_player, 0.04, 200)/
+s/(rect_player, 0.04, 100)/(rect_player, 0.05, 200)/
 s/(rect_player, 0.01, 0)/(rect_player, 0.01, 100)/
 s/await 100ms ;;cooldown/await 200ms/
 }
 s/loop on 200ms/loop on 250ms/
-s/^\t\tloop on 250ms {$/\t\tspawn @enemies1 Enemy()\n&/
-s/^\t\tloop on (bullet_timer/\t\tspawn @enemies2 Bullet()\n&/
-s/^\t\tloop on 5s/\t\tspawn @bonuses Bonus()\n&/
 s/^math.randomseed()/&\nvar HELD = false/
 s/^await Intro()/spawn {\n\tloop {\n\t\tawait :key.dn [key=:Up]\n\t\tset HELD = true\n\t\tawait :key.up [key=:Up]\n\t\tset HELD = false\n\t}\n}\n&/
 /^task Over/,/^}/s/await :key.dn/await 800ms\n\t\t&/'
