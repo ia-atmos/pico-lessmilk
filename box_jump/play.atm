@@ -73,16 +73,16 @@ pin label = spawn kit.Text <- [
     rect = &['%', x=0.15, y=0.825, h=0.1],
 ]
 
-loop i, level in LEVELS {
+loop i, level in MAP.levels {
     pin cubes = tasks(20)
     loop j, k in level {
         if k != 0 {
-            spawn @cubes Cube(j, KINDS[k])
+            spawn @cubes Cube(j, MAP.kinds[k])
         }
     }
 
     spawn kit.Text <- [
-        text = to.stringf("%d/%d", i+1, #LEVELS),
+        text = to.stringf("%d/%d", i+1, #MAP.levels),
         rect = &['%', x=0.85, y=0.825, h=0.1],
     ]
     pin hint = tasks(1)
