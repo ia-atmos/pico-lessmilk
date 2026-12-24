@@ -7,35 +7,44 @@ Phaser 1.1.3.
 How it was measured:
 
 - The original is only available minified, together with Phaser: the game was
-  taken out of it and indented again, so that tokens say more than lines.
-- Lines do not count comments and empty lines. Tokens do not count comments nor
-  the `;` of JavaScript. `:key.dn` and `500ms` are one token each.
-- Not counted: Phaser, on one side, and `kit.atm`, on the other (93 lines, 549
-  tokens).
+  taken out of it and indented again, so that words say more than lines.
+- Lines do not count comments and empty lines.
+- Words are counted by a single rule for both languages: each name, number, and
+  whole string is one word; comments, punctuation, and operators do not count:
+
+```
+if (this.cursor.up.isDown)          if this cursor up isDown        5 words
+await :key.dn &[key=:Arrow.Up]      await key dn key Arrow Up       6 words
+"game over\n\nscore: " + score      "game over\n\nscore: " score    2 words
+await 250ms                         await 250ms                     2 words
+```
+
+- Not counted: Phaser, on one side, and `kit.atm`, on the other (93 lines, 274
+  words).
 
 ## Size
 
-| Part | Lines: js | atm | Tokens: js | atm |
-|---|--:|--:|--:|--:|
-| player     |  22 |  29 |  291 |  278 |
-| enemies    |  44 |  20 |  394 |  327 |
-| score      |  11 |   9 |   73 |   59 |
-| hint       |  12 |  10 |  111 |   65 |
-| collisions |   5 |   3 |   62 |   19 |
-| game over  |  16 |  22 |  142 |  135 |
-| **whole game** | **149** | **134** (-10%) | **1365** | **1105** (-19%) |
+| Part | Lines: js | atm | Words: js | atm | |
+|---|--:|--:|--:|--:|--:|
+| player     |  22 |  28 |  141 |  135 |  -4% |
+| enemies    |  44 |  20 |  193 |  143 | -26% |
+| score      |  11 |   9 |   37 |   31 | -16% |
+| hint       |  12 |  12 |   51 |   34 | -33% |
+| collisions |   5 |   3 |   30 |    7 | -77% |
+| game over  |  16 |  22 |   65 |   57 | -12% |
+| **whole game** | **149** | **133** | **652** | **507** | **-22%** |
 
 The whole game also has what is in no part, such as the window and the images.
 
 ### Where Atmos is shorter
 
-| Excerpt | Lines: js | atm | Tokens: js | atm | |
+| Excerpt | Lines: js | atm | Words: js | atm | |
 |---|--:|--:|--:|--:|--:|
-| change of screens         |  9 | 4 |  90 | 15 | -83% |
-| wait in the game over     |  3 | 2 |  56 | 10 | -82% |
-| pool and birth of enemies |  8 | 3 |  94 | 29 | -69% |
-| hint that fades           |  7 | 2 |  62 | 24 | -61% |
-| from arrows to speed      | 15 | 8 | 169 | 94 | -44% |
+| change of screens         |  9 | 4 | 42 |  8 | -81% |
+| wait in the game over     |  3 | 2 | 28 |  8 | -71% |
+| pool and birth of enemies |  8 | 3 | 47 | 16 | -66% |
+| hint that fades           |  7 | 2 | 28 | 13 | -54% |
+| from arrows to speed      | 15 | 8 | 84 | 48 | -43% |
 
 They are all about time, sequence, and lifetime. In the wait of the game over,
 Phaser needs two functions, and a variable between them:
@@ -60,17 +69,15 @@ await :key.dn &[key=:Arrow.Up]
 
 ### Where Atmos is longer
 
-| Excerpt | Lines: js | atm | Tokens: js | atm | |
+| Excerpt | Lines: js | atm | Words: js | atm | |
 |---|--:|--:|--:|--:|--:|
-| texts of the game over | 6  | 18 |  46 | 119 | +159% |
-| walls of the player    | 1  | 5  |   9 |  55 | +511% |
-| sides of the enemies   | 22 | 8  | 158 | 180 | +14%  |
+| texts of the game over | 6 | 18 | 22 | 46 | +109% |
+| walls of the player    | 1 |  5 |  5 | 23 | +360% |
 
-They are all about data, or about what Phaser gives ready:
+They are about data, or about what Phaser gives ready:
 
 - texts: a single string with `\n`, against four tables, each with its `rect`
 - walls: `collideWorldBounds = true`, against the limits of each axis (`lim`)
-- sides: `x = rand(w)`, against two pairs `[x=..., y=math.random()]` per side
 
 ## Control variables
 
