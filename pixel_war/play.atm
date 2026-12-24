@@ -12,43 +12,46 @@ var lives = 3
 spawn kit.Collisions([[player]], [enemies, bullets, bonuses])
 spawn kit.Collisions([enemies], [shots])
 
-par :any {
-    ;; the score
-    pin label = spawn kit.Text <- [
-        text = "0",
-        rect = &['%', x=0.1, y=0.05, h=0.07],
-    ]
-    loop _, n on :score {
-        set score += n
-        emit @label :text, to.string(score)
-    }
-} with {
-    ;; the lives, which end the match
-    pin label = spawn kit.Text <- [
-        text = to.string(lives),
-        rect = &['%', x=0.9, y=0.05, h=0.07],
-    ]
-    loop on :hit {
-        set lives -= 1
-        emit @label :text, to.string(lives)
-        until lives == 0
-    }
-} with {
-    ;; the enemies
-    loop on 250ms {
-        spawn @enemies Enemy(booms)
-    }
-} with {
-    ;; the bullets, faster as the score grows, up to one per frame
-    loop {
-        await(math.max(1000 - (score//2), 16) * 1ms)
-        spawn @bullets Bullet()
-    }
-} with {
-    ;; the bonuses
-    loop on 5s {
-        spawn @bonuses Bonus()
+spawn {
+    par {
+        ;; the score
+        pin label = spawn kit.Text <- [
+            text = "0",
+            rect = &['%', x=0.1, y=0.05, h=0.07],
+        ]
+        loop _, n on :score {
+            set score += n
+            emit @label :text, to.string(score)
+        }
+    } with {
+        ;; the lives
+        pin label = spawn kit.Text <- [
+            text = to.string(lives),
+            rect = &['%', x=0.9, y=0.05, h=0.07],
+        ]
+        loop on :hit {
+            set lives -= 1
+            emit @label :text, to.string(lives)
+        }
+    } with {
+        ;; the enemies
+        loop on 250ms {
+            spawn @enemies Enemy(booms)
+        }
+    } with {
+        ;; the bullets, faster as the score grows, up to one per frame
+        loop {
+            await(math.max(1000 - (score//2), 16) * 1ms)
+            spawn @bullets Bullet()
+        }
+    } with {
+        ;; the bonuses
+        loop on 5s {
+            spawn @bonuses Bonus()
+        }
     }
 }
+await :hit until lives == 0
+
 pico.output.sound "media/dead.wav"
 score
