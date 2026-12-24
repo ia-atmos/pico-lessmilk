@@ -9,11 +9,6 @@ val game  = pub
 var score = 0
 var lives = 3
 
-val task Kick (rect, dur) {
-    await kit.Tween(rect, &[y=0.90], dur)
-    await kit.Tween(rect, &[y=0.85], dur)
-}
-
 val task Shot :Shot (x, y) {
     set pub.rect = pico.get.image(sprites.fire, '%') ++ [x=x, y=y]
     spawn kit.Sprite(pub, sprites.fire)
@@ -33,6 +28,11 @@ val task Player () {
 
     spawn kit.Sprite(pub, sprites.player)
     spawn kit.Move(pub.rect, vel, lim)
+
+    val task Kick (rect, dur) {
+        await kit.Tween(rect, &[y=0.90], dur)
+        await kit.Tween(rect, &[y=0.85], dur)
+    }
 
     par {
         ;; as in Phaser: at each frame, the first arrow held gives the side
@@ -146,7 +146,7 @@ pin player = spawn Player()
 spawn kit.Collisions([[player]], [enemies, bullets, bonuses])
 spawn kit.Collisions([enemies], [shots])
 
-spawn {
+watching :hit until lives == 0 {
     par {
         ;; the score
         pin label = spawn kit.Text <- [
@@ -185,7 +185,6 @@ spawn {
         }
     }
 }
-await :hit until lives == 0
 
 pico.output.sound "media/dead.wav"
 score

@@ -15,8 +15,7 @@ val task Player () {
     spawn kit.Animate(step, &[0, 1], 100ms)
     spawn kit.Move(pub.rect, vel, lim)
 
-    ;; as in Phaser: at each frame, the first arrow held gives the side
-    spawn {
+    watching :collided {
         loop on :clock {
             val keys = pico.get.keyboard().keys
             set vel.x, vel.y = (0, 0)
@@ -31,8 +30,6 @@ val task Player () {
             }
         }
     }
-
-    await :collided
 }
 
 val task Enemy (sprite, src, dst) {
