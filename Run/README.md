@@ -23,7 +23,7 @@ How it was measured:
 | hint       |  12 |  10 |  111 |   65 |
 | collisions |   5 |   3 |   62 |   19 |
 | game over  |  16 |  22 |  142 |  135 |
-| **whole game** | **149** | **133** (-11%) | **1365** | **1105** (-19%) |
+| **whole game** | **149** | **134** (-10%) | **1365** | **1105** (-19%) |
 
 The whole game also has what is in no part, such as the window and the images.
 
