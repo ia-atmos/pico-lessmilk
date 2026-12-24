@@ -85,9 +85,8 @@ loop i, level in MAP.levels {
         text = to.stringf("%d/%d", i+1, #MAP.levels),
         rect = &['%', x=0.85, y=0.825, h=0.1],
     ]
-    pin hint = tasks(1)
-    if i == 0 {
-        spawn @hint kit.Text <- [
+    pin hint = if i == 0 {
+        spawn kit.Text <- [
             text = "press space to jump",
             rect = &['%', x=0.5, y=0.825, h=0.1],
         ]
