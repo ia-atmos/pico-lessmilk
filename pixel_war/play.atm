@@ -146,7 +146,7 @@ pin player = spawn Player()
 spawn kit.Collisions([[player]], [enemies, bullets, bonuses])
 spawn kit.Collisions([enemies], [shots])
 
-watching :hit until lives == 0 {
+spawn {
     par {
         ;; the score
         pin label = spawn kit.Text <- [
@@ -185,6 +185,9 @@ watching :hit until lives == 0 {
         }
     }
 }
+
+;; must be after internal :hit reaction
+await :hit until (lives == 0)
 
 pico.output.sound "media/dead.wav"
 score
