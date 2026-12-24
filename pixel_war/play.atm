@@ -5,6 +5,7 @@ pin enemies = tasks(25)
 pin bullets = tasks(25)
 pin booms   = tasks()
 
+val game  = pub
 var score = 0
 var lives = 3
 
@@ -80,7 +81,7 @@ val task Player () {
     loop on :collided until \(_, obj) { !(obj ?? :Bonus) } {
         set evolution = 0
         pico.output.sound "media/hit.wav"
-        emit @:global :hit
+        emit @game :hit
         await Kick(pub.rect, 50ms)
     }
 }
@@ -102,7 +103,7 @@ val task Enemy () {
                 dur   = 300ms,
             ])
             pico.output.sound "media/exp.wav"
-            emit @:global :score, 10
+            emit @game :score, 10
         }
     } with {
         await kit.Out(pub.rect)
@@ -138,7 +139,7 @@ val task Bonus :Bonus () {
     par :any {
         await :collided
         pico.output.sound "media/bonus.wav"
-        emit @:global :score, 100
+        emit @game :score, 100
     } with {
         await kit.Out(pub.rect)
     }
