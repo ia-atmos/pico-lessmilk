@@ -1,5 +1,7 @@
 import math, to
 
+val kit = import "kit.atm"
+
 pico.open &[
     title = "Box Jump (Atmos)",
     dim   = ['!', w=600, h=200],
@@ -9,12 +11,17 @@ math.randomseed()
 pico.set.effect &[color=[r=155, g=89, b=182]]
 pico.set.pencil &[
     color = :white,
-    text  = [font="media/Arial.ttf"],
+    text  = [font="media/Arial.ttf", smooth=true],
 ]
 
-val FLOOR = 0.65
-val CUBE  = &[w=0.033, h=0.1]
+pin sprites = [
+    player = pico.layer.image &[path="media/player.png"],
+    cube   = pico.layer.image &[path="media/cube.png"],
+    line   = pico.layer.image &[path="media/line.png"],
+    pixel  = pico.layer.image &[path="media/pixel.png"],
+]
 
+;; the cubes of each level, as indexes in KINDS (0: none)
 pin LEVELS = &[
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0],
@@ -38,228 +45,34 @@ pin LEVELS = &[
     [0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 2, 0, 0],
 ]
 
-;; the cubes of the levels: the height, in cubes, and the vertical offset
 pin KINDS = &[
-    .[1] = [mult=0.3, dy=0],
-    .[2] = [mult=1.0, dy=0],
-    .[3] = [mult=1.5, dy=0],
-    .[4] = [mult=1.8, dy=0],
-    .[5] = [mult=0.5, dy=-0.11],
+    nil,
+    [mult=0.3, y=0.65],
+    [mult=1.0, y=0.65],
+    [mult=1.5, y=0.65],
+    [mult=1.8, y=0.65],
+    [mult=0.5, y=0.54],     ;; in the air
 ]
 
-task HitAnimation (x0, y0, lifespan, quantity) {
-    pin party = tasks(quantity)
-    loop in quantity {
-        val ang   = math.random() * 2 * math.pi
-        val speed = 0.1 + (math.random() * 0.6)
-        spawn @party Particle(x0, y0, speed * math.cos(ang), speed * math.sin(ang), lifespan)
-    }
-    await :all party
-}
-
-pin pixel = pico.layer.image &[path="media/pixel.png"]
-task Particle (x0, y0, vx, vy, lifespan) {
-    pin rect = ['%', x=x0, y=y0, w=0.015, h=0.05]
-
-    watching(lifespan * 1ms) {
-        par :any {
-            loop us on :clock {
-                val dt = us / 1s
-                set rect.x += vx * dt
-                set rect.y += vy * dt
-                until rect.x < 0 || rect.x > 1 || rect.y < 0 || rect.y > 1
-            }
-        } with {
-            val angle = (math.atan2(vy, vx) * 180) / math.pi
-            loop on :draw {
-                pico.set.layer(pixel)
-                pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
-                pico.set.layer(pico.layer.world)
-                pico.output.draw.layer(pixel, rect)
-            }
-        }
-    }
-}
-
-pin box = pico.layer.image &[path="media/player.png"]
-task Player () {
-    val X0     = 0.1
-    val Y0     = FLOOR - (CUBE.h/2) - 0.15
-    val GROUND = FLOOR - (CUBE.h/2)
-
-    set pub.rect = ['%', x=X0, y=Y0, w=CUBE.w, h=CUBE.h]
-    var vy    = 0
-    var angle = 0
-
-    par {
-        await <:key.dn &[key=:Space] || :mouse.button.dn>
-        loop {
-            watching :reset {
-                loop us on :clock {
-                    val dt = us / 1s
-                    set pub.rect.x += 0.28 * dt
-                    if pub.rect.y < GROUND {
-                        set angle += (180 / 0.7) * dt   ;; half a turn in each jump
-                    }
-                }
-            }
-            set pub.rect.x = X0
-            set pub.rect.y = Y0
-            set vy    = 0
-            set angle = 0
-            await :ground
-        }
-    } with {
-        loop us on :clock {
-            val dt = us / 1s
-            val air = pub.rect.y < GROUND
-            if air {
-                set vy += 3.5 * dt
-            }
-            set pub.rect.y += vy * dt
-            if pub.rect.y >= GROUND+0.01 {  ;; 0.01: a jump leaves from GROUND
-                set pub.rect.y = GROUND
-                set vy    = 0
-                set angle = 0
-            }
-            if air && pub.rect.y >= GROUND {
-                emit :ground
-            }
-        }
-    } with {
-        loop {
-            await <:key.dn &[key=:Space] || :mouse.button.dn>
-            watching 120ms {                ;; pressed a bit before the ground
-                if pub.rect.y < GROUND {
-                    await :ground
-                }
-                set vy = -1.225
-                pico.output.sound "media/jump.wav"
-            }
-        }
-    } with {
-        loop on :draw {
-            pico.set.layer(box)
-            pico.set.effect <- [rotate=[angle=angle//1, anchor=:C]]
-            pico.set.layer(pico.layer.world)
-            pico.output.draw.layer(box, pub.rect)
-        }
-    }
-}
-
-task Cube (x0, y0, mult) {
-    set pub.rect = ['%', x=x0, y=y0, w=CUBE.w, h=0.01, anchor=:S]
-
-    par {
-        val h = CUBE.h * mult
-        val t = 300 * mult
-        watching(t * 1ms) {
-            loop us on :clock {
-                set pub.rect.h += (h / t) * (us / 1ms)
-            }
-        }
-        set pub.rect.h = h
-    } with {
-        loop on :draw {
-            pico.output.draw.image("media/player.png", pub.rect)
-        }
-    }
-}
-
-task Play () {
-    pin player = spawn Player()
-    pin boom   = tasks()
-    var deaths = 0
-
-    spawn {
-        watching :level {
-            loop on :draw {
-                pico.output.draw.text("press space to jump") <--
-                    &['%', x=0.5, y=0.825, w=0.3, h=0.1]
-            }
-        }
-    }
-    spawn {
-        await <:key.dn &[key=:Space] || :mouse.button.dn>
-        pico.output.sound "media/music.wav"
-    }
-    spawn {
-        loop on :draw {
-            pico.output.draw.image("media/line.png") <--
-                &['%', x=0.5, y=FLOOR]
-        }
-    }
-
-    loop i, level in LEVELS {
-        if i > 0 {
-            emit :level
-        }
-
-        pin cubes = tasks(20)
-        loop j, k in level {
-            if k != 0 {
-                val kind = KINDS[k]
-                spawn @cubes Cube(0.16 + ((j+1) * CUBE.w), FLOOR + kind.dy, kind.mult)
-            }
-        }
-
-        par :any {
-            pin txt = pico.layer.text <- [
-                dim  = ['!', h=20],
-                text = to.stringf("%d/%d", i+1, #LEVELS),
-            ]
-            loop on :draw {
-                pico.output.draw.layer(txt) <--
-                    &['%', x=0.85, y=0.825]
-            }
-        } with {
-            loop {
-                pin txt = pico.layer.text <- [
-                    dim  = ['!', h=20],
-                    text = to.string(deaths),
-                ]
-                watching :death {
-                    loop on :draw {
-                        pico.output.draw.layer(txt) <--
-                            &['%', x=0.15, y=0.825]
-                    }
-                }
-            }
-        } with {
-            loop on :clock {
-                loop c in cubes {
-                    if pico.vs.rect.rect(c.rect, player.rect) {
-                        pico.output.sound "media/hit.wav"
-                        set deaths += 1
-                        spawn @boom HitAnimation(player.rect.x, player.rect.y, 250, 8)
-                        emit @player :reset
-                        emit :death
-                        break
-                    }
-                }
-            }
-        } with {
-            await :clock until player.rect.x >= 0.95
-            emit @player :reset
-        }
-    }
-    deaths
-}
-
 task End (deaths) {
-    pin txt = pico.layer.text <- [
-        dim  = ['!', h=25],
-        text = to.stringf("and died #%d'times", deaths),
+    spawn kit.Texts <- [
+        &[
+            text = "you finished the game! :-D",
+            rect = ['%', x=0.5, y=0.3, h=0.175],
+        ],
+        [
+            text = to.stringf("and died %d times", deaths),
+            rect = &['%', x=0.5, y=0.5, h=0.125],
+        ],
+        &[
+            text = "can you do better?",
+            rect = ['%', x=0.5, y=0.6, h=0.125],
+        ],
     ]
-    loop on :draw {
-        pico.output.draw.text("you finished the game! :-D") <--
-            &['%', x=0.5, y=0.3, h=0.175]
-        pico.output.draw.layer(txt) <--
-            &['%', x=0.5, y=0.5]
-        pico.output.draw.text("can you do better?") <--
-            &['%', x=0.5, y=0.6, h=0.125]
-    }
+    await(false)
 }
 
-val total = await Play()
-await End(total)
+val Play = import task "play.atm"
+
+val n = await Play()
+await End(n)

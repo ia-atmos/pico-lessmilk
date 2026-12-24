@@ -1,0 +1,189 @@
+import iter, math
+
+;;;
+;; Sprite: draws a layer at a rectangle.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to draw, read at each frame
+;;       * `rect`: where to draw
+;;       * `angle`: rotation around the center, in degrees (default: none)
+;;    * `layer`: the layer to draw
+;;;
+task Sprite (obj, layer) {
+    loop on :draw {
+        if obj.angle {
+            pico.set.layer(layer)
+            pico.set.effect <- [rotate=[angle=obj.angle//1, anchor=:C]]
+            pico.set.layer(pico.layer.world)
+        }
+        pico.output.draw.layer(layer, obj.rect)
+    }
+}
+
+;;;
+;; Text: draws a text.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the text to draw
+;;       * `text`: the string
+;;       * `rect`: `x`,`y` are the center, and `h` is the height of the font
+;;    * `:text, str`: event that changes the text to `str`
+;;;
+task Text (obj) {
+    loop {
+        pin layer = pico.layer.text <- [
+            dim  = ['%', h=obj.rect.h],
+            text = obj.text,
+        ]
+        spawn {
+            loop on :draw {
+                pico.output.draw.layer(layer)
+                    <-- ['%', x=obj.rect.x, y=obj.rect.y]
+            }
+        }
+        val _, text = await :text
+        set obj.text = text
+    }
+}
+
+;;;
+;; Texts: draws many texts.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `objs`: list of objects, each as in `Text`
+;;;
+task Texts (objs) {
+    pin texts = tasks()
+    loop _, obj in objs {
+        spawn @texts Text(obj)
+    }
+    await(false)
+}
+
+;;;
+;; Tween: changes fields of an object up to given values, at a constant rate.
+;; * Returns:
+;;    * `nil`: terminates after `dur`
+;; * Receives:
+;;    * `obj`: the object to change
+;;    * `dst`: the final values, only of the fields to change
+;;    * `dur`: the duration
+;;;
+task Tween (obj, dst, dur) {
+    pin src = [] <++ obj
+    watching dur {
+        var now = 0
+        loop us on :clock {
+            set now += us
+            loop k, v in dst {
+                set obj[k] = src[k] + (((v - src[k]) * now) / dur)
+            }
+        }
+    }
+    set obj ++= dst
+}
+
+;;;
+;; Move: changes fields of an object at a constant speed.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to change
+;;    * `vel`: the change per second, only of the fields to change
+;;    * `lim`: `[min, max]` of each field in `vel` (default: no limits)
+;;;
+task Move (obj, vel, lim) {
+    loop us on :clock {
+        loop k, v in vel {
+            set obj[k] += (v * us) / 1s
+            if lim {
+                set obj[k] = obj[k] -> math.clamp(lim[k][0], lim[k][1])
+            }
+        }
+    }
+}
+
+;;;
+;; Particles: an explosion to all directions.
+;; * Returns:
+;;    * `nil`: terminates with its last particle
+;; * Receives:
+;;    * `rect`: `x`,`y` are the center of the explosion, read only at the start
+;;    * `layer`: the layer of the particles, which gives their size
+;;    * `cfg`: the configuration
+;;       * `n`: number of particles
+;;       * `speed`: `[min, max]` of the random speeds, in screens per second
+;;       * `dur`: the duration of each particle
+;;;
+task Particles (rect, layer, cfg) {
+    pin parts = tasks(cfg.n)
+    loop in cfg.n {
+        val ang = math.random() * 2 * math.pi
+        val min, max = (cfg.speed[0], cfg.speed[1])
+        val speed = min + (math.random() * (max - min))
+        spawn @parts Particle(rect, layer, cfg, ang, speed)
+    }
+    await :all parts
+}
+
+;;;
+;; Particle: one of the `Particles`, in a straight line, rotated to where it goes.
+;; * Returns:
+;;    * `number`: after `cfg.dur`, returns the time past it (`late`)
+;; * Receives:
+;;    * `src`, `layer`, `cfg`: as `rect`, `layer`, and `cfg` in `Particles`
+;;    * `ang`: direction, in radians
+;;    * `speed`: speed, in screens per second
+;;;
+task Particle (src, layer, cfg, ang, speed) {
+    pin obj = [
+        rect  = pico.get.image(layer, '%') ++ [x=src.x, y=src.y],
+        angle = (ang * 180) / math.pi,
+    ]
+    spawn Sprite(obj, layer)
+    spawn Move(obj.rect, [x=speed*math.cos(ang), y=speed*math.sin(ang)])
+    await(cfg.dur)
+}
+
+;;;
+;; Collisions: detects the overlaps between two sides.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `as`, `bs`: the sides, each a list of groups
+;;       * a group is a pool, or a list of tasks
+;;       * each task has a `rect`
+;;    * a task in both sides does not collide with itself
+;; * Emits:
+;;    * `:collided, other`: at both tasks, with the other one
+;;;
+task Collisions (as, bs) {
+    loop on :clock {
+        loop _, ga in as {
+            loop _, gb in bs {
+                loop a in iter.v(ga) {
+                    loop b in iter.v(gb) {
+                        if (a != b) && pico.vs.rect.rect(a.rect, b.rect) {
+                            emit @a :collided, b
+                            emit @b :collided, a
+                        }
+                        until a ?? ::done::     ;; it does not collide any more
+                    }
+                }
+            }
+        }
+    }
+}
+
+[
+    Sprite     = Sprite,
+    Text       = Text,
+    Texts      = Texts,
+    Tween      = Tween,
+    Move       = Move,
+    Particles  = Particles,
+    Collisions = Collisions,
+]

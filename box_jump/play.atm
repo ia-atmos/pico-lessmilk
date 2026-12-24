@@ -1,0 +1,106 @@
+pin booms  = tasks()
+var deaths = 0
+
+;; as in Phaser: a key that is held jumps again at the ground
+val func jumping () {
+    pico.get.keyboard().keys[:Space] || pico.get.mouse('%').left
+}
+
+;; ends at the end of the screen (`true`), or at a cube (`false`)
+val task Player (first) {
+    set pub.rect = pico.get.image(sprites.player, '%') ++ [x=0.1, y=0.45]
+    set pub.angle = 0
+    val ground = 0.65 - (pub.rect.h/2)
+    pin vel = [x=0, y=0]
+
+    spawn kit.Sprite(pub, sprites.player)
+    spawn kit.Move(pub.rect, vel, [x=[0, 1], y=[0, ground]])
+    spawn kit.Move(vel, &[y=3.5])   ;; the gravity
+
+    spawn {
+        ::falling::
+        await :clock until pub.rect.y >= ground
+
+        if first {
+            ::waiting::
+            await :clock until jumping()
+            pico.output.sound "media/music.wav"
+        }
+
+        set vel.x = 0.28
+        loop {
+            ::ground::
+            await :clock until jumping()
+
+            ::jumping::
+            set vel.y = -1.225
+            pico.output.sound "media/jump.wav"
+            watching :clock until pub.rect.y >= ground {
+                await kit.Move(pub, &[angle=257])   ;; half a turn in each jump
+            }
+            set pub.angle = 0
+        }
+    }
+
+    par :any {
+        await :clock until pub.rect.x >= 0.95
+        true
+    } with {
+        await :collided
+        val x, y = (pub.rect.x, pub.rect.y)     ;; the explosion outlives the player
+        spawn @booms kit.Particles([x=x, y=y], sprites.pixel, &[
+            n     = 8,
+            speed = [0.1, 0.7],
+            dur   = 250ms,
+        ])
+        pico.output.sound "media/hit.wav"
+        false
+    }
+}
+
+val task Cube (j, kind) {
+    val w, h = (0.033, 0.1)
+    set pub.rect = ['%', x=0.193+(j*w), y=kind.y, w=w, h=0.01, anchor=:S]
+    spawn kit.Sprite(pub, sprites.cube)
+    await kit.Tween(pub.rect, [h=h*kind.mult], (300 * kind.mult) * 1ms)
+    await(false)
+}
+
+spawn kit.Sprite(&[rect=['%', x=0.5, y=0.65]], sprites.line)
+
+pin label = spawn kit.Text <- [
+    text = "0",
+    rect = &['%', x=0.15, y=0.825, h=0.1],
+]
+
+loop i, level in LEVELS {
+    pin cubes = tasks(20)
+    loop j, k in level {
+        if k != 0 {
+            spawn @cubes Cube(j, KINDS[k])
+        }
+    }
+
+    spawn kit.Text <- [
+        text = to.stringf("%d/%d", i+1, #LEVELS),
+        rect = &['%', x=0.85, y=0.825, h=0.1],
+    ]
+    pin hint = tasks(1)
+    if i == 0 {
+        spawn @hint kit.Text <- [
+            text = "press space to jump",
+            rect = &['%', x=0.5, y=0.825, h=0.1],
+        ]
+    }
+
+    loop {
+        pin player = spawn Player((i == 0) && (deaths == 0))
+        spawn kit.Collisions([[player]], [cubes])
+        val passed = await player
+        until passed
+
+        set deaths += 1
+        emit @label :text, to.string(deaths)
+    }
+}
+deaths
