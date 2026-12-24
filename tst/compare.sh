@@ -47,7 +47,7 @@ one () {
     ln -s "$ROOT/$g/media" "$d/src/$g/media"
     ln -s "$ROOT/lib" "$d/src/lib"
     sed -i "s/math\.randomseed()/math.randomseed($SEED)/" "$d/src/$g/main.atm"
-    [ -n "$SED_NEW" ] && sed -i "$SED_NEW" "$d/src/$g/main.atm"
+    [ -n "$SED_NEW" ] && sed -i "$SED_NEW" "$d/src/$g/"*.atm
     (
         cd "$d/src/$g" || exit
         "$ATMOS" --env="$(dirname "$ATMOS")/../env-pico/" --emit=exe:./x main &&
