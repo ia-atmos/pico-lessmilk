@@ -23,7 +23,8 @@ The games were originally created by Thomas Palef, in Phaser, for
 
 Each game is a single `main.atm`, plus the maps in some of them, but in
 `Run`, `War`, `Jump`, `Rabbits`, and `City` the match, with its tasks, is in
-`play.atm`, which `main.atm` imports as a task.
+`play.atm`, which `main.atm` imports as a task. In `City`, so is the final screen
+(`end.atm`).
 `lib/` has the auxiliary modules `motion`, `tween`, and `easing`, and those
 five games have their own, `kit`, with tasks analogous to those of Phaser.
 

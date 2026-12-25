@@ -1,5 +1,3 @@
-import to
-
 val kit = import "kit.atm"
 
 pico.open &[
@@ -25,51 +23,8 @@ pin sprites = [
 
 val CITY = &['%', x=0.5, y=0.89, w=0.8, h=0.096, anchor=:S]
 
-task End (score) {
-    pin city = [rect=CITY, frame=0]
-    pin explosion = [
-        rect  = ['%', x=0.5, y=0.89, w=0.24, h=0.1128, anchor=:S],
-        alpha = 255,
-    ]
-    pin text = [
-        text  = to.stringf("the city is gone. you saved %d lives", score),
-        rect  = &['%', x=0.5, y=0.22, h=0.036],
-        alpha = 0,
-    ]
-    pin restart = [
-        rect  = &['%', x=0.5, y=0.4, w=0.3, h=0.08],
-        alpha = 0,
-    ]
-    pin scene = ['!', x=0, y=0, w=500, h=500, anchor=:NW]
-
-    spawn kit.Sprite(restart, sprites.restart)
-    spawn kit.Sprite(explosion, sprites.explosion)
-    spawn kit.Sprite(city, sprites.city)
-    spawn kit.Text(text)
-    spawn {
-        loop on :clock {
-            pico.set.scene([source=scene])
-        }
-    }
-
-    ;; the explosion grows, while the screen shakes
-    spawn kit.Tween(explosion.rect, &[w=0.8, h=0.376], 500ms)
-    loop _, y in &[15, 15, 7.5] {
-        await kit.Tween(scene, [y=y], 50ms)
-        await kit.Tween(scene, [y=-y], 100ms)
-        await kit.Tween(scene, &[y=0], 50ms)
-    }
-    set city.frame = 1
-
-    await 900ms
-    spawn kit.Tween(explosion, &[alpha=0], 2s)
-    spawn kit.Tween(text, &[alpha=255], 1s)
-    await 1s
-    spawn kit.Tween(restart, &[alpha=255], 1s)
-    await :mouse.button.dn until pico.vs.pos.rect(pico.layer.window, it, nil, restart.rect)
-}
-
 val Play = import task "play.atm"
+val End  = import task "end.atm"
 
 loop {
     val score = await Play()
