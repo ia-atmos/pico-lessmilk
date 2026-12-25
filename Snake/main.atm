@@ -94,7 +94,7 @@ task Menu () {
     }
 }
 
-task End (score, best) {
+task Over (score, best) {
     colors(:white, :black)
     pin press = pico.layer.text &[
         dim  = ['!', h=25],
@@ -298,5 +298,5 @@ var record = 0
 loop {
     val total = await Play()
     set record = math.max(record, total)
-    await End(total, record)
+    await Over(total, record)
 }

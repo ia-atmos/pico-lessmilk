@@ -331,7 +331,7 @@ task Game () {
     score
 }
 
-task End (score, best) {
+task Over (score, best) {
     pin restart = pico.layer.text &[
         dim  = ['!', h=20],
         text = "click anywhere to restart",
@@ -376,5 +376,5 @@ var record = 0
 loop {
     val total = await Game()
     set record = math.max(record, total)
-    await End(total, record)
+    await Over(total, record)
 }

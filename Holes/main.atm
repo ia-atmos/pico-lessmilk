@@ -168,7 +168,7 @@ task Intro () {
     }
 }
 
-task End () {
+task Over () {
     pin rect  = ['%', x=0.5, y=0.45, w=0.5, h=0.1]
     pin score = pico.layer.text <- [
         dim  = ['!', h=20],
@@ -287,4 +287,4 @@ loop {
     }
     until level == #LEVELS
 }
-await End()
+await Over()

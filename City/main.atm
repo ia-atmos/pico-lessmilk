@@ -24,9 +24,9 @@ pin sprites = [
 val CITY = &['%', x=0.5, y=0.89, w=0.8, h=0.096, anchor=:S]
 
 val Play = import task "play.atm"
-val End  = import task "end.atm"
+val Over = import task "over.atm"
 
 loop {
     val score = await Play()
-    await End(score)
+    await Over(score)
 }

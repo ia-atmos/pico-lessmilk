@@ -59,7 +59,7 @@ task Menu () {
     await Press()
 }
 
-task End (score, best) {
+task Over (score, best) {
     pin circle = [rect=CENTER, alpha=0]
 
     pin texts  = pico.get.lines (
@@ -101,5 +101,5 @@ var record = 0
 loop {
     val score = await Play()
     set record = (record, score) -> math.max
-    await End(score, record)
+    await Over(score, record)
 }

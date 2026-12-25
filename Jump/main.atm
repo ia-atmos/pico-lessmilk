@@ -22,7 +22,7 @@ pin sprites = [
     pixel  = pico.layer.image &[path="media/pixel.png"],
 ]
 
-task End (deaths) {
+task Over (deaths) {
     spawn kit.Text <- [
         text = "you finished the game! :-D",
         rect = &['%', x=0.5, y=0.4, h=0.175],
@@ -40,4 +40,4 @@ task End (deaths) {
 val Play = import task "play.atm"
 
 val n = await Play()
-await End(n)
+await Over(n)
