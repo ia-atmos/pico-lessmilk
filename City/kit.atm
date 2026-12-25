@@ -1,0 +1,149 @@
+import iter
+
+;;;
+;; Sprite: draws a layer at a rectangle.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to draw, read at each frame
+;;       * `rect`: where to draw
+;;       * `frame`: index of the layer in `layers`, if it is a list
+;;       * `alpha`: opacity, from 0 to 255 (default: opaque)
+;;    * `layers`: a layer, or a list of layers, one for each frame of the animation
+;;;
+task Sprite (obj, layers) {
+    loop on :draw {
+        val layer = if layers ?? :table => layers[obj.frame] => layers
+        pico.set.layer(layer)
+        pico.set.effect <- [alpha=(obj.alpha || 255)//1]
+        pico.set.layer(pico.layer.world)
+        pico.output.draw.layer(layer, obj.rect)
+    }
+}
+
+;;;
+;; Text: draws a text.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the text to draw
+;;       * `text`: the string
+;;       * `rect`: `x`,`y` are the center, and `h` is the height of the font
+;;       * `alpha`: opacity, from 0 to 255 (default: opaque)
+;;;
+task Text (obj) {
+    pin layer = pico.layer.text <- [
+        dim  = ['%', h=obj.rect.h],
+        text = obj.text,
+    ]
+    loop on :draw {
+        pico.set.layer(layer)
+        pico.set.effect <- [alpha=(obj.alpha || 255)//1]
+        pico.set.layer(pico.layer.world)
+        pico.output.draw.layer(layer) <--
+            ['%', x=obj.rect.x, y=obj.rect.y]
+    }
+}
+
+;;;
+;; Texts: draws many texts.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `objs`: list of objects, each as in `Text`
+;;;
+task Texts (objs) {
+    pin texts = tasks()
+    loop _, obj in objs {
+        spawn @texts Text(obj)
+    }
+    await(false)
+}
+
+;;;
+;; Tween: changes fields of an object up to given values, at a constant rate.
+;; * Returns:
+;;    * `nil`: terminates after `dur`
+;; * Receives:
+;;    * `obj`: the object to change
+;;    * `dst`: the final values, only of the fields to change
+;;    * `dur`: the duration
+;;;
+task Tween (obj, dst, dur) {
+    pin src = []
+    loop k in dst {
+        set src[k] = obj[k]
+    }
+    watching dur {
+        var now = 0
+        loop us on :clock {
+            set now += us
+            loop k, v in dst {
+                set obj[k] = src[k] + (((v - src[k]) * now) / dur)
+            }
+        }
+    }
+    loop k, v in dst {
+        set obj[k] = v
+    }
+}
+
+;;;
+;; Move: changes fields of an object at a constant speed.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to change
+;;    * `vel`: the change per second, only of the fields to change
+;;;
+task Move (obj, vel) {
+    loop us on :clock {
+        loop k, v in vel {
+            set obj[k] += (v * us) / 1s
+        }
+    }
+}
+
+;;;
+;; Out: watches a rectangle that leaves the screen.
+;; * Returns:
+;;    * `number,number`: when it is totally out, returns `dt,late` of the last `:clock`
+;; * Receives:
+;;    * `rect`: the rectangle, in `'%'`, read at each frame
+;;;
+task Out (rect) {
+    await :clock until !(pico.vs.rect.rect(rect))
+}
+
+;;;
+;; Collisions: detects the overlaps between two sides.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `as`, `bs`: the sides, each a pool, or a list of tasks
+;;       * each task has a `rect`
+;; * Emits:
+;;    * `:collided, other`: at both tasks, with the other one
+;;;
+task Collisions (as, bs) {
+    loop on :clock {
+        loop a in iter.v(as) {
+            loop b in iter.v(bs) {
+                if pico.vs.rect.rect(a.rect, b.rect) {
+                    emit @a :collided, b
+                    emit @b :collided, a
+                }
+            }
+        }
+    }
+}
+
+[
+    Sprite     = Sprite,
+    Text       = Text,
+    Texts      = Texts,
+    Tween      = Tween,
+    Move       = Move,
+    Out        = Out,
+    Collisions = Collisions,
+]

@@ -22,7 +22,7 @@ The games were originally created by Thomas Palef, in Phaser, for
 | `Snake`            | [Crazy Snake](https://www.lessmilk.com/crazy-snake/) |
 
 Each game is a single `main.atm`, plus the maps in some of them, but in
-`Run`, `War`, `Jump`, and `Rabbits` the match, with its tasks, is in
+`Run`, `War`, `Jump`, `Rabbits`, and `City` the match, with its tasks, is in
 `play.atm`, which `main.atm` imports as a task.
 `lib/` has the auxiliary modules `motion`, `tween`, and `easing`, and those
 four games have their own, `kit`, with tasks analogous to those of Phaser.
@@ -52,7 +52,7 @@ numbers. It compares the screenshots and the sounds:
 | `Holes`            |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
 | `Princess`         |  5000 | 418/500 | 0.11% | 0.98% | 24/24   |
 | `Connected`        | 11400 | 529/570 | 0.04% | 1.89% | 270/270 |
-| `City`             |  4000 | 284/400 | 0.24% | 1.53% | 121/121 |
+| `City`             |  4000 | 351/400 | 0.02% | 1.62% | 110/110 |
 | `Rabbits`          |  5200 | 444/520 | 0.03% | 2.88% | 113/113 |
 | `Blue` (5 levels) | 13000 | 1300/1300 | 0 | 0   | 133/133 |
 | `Hearts`           |  9000 | 448/450 | 0.01% | 1.13% | 9/9     |
@@ -112,7 +112,7 @@ The differences that remain:
   original in the same way; its keys clear the 20 levels.
 - Rotated or flipped images that cross the borders of the screen: env-pico now
   clips them after the rotation, while the original shows the wrong part.
-- `Run`, `War`, `Jump`, `Rabbits`: the texts have smooth edges, as in a browser; the
+- `Run`, `War`, `Jump`, `Rabbits`, `City`: the texts have smooth edges, as in a browser; the
   comparison is without them.
 - `Run`, `War`: the sizes are those of the images, as in lessmilk.com, and
   the other numbers are round, such as the heights of the texts. The scripts put
@@ -127,8 +127,13 @@ The differences that remain:
   while the rabbits arrive is ignored; in the original it wastes the turn of a
   rabbit, so that the script presses none. The 2.88% are from the frame in which
   the rabbits of a turn are born, when the original shows them already in place.
-- `City`: after the first explosion, the original leaves the scene 1
-  pixel off; the port restores it.
+- `City`: as in lessmilk.com, the sentences are centered; the bomb starts out of the
+  screen; a letter that leaves the screen is lost, and one that arrives waits for the
+  bomb; the explosion grows from 30%, on the ground of the city; and the shake, the
+  places of the texts, and the times of the final screen.
+  `tst/scripts/City.sh` changes the original in the same way. It also restores the
+  scene after the explosion, which the original leaves 1 pixel off. The 1.62% are
+  from the explosion, which is now behind the city, as in lessmilk.com.
 - `Connected`, `Holes`: the particles of the final screen, and the tiles
   that slide away at the end of a level, are 1 frame
   ahead.

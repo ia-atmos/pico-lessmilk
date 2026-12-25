@@ -1,0 +1,106 @@
+import data
+
+pin letters = tasks()
+
+var score = 0
+
+val SENTENCES = &[
+    "type this sentence to start",
+    "great now keep typing",
+    "save the city from the bomb",
+    "the city is being evacuated right now",
+    "so each keystroke is saving lives",
+    "oh we have zome kommuncation ichues",
+    "can yu styll haer us",
+    "ze bomb iz cosyng interrrfrances",
+    "kip tyipng ur diong a good zob",
+    "yuo svaed allmoost eevrinoe",
+    "quysd skjlij qsiap apzokh z",
+    "faondzakjazhedluyedanljlcquef lol",
+    "- you are not supposed to see this -",
+    " - are you a hacker? - ",
+]
+
+val task Bomb () {
+    set pub.rect = pico.get.image(sprites.bomb, '%') ++ [x=0.5, y=-0.08]
+    spawn kit.Sprite(pub, sprites.bomb)
+    await :start
+    spawn kit.Move(pub.rect, &[y=0.18])
+    loop on :collided {
+        pico.output.sound "media/hit.wav"
+        await kit.Tween(pub.rect, [y=pub.rect.y-0.04], 50ms)
+    }
+}
+
+;; appears after `delay`, and flies to the bomb when it is typed
+val task Letter (text, x, delay) {
+    set pub.text  = text
+    set pub.rect  = ['%', x=x, y=0.95, w=0.026, h=0.04]
+    set pub.alpha = 0
+    spawn kit.Text(pub)
+    spawn {
+        await(delay)
+        await kit.Tween(pub, &[alpha=255], 200ms)
+    }
+    spawn {
+        val _, dst = await :typed
+        pico.output.sound "media/fire.wav"
+        val dur = ((pub.rect.y - dst.y) * 1500ms) // 1      ;; a screen in 1.5s
+        await kit.Tween(pub.rect, [x=dst.x, y=dst.y], dur)
+    }
+    par :any {
+        await kit.Out(pub.rect)
+    } with {
+        await :collided
+    }
+}
+
+spawn kit.Sprite(&[rect=CITY, frame=0], sprites.city)
+
+pin bomb = spawn Bomb()
+
+spawn kit.Collisions([bomb], letters)
+
+;; the hint, which fades after the first letter
+spawn {
+    pin hint = pico.get.lines (
+        [
+            "use your keyboad",
+            "to type the sentence below",
+        ],
+        &['%', x=0.5, y=0.34, h=0.05],
+    )
+    spawn kit.Texts(hint)
+    await :clock until score > 0
+    pin fades = tasks()
+    loop _, obj in hint {
+        set obj.alpha = 255
+        spawn @fades kit.Tween(obj, &[alpha=0], 500ms)
+    }
+    await :all fades
+}
+
+;; each sentence is typed letter by letter
+spawn {
+    loop i, s in SENTENCES {
+        if i == 1 {
+            emit @bomb :start
+        }
+        pin sentence = []
+        loop j, c in s {
+            if c != ' ' {
+                val x = 0.5 + ((j + 0.5 - (#s / 2)) * 0.026)
+                set sentence[+] = spawn @letters Letter(data.copy(s[j, j+1]), x, j * 20ms)
+            }
+        }
+        loop _, l in sentence {
+            await :key.dn [key=l.text[0]]
+            emit @l :typed, bomb.rect
+            set score += 5
+        }
+    }
+}
+
+await :clock until pico.vs.rect.rect(bomb.rect, CITY)
+pico.output.sound "media/exp.wav"
+score
