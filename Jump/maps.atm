@@ -1,4 +1,4 @@
-[
+&[
     ;; the cubes of each level, as indexes in kinds (0: none)
     levels = [
         [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],

@@ -1,7 +1,7 @@
-import data, io, math, to
+import math, to
 
 val kit = import "kit.atm"
-val MAP = "maps.atm" -> io.open -> io.read :all -> data.load
+val MAP = import "maps.atm"
 
 pico.open &[
     title = "Box Jump (Atmos)",
@@ -23,9 +23,9 @@ pin sprites = [
 ]
 
 task Over (deaths) {
-    spawn kit.Text <- [
+    spawn kit.Text &[
         text = "you finished the game! :-D",
-        rect = &['%', x=0.5, y=0.4, h=0.175],
+        rect = ['%', x=0.5, y=0.4, h=0.175],
     ]
     spawn kit.Texts <-- pico.get.lines (
         [
