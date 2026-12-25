@@ -1,0 +1,36 @@
+;; The resources of the game: the window, the colors, the images, the levels, and the sounds.
+
+pico.open &[
+    title = "I hate Rabbits (Atmos)",
+    dim   = ['!', w=450, h=450],
+]
+
+pico.set.effect &[color=[r=46, g=204, b=113]]
+pico.set.pencil &[
+    color = :white,
+    text  = [font="media/Arial.ttf", smooth=true],
+]
+
+[
+    circle = pico.layer.image &[path="media/circle.png"],
+    rabbit = pico.layer.image &[path="media/rabbit2.png"],
+    bad    = pico.layer.images &[
+        path  = "media/bad.png",
+        sheet = ['#', w=2, h=1],
+    ],
+
+    ;; the rabbits of each level, around the circle
+    levels = &[
+        [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+        [0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0],
+        [0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0],
+        [1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+        [0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1],
+        [0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1],
+        [0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1],
+        [0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+        [0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    ],
+
+    vowels = &["media/a.mp3", "media/e.mp3", "media/i.mp3", "media/o.mp3", "media/u.mp3"],
+]
