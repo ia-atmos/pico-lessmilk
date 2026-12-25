@@ -59,6 +59,18 @@ pico.output.sound "media/music.wav"
 pin bad = spawn Bad()
 spawn kit.Sprite(&[rect=CENTER], sprites.circle)
 
+;; the hint, which fades after the first turn
+spawn {
+    pin hint = [
+        text  = "try to save the rabbits by pressing space",
+        rect  = &['%', x=0.5, y=0.07, h=0.045],
+        alpha = 255,
+    ]
+    spawn kit.Text(hint)
+    await :clock until bad.angle >= 360
+    await kit.Tween(hint, &[alpha=0], 500ms)
+}
+
 spawn kit.Collisions([[bad]], [rabbits])
 
 ;; each key makes the next rabbit jump
@@ -72,18 +84,6 @@ spawn {
             }
         }
     }
-}
-
-;; the hint, which fades after the first turn
-spawn {
-    pin hint = [
-        text  = "try to save the rabbits by pressing space",
-        rect  = &['%', x=0.5, y=0.07, h=0.045],
-        alpha = 255,
-    ]
-    spawn kit.Text(hint)
-    await :clock until bad.angle >= 360
-    await kit.Tween(hint, &[alpha=0], 500ms)
 }
 
 loop i, row in MAP {
