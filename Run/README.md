@@ -34,8 +34,8 @@ await 250ms                         await 250ms                     2 words
 | score      |  11 |   9 |   37 |   31 | -16% |
 | hint       |  12 |  12 |   51 |   34 | -33% |
 | collisions |   5 |   3 |   30 |    7 | -77% |
-| game over  |  16 |  12 |   67 |   33 | -51% |
-| **whole game** | **149** | **123** | **654** | **483** | **-26%** |
+| game over  |  16 |  15 |   67 |   33 | -51% |
+| **whole game** | **149** | **126** | **654** | **483** | **-26%** |
 
 The whole game also has what is in no part, such as the window and the images.
 
@@ -48,7 +48,7 @@ The whole game also has what is in no part, such as the window and the images.
 | pool and birth of enemies |  8 | 3 | 47 | 16 | -66% |
 | hint that fades           |  7 | 2 | 28 | 13 | -54% |
 | from arrows to speed      | 15 | 8 | 84 | 48 | -43% |
-| texts of the game over    |  6 | 8 | 24 | 22 |  -8% |
+| texts of the game over    |  6 | 11 | 24 | 22 |  -8% |
 
 They are about time, sequence, and lifetime, but for the texts, whose lines
 `pico.get.lines` places as Phaser does with a string with `\n`. In the wait of the game over,
