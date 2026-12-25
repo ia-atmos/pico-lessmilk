@@ -49,7 +49,7 @@ val task Rabbit (angle) {
         set score -= 1
         pico.output.sound "media/haho.mp3"
     } with {
-        await :next
+        await :save
         await kit.Tween(pub, &[alpha=0], 300ms)
     }
 }
@@ -97,7 +97,7 @@ loop i, row in MAP {
         }
     }
     await :clock until bad.angle >= 360 * (i+1)
-    emit @rabbits :next
+    emit @rabbits :save
 }
 
 pico.output.sound "media/yeah.mp3"
