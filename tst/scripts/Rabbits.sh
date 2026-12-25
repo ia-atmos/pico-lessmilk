@@ -10,6 +10,7 @@ SED_REF='s/h = 0.088, speed/h = 0.088888890296221, speed/
 s/w = 0.04, h = 0.093,/w = 0.040000000596046, h = 0.093333333730698,/
 s/enter_dist = 0.3,/enter_dist = 0.5,/
 s/r = radius + h_bad/r = 0.313/
+s/y = 0.5 + (r \* math.sin(a0))/y = 0.19/
 s/(1, 0, radius + bad_rect.h)/(1, 0, 0.313)/
 s/r = radius + h_rabbit/r = 0.32/
 s/radius + rabbit_rect.h/0.32/

@@ -25,17 +25,6 @@ pin sprites = [
 
 val CENTER = &['%', x=0.5, y=0.5]
 
-;; walks around the circle, at `speed` degrees per second
-task Bad (speed) {
-    set pub.rect  = pico.get.image(sprites.bad[0], '%')
-    set pub.angle = 0
-    set pub.dist  = 0.313
-    spawn kit.Animate(pub, &[0, 1], 200ms)
-    spawn kit.Move(pub, [angle=speed])
-    spawn kit.Orbit(pub, CENTER)
-    await kit.Sprite(pub, sprites.bad)
-}
-
 task Press () {
     await <:key.dn &[key=:Space] || :mouse.button.dn>
 }
@@ -49,7 +38,15 @@ task Pulse (obj) {
 }
 
 task Menu () {
-    spawn Bad(0)
+    ;; the enemy, which only walks in place
+    spawn {
+        pin bad = [
+            rect = pico.get.image(sprites.bad[0], '%') ++ [x=0.5, y=0.19],
+        ]
+        spawn kit.Animate(bad, &[0, 1], 200ms)
+        await kit.Sprite(bad, sprites.bad)
+    }
+
     spawn kit.Sprite(&[rect=CENTER], sprites.circle)
     spawn kit.Texts &[
         [text="I Hate Rabbits!", rect=['%', x=0.5, y=0.07, h=0.067]],
