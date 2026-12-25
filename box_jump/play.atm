@@ -1,5 +1,6 @@
 pin booms  = tasks()
 var deaths = 0
+var init   = true      ;; up to the first jump
 
 ;; as in Phaser: a key that is held jumps again at the ground
 val func jumping () {
@@ -7,7 +8,7 @@ val func jumping () {
 }
 
 ;; ends at the end of the screen (`true`), or at a cube (`false`)
-val task Player (first) {
+val task Player () {
     set pub.rect = pico.get.image(sprites.player, '%') ++ [x=0.1, y=0.45]
     set pub.angle = 0
     val ground = 0.65 - (pub.rect.h/2)
@@ -21,16 +22,16 @@ val task Player (first) {
         ::falling::
         await :clock until pub.rect.y >= ground
 
-        if first {
-            ::waiting::
-            await :clock until jumping()
-            pico.output.sound "media/music.wav"
-        }
-
-        set vel.x = 0.28
+        set vel.x = if init => 0 => 0.28
         loop {
             ::ground::
             await :clock until jumping()
+
+            if init {
+                set init = false
+                set vel.x = 0.28
+                pico.output.sound "media/music.wav"
+            }
 
             ::jumping::
             set vel.y = -1.225
@@ -93,7 +94,7 @@ loop i, level in MAP.levels {
     }
 
     loop {
-        pin player = spawn Player((i == 0) && (deaths == 0))
+        pin player = spawn Player()
         spawn kit.Collisions([[player]], [cubes])
         val passed = await player
         until passed
