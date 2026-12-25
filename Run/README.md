@@ -14,7 +14,7 @@ How it was measured:
     - letters and digits in sequence are one (`this`, `300ms`, `1.1`)
     - each of `( ) [ ] { }` is one
     - other symbols in sequence are one (`+=`, `<--`), but a prefix (one of
-      `: - & ! # @ .`), next to what comes after it, starts another
+      `: - & ! # @`), next to what comes after it, starts another
     - in a string, each quote is one, and so is each special character (`\n`,
       `$`, `{`, and `}`), and each text between them
     - `;`, spaces, and comments do not count
