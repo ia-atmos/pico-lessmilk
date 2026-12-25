@@ -5,7 +5,8 @@ STEP=20
 # changes the original as the port, after lessmilk.com: a key that is held jumps
 # again at the ground (and one pressed in the air does not), and the player lands
 # exactly at the ground; the text of the final screen; and the hint not stretched
-SED_REF='s/y=0.3, h=0.175/y=0.4, h=0.175/
+SED_REF='s/val cube = \[ w = 0.033, h = 0.1/val cube = [ w = 0.033333335071802, h = 0.10000000149012/
+s/y=0.3, h=0.175/y=0.4, h=0.175/
 s/y=0.6, h=0.125/y=0.6624, h=0.125/
 s/y=0.5, h=0.125/y=0.5374, h=0.125/
 /pico.output.draw.text("press space/s/w = 0.3, //

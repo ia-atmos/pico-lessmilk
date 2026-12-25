@@ -47,7 +47,7 @@ numbers. It compares the screenshots and the sounds:
 |---|--:|--:|--:|--:|--:|
 | `Run`              |  4000 | 294/400 | 0.51% | 8.34% | 3/3     |
 | `pixel_war`        |  6000 | 410/600 | 0.05% | 7.00% | 84/84   |
-| `box_jump`         |  7600 | 155/380 | 0.02% | 0.51% | 55/55   |
+| `box_jump`         |  7600 | 169/380 | 0.02% | 0.52% | 55/55   |
 | `man_penguins`     | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `fill_the_holes`   |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
 | `princess_quest`   |  5000 | 418/500 | 0.11% | 0.98% | 24/24   |
@@ -107,7 +107,7 @@ The differences that remain:
 - `box_jump`: as in lessmilk.com, a key that is held jumps again at the ground. In
   the original, each jump takes a new press, up to 120ms before the ground.
   The player also lands exactly at the ground, and the final screen says "and died
-  2 times", and not "and died #2'times". The cubes use `cube.png`, and the
+  2 times", and not "and died #2'times". The cubes use `cube.png`; they and the
   particles have the size of their image. `tst/scripts/box_jump.sh` changes the
   original in the same way; its keys clear the 20 levels.
 - Rotated or flipped images that cross the borders of the screen: env-pico now

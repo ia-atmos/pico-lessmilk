@@ -59,10 +59,10 @@ val task Player (first) {
 }
 
 val task Cube (j, kind) {
-    val w, h = (0.033, 0.1)
-    set pub.rect = ['%', x=0.193+(j*w), y=kind.y, w=w, h=0.01, anchor=:S]
+    val dim = pico.get.image(sprites.cube, '%')
+    set pub.rect = dim ++ [x=0.193+(j*dim.w), y=kind.y, h=0.01, anchor=:S]
     spawn kit.Sprite(pub, sprites.cube)
-    await kit.Tween(pub.rect, [h=h*kind.mult], (300 * kind.mult) * 1ms)
+    await kit.Tween(pub.rect, [h=dim.h*kind.mult], (300 * kind.mult) * 1ms)
     await(false)
 }
 
