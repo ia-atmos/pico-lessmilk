@@ -1,6 +1,7 @@
-import math, to
+import data, io, math, to
 
 val kit = import "kit.atm"
+val MAP = "maps.atm" -> io.open -> io.read :all -> data.load
 
 pico.open &[
     title = "I hate Rabbits (Atmos)",
