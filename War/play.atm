@@ -10,8 +10,8 @@ var score = 0
 var lives = 3
 
 val task Shot :Shot (x, y) {
-    set pub.rect = pico.get.image(sprites.fire, '%') ++ [x=x, y=y]
-    spawn kit.Sprite(pub, sprites.fire)
+    set pub.rect = pico.get.image(R.fire, '%') ++ [x=x, y=y]
+    spawn kit.Sprite(pub, R.fire)
     spawn kit.Move(pub.rect, &[y=-1])
     par :any {
         await kit.Out(pub.rect)
@@ -21,12 +21,12 @@ val task Shot :Shot (x, y) {
 }
 
 val task Player () {
-    set pub.rect = pico.get.image(sprites.player, '%') ++ &[x=0.5, y=0.85]
+    set pub.rect = pico.get.image(R.player, '%') ++ &[x=0.5, y=0.85]
     val lim = [x=[pub.rect.w/2, 1 - (pub.rect.w/2)]]
     pin vel = [x=0]
     var evolution = 0
 
-    spawn kit.Sprite(pub, sprites.player)
+    spawn kit.Sprite(pub, R.player)
     spawn kit.Move(pub.rect, vel, lim)
 
     val task Kick (rect, y, dur) {
@@ -90,15 +90,15 @@ val func above (img) {
 }
 
 val task Enemy () {
-    set pub.rect = above(sprites.enemy)
-    spawn kit.Sprite(pub, sprites.enemy)
+    set pub.rect = above(R.enemy)
+    spawn kit.Sprite(pub, R.enemy)
     spawn kit.Move(pub.rect, &[y=0.6])
     par :any {
         await kit.Out(pub.rect)
     } with {
         val _, obj = await :collided
         if obj ?? :Shot {
-            spawn @booms kit.Particles(pub.rect, sprites.pixel, &[
+            spawn @booms kit.Particles(pub.rect, R.pixel, &[
                 n     = 10,
                 speed = [0.1, 0.35],
                 dur   = 300ms,
@@ -110,9 +110,9 @@ val task Enemy () {
 }
 
 val task Bullet () {
-    set pub.rect = above(sprites.bullet[0])
+    set pub.rect = above(R.bullet[0])
     spawn kit.Animate(pub, &[0, 1], 250ms)
-    spawn kit.Sprite(pub, sprites.bullet)
+    spawn kit.Sprite(pub, R.bullet)
     spawn kit.Move(pub.rect, &[y=0.7])
     par :any {
         await kit.Out(pub.rect)
@@ -122,9 +122,9 @@ val task Bullet () {
 }
 
 val task Bonus :Bonus () {
-    set pub.rect = above(sprites.bonus)
+    set pub.rect = above(R.bonus)
     set pub.angle = 0
-    spawn kit.Sprite(pub, sprites.bonus)
+    spawn kit.Sprite(pub, R.bonus)
     spawn kit.Move(pub.rect, &[y=0.3])
     spawn kit.Move(pub, &[angle=100])
     par :any {
