@@ -1,5 +1,5 @@
-val kit  = import "kit.atm"
-val data = import "data.atm"
+val kit = import "kit.atm"
+pin R   = import "res.atm"
 
 val CITY = &['%', x=0.5, y=0.89, w=0.8, h=0.096, anchor=:S]
 

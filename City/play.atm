@@ -5,8 +5,8 @@ pin letters = tasks()
 var score = 0
 
 val task Bomb () {
-    set pub.rect = pico.get.image(data.bomb, '%') ++ [x=0.5, y=-0.08]
-    spawn kit.Sprite(pub, data.bomb)
+    set pub.rect = pico.get.image(R.bomb, '%') ++ [x=0.5, y=-0.08]
+    spawn kit.Sprite(pub, R.bomb)
     await :start
     spawn kit.Move(pub.rect, &[y=0.18])
     loop on :collided {
@@ -41,7 +41,7 @@ val task Letter (char, x, delay) {
     }
 }
 
-spawn kit.Sprite(&[rect=CITY, frame=0], data.city)
+spawn kit.Sprite(&[rect=CITY, frame=0], R.city)
 
 spawn kit.Collisions([bomb], letters)
 
@@ -66,7 +66,7 @@ spawn {
 
 ;; each sentence is typed letter by letter
 spawn {
-    loop _, s in data.sentences {
+    loop _, s in R.sentences {
         pin sentence = []
         loop j, c in s {
             if c != ' ' {

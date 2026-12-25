@@ -1,4 +1,4 @@
-;; The data of the game: the window, the colors, the images, and the sentences.
+;; The resources of the game: the window, the colors, the images, and the sentences.
 
 pico.open &[
     title = "Save the City (Atmos)",

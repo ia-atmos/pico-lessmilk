@@ -18,9 +18,9 @@ pin restart = [
 ]
 pin scene = ['!', x=0, y=0, w=500, h=500, anchor=:NW]
 
-spawn kit.Sprite(restart, data.restart)
-spawn kit.Sprite(explosion, data.explosion)
-spawn kit.Sprite(city, data.city)
+spawn kit.Sprite(restart, R.restart)
+spawn kit.Sprite(explosion, R.explosion)
+spawn kit.Sprite(city, R.city)
 spawn kit.Text(text)
 spawn {
     loop on :clock {
