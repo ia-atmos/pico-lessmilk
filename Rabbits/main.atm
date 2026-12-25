@@ -61,21 +61,24 @@ task Menu () {
 
 task End (score, best) {
     pin circle = [rect=CENTER, alpha=0]
+
     pin texts  = pico.get.lines (
         [
             "press space to",
             "restart the game",
         ],
         &['%', x=0.5, y=0.5, h=0.045],
-    )
-    set texts[+] = [
-        text = to.stringf("you saved %d rabbits", score),
-        rect = &['%', x=0.5, y=0.09, h=0.067],
+    ) ++ [
+        [
+            text = to.stringf("you saved %d rabbits", score),
+            rect = &['%', x=0.5, y=0.09, h=0.067],
+        ],
+        [
+            text = to.stringf("best score: %d", best),
+            rect = &['%', x=0.5, y=0.16, h=0.045],
+        ],
     ]
-    set texts[+] = [
-        text = to.stringf("best score: %d", best),
-        rect = &['%', x=0.5, y=0.16, h=0.045],
-    ]
+
     spawn kit.Sprite(circle, sprites.circle)
     spawn kit.Texts(texts)
 
