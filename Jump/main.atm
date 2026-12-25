@@ -1,26 +1,9 @@
 import math, to
 
 val kit = import "kit.atm"
-val MAP = import "maps.atm"
+pin R   = import "res.atm"
 
-pico.open &[
-    title = "Box Jump (Atmos)",
-    dim   = ['!', w=600, h=200],
-]
 math.randomseed()
-
-pico.set.effect &[color=[r=155, g=89, b=182]]
-pico.set.pencil &[
-    color = :white,
-    text  = [font="media/Arial.ttf", smooth=true],
-]
-
-pin sprites = [
-    player = pico.layer.image &[path="media/player.png"],
-    cube   = pico.layer.image &[path="media/cube.png"],
-    line   = pico.layer.image &[path="media/line.png"],
-    pixel  = pico.layer.image &[path="media/pixel.png"],
-]
 
 task Over (deaths) {
     spawn kit.Text &[
