@@ -31,9 +31,7 @@ val task Rabbit (angle) {
     set pub.angle = angle
     set pub.dist  = 0.82
     set pub.alpha = 255
-    spawn kit.Sprite(pub, sprites.rabbit)
-
-    par :any {
+    spawn {
         await kit.Tween(pub, &[dist=0.32], 300ms)
         ::ready::
         await :jump
@@ -41,10 +39,11 @@ val task Rabbit (angle) {
         pico.output.sound(math.random(VOWELS))
         await kit.Tween(pub, &[dist=0.52], 400ms)
         await kit.Tween(pub, &[dist=0.32], 600ms)
-        await(false)
-    } with {
-        await kit.Orbit(pub, CENTER)
-    } with {
+    }
+    spawn kit.Orbit(pub, CENTER)
+    spawn kit.Sprite(pub, sprites.rabbit)
+
+    par :any {
         await :collided
         set score -= 1
         pico.output.sound "media/haho.mp3"
