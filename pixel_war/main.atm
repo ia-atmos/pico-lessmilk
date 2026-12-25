@@ -33,14 +33,14 @@ task Intro () {
 }
 
 task Over (score) {
-    spawn kit.Texts <-- kit.lines &['%', x=0.5, y=0.5, h=0.06] <- [
+    spawn kit.Texts <-- pico.get.lines([
         "game over",
         "",
         "score: " ++ to.string(score),
         "",
         "press the UP arrow",
         "key to restart",
-    ]
+    ]) <- &['%', x=0.5, y=0.5, h=0.06]
     await 800ms
     await :key.dn &[key=:Arrow.Up]
 }

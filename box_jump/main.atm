@@ -27,10 +27,10 @@ task End (deaths) {
         text = "you finished the game! :-D",
         rect = &['%', x=0.5, y=0.4, h=0.175],
     ]
-    spawn kit.Texts <-- kit.lines &['%', x=0.5, y=0.6, h=0.125] <- [
+    spawn kit.Texts <-- pico.get.lines([
         to.stringf("and died %d times", deaths),
         "can you do better?",
-    ]
+    ]) <- &['%', x=0.5, y=0.6, h=0.125]
     await(false)
 }
 
