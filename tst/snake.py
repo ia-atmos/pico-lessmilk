@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plans the KEYS that play `crazy_snake`: simulates the game, with the same
+"""Plans the KEYS that play `Snake`: simulates the game, with the same
 random numbers, up to <n> coins, and then dies on the wall; then it restarts,
 gets 4 coins, and dies on its own body.
 

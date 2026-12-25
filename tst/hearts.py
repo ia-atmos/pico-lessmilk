@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Plans the KEYS that finish `the_three_hearts`: simulates the game, and goes
+"""Plans the KEYS that finish `Hearts`: simulates the game, and goes
 to the closest key or heart that it can reach alive, and then to the exit."""
 import re, os, sys
 from collections import deque
-src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../the_three_hearts/map.atm")).read()
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../Hearts/map.atm")).read()
 MAP = [[int(x) for x in r.split(",") if x.strip()] for r in re.findall(r"^        \[([ \d,]+)\],$", src, re.M)]
 def objs (n):
     s = re.search(n + r" = \[\n(.*?)\n    \]", src, re.S).group(1)

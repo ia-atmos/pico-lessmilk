@@ -5,12 +5,12 @@
 #       tst/web.sh [<game>...]
 cd "$(dirname "$0")/.." || exit 1
 declare -A SITE=(
-    [Run]=run [pixel_war]=pixel-war-1 [box_jump]=box-jump
-    [man_penguins]=man-vs-penguins [i_hate_rabbits]=i-hate-rabbits
-    [save_the_city]=save-the-city [connected]=connected
-    [fill_the_holes]=fill-the-holes [princess_quest]=princess-quest
-    [dark_blue]=dark-blue [the_three_hearts]=the-three-hearts
-    [crazy_snake]=crazy-snake
+    [Run]=run [War]=pixel-war-1 [Jump]=box-jump
+    [Penguins]=man-vs-penguins [Rabbits]=i-hate-rabbits
+    [City]=save-the-city [Connected]=connected
+    [Holes]=fill-the-holes [Princess]=princess-quest
+    [Blue]=dark-blue [Hearts]=the-three-hearts
+    [Snake]=crazy-snake
 )
 GAMES=("$@"); [ $# = 0 ] && GAMES=("${!SITE[@]}")
 run () {

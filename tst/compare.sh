@@ -11,6 +11,12 @@ REF=${REF:-$ROOT/build/ref}
 ATMOS=${ATMOS:-$ROOT/../ia-atmos/lang/atmos}
 OUT=$ROOT/build/cmp
 V=; [ "$1" = -v ] && { V=-v; shift; }
+declare -A ORIG=(     # the directory of each game in atmos-lessmilk
+    [Run]=Run [War]=pixel_war [Jump]=box_jump [Penguins]=man_penguins
+    [Rabbits]=i_hate_rabbits [City]=save_the_city [Connected]=connected
+    [Holes]=fill_the_holes [Princess]=princess_quest [Blue]=dark_blue
+    [Hearts]=the_three_hearts [Snake]=crazy_snake
+)
 GAMES=("$@"); [ $# = 0 ] && GAMES=($(cd tst/scripts && ls | sed 's/\.sh$//'))
 
 export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy PICO_TESTS=1
@@ -28,7 +34,7 @@ one () {
     [ $ROCKS = 0.7 ] && export TEXT=${TEXT:-font}   # see ref.lua
 
     # the original, unchanged, but for the initial state that a variant sets
-    local r=$REF/rocks-$ROCKS o=$REF/atmos-lessmilk/$g
+    local r=$REF/rocks-$ROCKS o=$REF/atmos-lessmilk/${ORIG[$g]}
     if [ -n "$SED_REF" ]; then
         cp -r "$o" "$d/orig"; o=$d/orig
         sed -i "$SED_REF" "$o/main.atm"
