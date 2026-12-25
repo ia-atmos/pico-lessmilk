@@ -9,18 +9,17 @@ val func jumping () {
 
 ;; ends at the end of the screen (`true`), or at a cube (`false`)
 val task Player () {
-    set pub.rect = pico.get.image(sprites.player, '%') ++ [x=0.1, y=0.45]
+    set pub.rect = pico.get.image(sprites.player, '%') ++ [x=0.1, y=0.5, anchor=:S]
     set pub.angle = 0
-    val ground = 0.65 - (pub.rect.h/2)
     pin vel = [x=0, y=0]
 
     spawn kit.Sprite(pub, sprites.player)
-    spawn kit.Move(pub.rect, vel, [x=[0, 1], y=[0, ground]])
+    spawn kit.Move(pub.rect, vel, [x=[0, 1], y=[0, 0.65]])
     spawn kit.Move(vel, &[y=3.5])   ;; the gravity
 
     spawn {
         ::falling::
-        await :clock until pub.rect.y >= ground
+        await :clock until pub.rect.y >= 0.65
 
         set vel.x = if init => 0 => 0.28
         loop {
@@ -36,7 +35,7 @@ val task Player () {
             ::jumping::
             set vel.y = -1.225
             pico.output.sound "media/jump.wav"
-            watching :clock until pub.rect.y >= ground {
+            watching :clock until pub.rect.y >= 0.65 {
                 await kit.Move(pub, &[angle=257])   ;; half a turn in each jump
             }
             set pub.angle = 0
@@ -48,8 +47,7 @@ val task Player () {
         true
     } with {
         await :collided
-        val x, y = (pub.rect.x, pub.rect.y)     ;; the explosion outlives the player
-        spawn @booms kit.Particles([x=x, y=y], sprites.pixel, &[
+        spawn @booms kit.Particles(pico.cv.rect('%', pub.rect), sprites.pixel, &[
             n     = 8,
             speed = [0.1, 0.7],
             dur   = 250ms,

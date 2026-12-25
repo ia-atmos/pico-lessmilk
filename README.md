@@ -46,7 +46,7 @@ numbers. It compares the screenshots and the sounds:
 | Game | Frames | Equal shots | Mean diff | Worst diff | Sounds |
 |---|--:|--:|--:|--:|--:|
 | `Run`              |  4000 | 294/400 | 0.51% | 8.34% | 3/3     |
-| `War`              |  6000 | 410/600 | 0.05% | 7.00% | 84/84   |
+| `War`              |  6000 | 320/600 | 0.05% | 7.00% | 84/84   |
 | `Jump`             |  7600 | 169/380 | 0.02% | 0.52% | 55/55   |
 | `Penguins`         | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `Holes`            |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
@@ -71,7 +71,7 @@ the same way to reach what the scripts do not (`tst/scripts/<game>-<variant>.sh`
 |---|---|--:|--:|--:|
 | `Blue-end`      | no coins: up to the end | 150/160 | 0.01% | 12/12 |
 | `Holes-end`          | levels that end alone: up to the end | 0/280 | 11.19% | 16/16 |
-| `War-2`       | starts with two shots, and more bonuses, up to three | 173/300 | 0.20% | 47/47 |
+| `War-2`       | starts with two shots, and more bonuses, up to three | 125/300 | 0.20% | 47/47 |
 | `Princess-heart`       | the flight with the hearts | 62/300 | 1.02% | 7/7 |
 | `Princess-spike`       | the death on a spike | 83/100 | 0.98% | 10/10 |
 

@@ -135,10 +135,7 @@ task Animate (obj, frames, dur) {
 ;;    * `rect`: the rectangle, in `'%'`, read at each frame
 ;;;
 task Out (rect) {
-    await :clock until (
-        (rect.x + (rect.w/2) < 0) || (rect.x - (rect.w/2) > 1) ||
-        (rect.y + (rect.h/2) < 0) || (rect.y - (rect.h/2) > 1)
-    )
+    await :clock until !(pico.vs.rect.rect(rect))
 }
 
 ;;;

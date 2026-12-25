@@ -54,9 +54,9 @@ val task Player () {
         loop {
             ::ready::
             await :clock until pico.get.keyboard().keys[:Arrow.Up]
-            val x, y, w = (pub.rect.x, pub.rect.y - (pub.rect.h/2), pub.rect.w)
+            val top = pico.cv.rect(['%', anchor=:N], pub.rect)
             loop _, dx in SHOTS[evolution] {
-                spawn @shots Shot(x + (dx*w), y)
+                spawn @shots Shot(top.x + (dx*top.w), top.y)
             }
             pico.output.sound "media/fire.wav"
 
@@ -82,12 +82,15 @@ val task Player () {
     }
 }
 
+;; the rectangle of an image right above the screen, at a random `x`
+val func above (img) {
+    val x = math.random()
+    val rect = pico.get.image(img, '%') ++ [x=x, y=0, anchor=[x=x, y=1]]
+    pico.cv.rect('%', rect)     ;; the same, by its center
+}
+
 val task Enemy () {
-    val dim = pico.get.image(sprites.enemy, '%')
-    set pub.rect = dim ++ [
-        x = (dim.w/2) + (math.random() * (1 - dim.w)),
-        y = -dim.h/2,
-    ]
+    set pub.rect = above(sprites.enemy)
     spawn kit.Sprite(pub, sprites.enemy)
     spawn kit.Move(pub.rect, &[y=0.6])
     par :any {
@@ -107,11 +110,7 @@ val task Enemy () {
 }
 
 val task Bullet () {
-    val dim = pico.get.image(sprites.bullet[0], '%')
-    set pub.rect = dim ++ [
-        x = (dim.w/2) + (math.random() * (1 - dim.w)),
-        y = -dim.h/2,
-    ]
+    set pub.rect = above(sprites.bullet[0])
     spawn kit.Animate(pub, &[0, 1], 250ms)
     spawn kit.Sprite(pub, sprites.bullet)
     spawn kit.Move(pub.rect, &[y=0.7])
@@ -123,11 +122,7 @@ val task Bullet () {
 }
 
 val task Bonus :Bonus () {
-    val dim = pico.get.image(sprites.bonus, '%')
-    set pub.rect = dim ++ [
-        x = (dim.w/2) + (math.random() * (1 - dim.w)),
-        y = -dim.h/2,
-    ]
+    set pub.rect = above(sprites.bonus)
     set pub.angle = 0
     spawn kit.Sprite(pub, sprites.bonus)
     spawn kit.Move(pub.rect, &[y=0.3])
