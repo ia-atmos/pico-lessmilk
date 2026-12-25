@@ -1,4 +1,4 @@
-import data
+import to
 
 pin letters = tasks()
 
@@ -33,8 +33,9 @@ val task Bomb () {
 }
 
 ;; appears after `delay`, and flies to the bomb when it is typed
-val task Letter (text, x, delay) {
-    set pub.text  = text
+val task Letter (char, x, delay) {
+    set pub.char  = char
+    set pub.text  = to.stringf("%c", char)
     set pub.rect  = ['%', x=x, y=0.95, w=0.026, h=0.04]
     set pub.alpha = 0
     spawn kit.Text(pub)
@@ -90,11 +91,11 @@ spawn {
         loop j, c in s {
             if c != ' ' {
                 val x = 0.5 + ((j + 0.5 - (#s / 2)) * 0.026)
-                set sentence[+] = spawn @letters Letter(data.copy(s[j, j+1]), x, j * 20ms)
+                set sentence[+] = spawn @letters Letter(c, x, j * 20ms)
             }
         }
         loop _, l in sentence {
-            await :key.dn [key=l.text[0]]
+            await :key.dn [key=l.char]
             emit @l :typed, bomb.rect
             set score += 5
         }
