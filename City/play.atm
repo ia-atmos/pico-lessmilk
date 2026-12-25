@@ -5,7 +5,7 @@ pin letters = tasks()
 var score = 0
 
 val task Bomb () {
-    set pub.rect = pico.get.image(R.bomb, '%') ++ [x=0.5, y=-0.08]
+    set pub.rect = pico.get.image(R.bomb, '%') ++ &[x=0.5, y=-0.08]
     spawn kit.Sprite(pub, R.bomb)
     await :start
     spawn kit.Move(pub.rect, &[y=0.18])
@@ -48,7 +48,7 @@ spawn kit.Collisions([bomb], letters)
 ;; the hint, which fades after the first letter
 spawn {
     pin hint = pico.get.lines (
-        [
+        &[
             "use your keyboad",
             "to type the sentence below",
         ],

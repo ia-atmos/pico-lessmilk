@@ -2,7 +2,7 @@ pin enemies = tasks(30)
 var score = 0
 
 val task Player () {
-    set pub.rect = pico.get.image(sprites.player[0], '%') ++ [x=0.5, y=0.5]
+    set pub.rect = pico.get.image(sprites.player[0], '%') ++ &[x=0.5, y=0.5]
     set pub.frame = 2
     val lim = [
         x = [pub.rect.w/2, 1 - (pub.rect.w/2)],

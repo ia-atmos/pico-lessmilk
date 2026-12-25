@@ -21,7 +21,7 @@ val task Shot :Shot (x, y) {
 }
 
 val task Player () {
-    set pub.rect = pico.get.image(sprites.player, '%') ++ [x=0.5, y=0.85]
+    set pub.rect = pico.get.image(sprites.player, '%') ++ &[x=0.5, y=0.85]
     val lim = [x=[pub.rect.w/2, 1 - (pub.rect.w/2)]]
     pin vel = [x=0]
     var evolution = 0

@@ -33,7 +33,7 @@ task Menu () {
     ;; the enemy, which only walks in place
     spawn {
         pin bad = [
-            rect = pico.get.image(sprites.bad[0], '%') ++ [x=0.5, y=0.19],
+            rect = pico.get.image(sprites.bad[0], '%') ++ &[x=0.5, y=0.19],
         ]
         spawn kit.Animate(bad, &[0, 1], 200ms)
         await kit.Sprite(bad, sprites.bad)
@@ -46,7 +46,7 @@ task Menu () {
     ]
 
     pin lines = pico.get.lines (
-        [
+        &[
             "press space to",
             "start the game",
         ],
@@ -63,7 +63,7 @@ task Over (score, best) {
     pin circle = [rect=CENTER, alpha=0]
 
     pin texts  = pico.get.lines (
-        [
+        &[
             "press space to",
             "restart the game",
         ],
