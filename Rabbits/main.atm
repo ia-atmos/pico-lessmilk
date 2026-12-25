@@ -1,6 +1,6 @@
 import math, to
 
-val motion = import "../lib/motion.atm"
+val kit = import "kit.atm"
 
 pico.open &[
     title = "I hate Rabbits (Atmos)",
@@ -11,258 +11,103 @@ math.randomseed()
 pico.set.effect &[color=[r=46, g=204, b=113]]
 pico.set.pencil &[
     color = :white,
-    text  = [font="media/Arial.ttf"],
+    text  = [font="media/Arial.ttf", smooth=true],
 ]
 
-val RADIUS = 0.22       ;; of the circle
-
-pin VOWELS = &["media/a.mp3", "media/e.mp3", "media/i.mp3", "media/o.mp3", "media/u.mp3"]
-
-;; the rabbits of each turn, around the circle, one for each 18 degrees
-pin MAP = &[
-    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0],
-    [0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0],
-    [0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0],
-    [1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
-    [0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1],
-    [0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1],
-    [0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1],
-    [0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0],
-    [0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+pin sprites = [
+    circle = pico.layer.image &[path="media/circle.png"],
+    rabbit = pico.layer.image &[path="media/rabbit2.png"],
+    bad    = pico.layer.images &[
+        path  = "media/bad.png",
+        sheet = ['#', w=2, h=1],
+    ],
 ]
 
-pin circle      = pico.layer.image &[path="media/circle.png"]
-pin press_space = pico.layer.text &[
-    dim  = ['!', h=20],
-    text = "press space to",
-]
-pin save_hint = pico.layer.text &[
-    dim  = ['!', h=20],
-    text = "try to save the rabbits by pressing space",
-]
+val CENTER = &['%', x=0.5, y=0.5]
 
-;; the point at the distance `r` from the center, at `angle` degrees
-func around (r, angle) {
-    val a = ((angle - 90) * math.pi) / 180
-    (0.5 + (r * math.cos(a)), 0.5 + (r * math.sin(a)))
-}
-
-pin bad_layers = pico.layer.images &[
-    path  = "media/bad.png",
-    sheet = ['#', w=2, h=1],
-]
-;; turns around the circle, at `speed` degrees per second
+;; walks around the circle, at `speed` degrees per second
 task Bad (speed) {
-    val H = 0.088
-    set pub.rect  = ['%', x=0.5, y=0.5, w=0.08, h=H]
+    set pub.rect  = pico.get.image(sprites.bad[0], '%')
     set pub.angle = 0
-    set pub.rect.x, pub.rect.y = around(RADIUS + H, 0)
-    var frame = 0
-
-    par {
-        loop on 200ms {
-            set frame = (frame + 1) % 2
-        }
-    } with {
-        loop us on :clock {
-            set pub.angle += (speed * us) / 1s
-            set pub.rect.x, pub.rect.y = around(RADIUS + H, pub.angle)
-        }
-    } with {
-        loop on :draw {
-            pico.set.layer(bad_layers[frame])
-            pico.set.effect <- [rotate=[angle=pub.angle//1, anchor=:C]]
-            pico.set.layer(pico.layer.world)
-            pico.output.draw.layer(bad_layers[frame], pub.rect)
-        }
-    }
+    set pub.dist  = 0.313
+    spawn kit.Animate(pub, &[0, 1], 200ms)
+    spawn kit.Move(pub, [angle=speed])
+    spawn kit.Orbit(pub, CENTER)
+    await kit.Sprite(pub, sprites.bad)
 }
 
-pin rabbit = pico.layer.image &[path="media/rabbit2.png"]
-task Rabbit (angle) {
-    val R = RADIUS + 0.093
-    set pub.rect = ['%', x=0.5, y=0.5, w=0.04, h=0.093]
-    pin dist = [r=R+0.3]            ;; from the center
-    pin fade = [alpha=255]
-    set pub.rect.x, pub.rect.y = around(R, angle)
-
-    par :any {
-        await motion.linear(dist, [r=R], 300)
-        loop on :jump {
-            await motion.linear(dist, [r=R+0.2], 400)
-            await motion.linear(dist, [r=R], 600)
-        }
-    } with {
-        loop on :clock {
-            set pub.rect.x, pub.rect.y = around(dist.r, angle)
-        }
-    } with {
-        loop on :draw {
-            pico.set.layer(rabbit)
-            pico.set.effect <- [
-                alpha  = fade.alpha//1,
-                rotate = [angle=angle, anchor=:C],
-            ]
-            pico.set.layer(pico.layer.world)
-            pico.output.draw.layer(rabbit, pub.rect)
-        }
-    } with {
-        await :collided
-    } with {
-        ::alive::
-        await :next
-        ::gone::
-        await motion.linear(fade, &[alpha=0], 300)
-    }
+task Press () {
+    await <:key.dn &[key=:Space] || :mouse.button.dn>
 }
 
-task Pulse (rect) {
+task Pulse (obj) {
+    set obj.scale = 1
     loop {
-        await motion.linear(rect, &[h=0.055], 300)
-        await motion.linear(rect, &[h=0.050], 300)
+        await kit.Tween(obj, &[scale=1.1], 300ms)
+        await kit.Tween(obj, &[scale=1], 300ms)
     }
 }
 
 task Menu () {
-    pin start = pico.layer.text &[
-        dim  = ['!', h=25],
-        text = "start the game",
+    spawn Bad(0)
+    spawn kit.Sprite(&[rect=CENTER], sprites.circle)
+    spawn kit.Texts &[
+        [text="I Hate Rabbits!", rect=['%', x=0.5, y=0.07, h=0.067]],
+        [text="try to save the rabbits by pressing space", rect=['%', x=0.5, y=0.93, h=0.045]],
     ]
-    pin title = pico.layer.text &[
-        dim  = ['!', h=30],
-        text = "I Hate Rabbits!",
-    ]
-    pin rect1 = ['%', x=0.5, y=0.475, h=0.045]
-    pin rect2 = ['%', x=0.5, y=0.525, h=0.045]
 
-    watching <:key.dn &[key=:Space] || :mouse.button.dn> {
-        par {
-            await Pulse(rect1)
-        } with {
-            await Pulse(rect2)
-        } with {
-            await Bad(0)
-        } with {
-            loop on :draw {
-                pico.output.draw.layer(circle) <--
-                    &['%', x=0.5, y=0.5]
-                pico.output.draw.layer(title) <--
-                    &['%', x=0.5, y=0.06]
-                pico.output.draw.layer(press_space, rect1)
-                pico.output.draw.layer(start, rect2)
-                pico.output.draw.layer(save_hint) <--
-                    &['%', x=0.5, y=0.9]
-            }
-        }
-    }
+    pin lines = pico.get.lines (
+        [
+            "press space to",
+            "start the game",
+        ],
+        &['%', x=0.5, y=0.5, h=0.045],
+    )
+    spawn kit.Texts(lines)
+    spawn Pulse(lines[0])
+    spawn Pulse(lines[1])
+
+    await Press()
 }
 
 task End (score, best) {
-    pin restart = pico.layer.text &[
-        dim  = ['!', h=20],
-        text = "restart the game",
+    pin circle = [rect=CENTER, alpha=0]
+    pin texts  = pico.get.lines (
+        [
+            "press space to",
+            "restart the game",
+        ],
+        &['%', x=0.5, y=0.5, h=0.045],
+    )
+    set texts[+] = [
+        text = to.stringf("you saved %d rabbits", score),
+        rect = &['%', x=0.5, y=0.09, h=0.067],
     ]
-    pin txt_score = pico.layer.text <- [
-        dim  = ['!', h=30],
-        text = to.stringf("you saved_%d_rabbits", score),
+    set texts[+] = [
+        text = to.stringf("best score: %d", best),
+        rect = &['%', x=0.5, y=0.16, h=0.045],
     ]
-    pin txt_best = pico.layer.text <- [
-        dim  = ['!', h=20],
-        text = "best score: " ++ to.string(best),
-    ]
-    pin fade = [alpha=10]
+    spawn kit.Sprite(circle, sprites.circle)
+    spawn kit.Texts(texts)
 
-    pico.output.sound "media/yeah.mp3"
-    watching <:key.dn &[key=:Space] || :mouse.button.dn> {
-        par {
-            await motion.linear(fade, &[alpha=255], 1000)
-        } with {
-            loop on :draw {
-                loop _, l in [circle, txt_score, press_space, restart, txt_best] {
-                    pico.set.layer(l)
-                    pico.set.effect <- [alpha=fade.alpha//1]
-                }
-                pico.set.layer(pico.layer.world)
-                pico.output.draw.layer(circle) <--
-                    &['%', x=0.5, y=0.5]
-                pico.output.draw.layer(txt_score) <--
-                    &['%', x=0.5, y=0.06]
-                pico.output.draw.layer(press_space) <--
-                    &['%', x=0.5, y=0.475]
-                pico.output.draw.layer(restart) <--
-                    &['%', x=0.5, y=0.525]
-                pico.output.draw.layer(txt_best) <--
-                    &['%', x=0.5, y=0.125]
-            }
-        }
+    ;; all appear
+    pin fades = tasks()
+    spawn @fades kit.Tween(circle, &[alpha=255], 1s)
+    loop _, obj in texts {
+        set obj.alpha = 0
+        spawn @fades kit.Tween(obj, &[alpha=255], 1s)
     }
+
+    await 500ms
+    await Press()
 }
 
-task Play () {
-    pico.output.sound "media/music.wav"
-    var score = 65              ;; all the rabbits: loses one at each hit
-    pin bad   = spawn Bad(72)
-
-    spawn {
-        pin fade = [alpha=255]
-        par {
-            await :clock until bad.angle >= 360
-            await motion.linear(fade, &[alpha=0], 300)
-        } with {
-            loop on :draw {
-                pico.set.layer(save_hint)
-                pico.set.effect <- [alpha=fade.alpha//1]
-                pico.set.layer(pico.layer.world)
-                pico.output.draw.layer(save_hint) <--
-                    &['%', x=0.5, y=0.07, w=0.8, h=0.04]
-                pico.output.draw.image("media/circle.png") <--
-                    &['%', x=0.5, y=0.5]
-            }
-        }
-    }
-
-    pin rabbits = tasks()
-    loop i, row in MAP {
-        loop j, v in row {
-            if v == 1 {
-                spawn @rabbits Rabbit((j * 18) + 90)
-            }
-        }
-        watching :clock until bad.angle >= 360*(i+1) {
-            par {
-                loop on :draw {
-                    pico.output.draw.text(#MAP - i) <--
-                        &['%', x=0.5, y=0.5, h=0.18]
-                }
-            } with {
-                loop r in rabbits {
-                    watching r {            ;; or it dies before its turn to jump
-                        await <:key.dn &[key=:Space] || :mouse.button.dn>
-                        emit @r :jump
-                        pico.output.sound(math.random(VOWELS))
-                    }
-                }
-            } with {
-                loop on :clock {
-                    loop r in rabbits {
-                        if (r ?? ::alive::) && pico.vs.rect.rect(bad.rect, r.rect) {
-                            emit @r :collided
-                            set score -= 1
-                            pico.output.sound "media/haho.mp3"
-                        }
-                    }
-                }
-            }
-        }
-        emit @rabbits :next
-    }
-    score
-}
+val Play = import task "play.atm"
 
 await Menu()
 var record = 0
 loop {
-    val total = await Play()
-    set record = math.max(record, total)
-    await End(total, record)
+    val score = await Play()
+    set record = math.max(record, score)
+    await End(score, record)
 }

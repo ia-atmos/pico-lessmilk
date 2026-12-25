@@ -1,0 +1,94 @@
+pin rabbits = tasks()
+
+var score = 65      ;; all the rabbits
+
+pin MAP = &[
+    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0],
+    [0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0],
+    [1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+    [0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1],
+    [0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1],
+    [0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1],
+    [0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+    [0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+]
+
+pin VOWELS = &["media/a.mp3", "media/e.mp3", "media/i.mp3", "media/o.mp3", "media/u.mp3"]
+
+val task Rabbit (angle) {
+    set pub.rect  = pico.get.image(sprites.rabbit, '%')
+    set pub.angle = angle
+    set pub.dist  = 0.82
+    set pub.alpha = 255
+    spawn kit.Sprite(pub, sprites.rabbit)
+
+    par :any {
+        await kit.Tween(pub, &[dist=0.32], 300ms)
+        ::ready::
+        await :jump
+        ::jumped::
+        pico.output.sound(math.random(VOWELS))
+        await kit.Tween(pub, &[dist=0.52], 400ms)
+        await kit.Tween(pub, &[dist=0.32], 600ms)
+        await(false)
+    } with {
+        await kit.Orbit(pub, CENTER)
+    } with {
+        await :collided
+        set score -= 1
+        pico.output.sound "media/haho.mp3"
+    } with {
+        await :next
+        await kit.Tween(pub, &[alpha=0], 300ms)
+    }
+}
+
+pico.output.sound "media/music.wav"
+
+pin bad = spawn Bad(72)
+spawn kit.Sprite(&[rect=CENTER], sprites.circle)
+
+spawn kit.Collisions([[bad]], [rabbits])
+
+;; each key makes the next rabbit jump
+spawn {
+    loop {
+        await Press()
+        loop r in rabbits {
+            if r ?? ::ready:: {
+                emit @r :jump
+                break
+            }
+        }
+    }
+}
+
+;; the hint, which fades after the first turn
+spawn {
+    pin hint = [
+        text  = "try to save the rabbits by pressing space",
+        rect  = &['%', x=0.5, y=0.07, h=0.045],
+        alpha = 255,
+    ]
+    spawn kit.Text(hint)
+    await :clock until bad.angle >= 360
+    await kit.Tween(hint, &[alpha=0], 500ms)
+}
+
+loop i, row in MAP {
+    spawn kit.Text <- [
+        text = to.string(#MAP - i),
+        rect = &['%', x=0.5, y=0.5, h=0.18],
+    ]
+    loop j, v in row {
+        if v == 1 {
+            spawn @rabbits Rabbit((j * 18) + 90)
+        }
+    }
+    await :clock until bad.angle >= 360 * (i+1)
+    emit @rabbits :next
+}
+
+pico.output.sound "media/yeah.mp3"
+score
