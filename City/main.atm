@@ -1,25 +1,5 @@
-val kit = import "kit.atm"
-
-pico.open &[
-    title = "Save the City (Atmos)",
-    dim   = ['!', w=500, h=500],
-]
-
-pico.set.effect &[color=[r=230, g=126, b=34]]
-pico.set.pencil &[
-    color = :white,
-    text  = [font="media/Courier.ttf", smooth=true],
-]
-
-pin sprites = [
-    bomb      = pico.layer.image &[path="media/bomb.png"],
-    explosion = pico.layer.image &[path="media/explosion.png"],
-    restart   = pico.layer.image &[path="media/restart.png"],
-    city      = pico.layer.images &[
-        path  = "media/city.png",
-        sheet = ['#', w=1, h=2],
-    ],
-]
+val kit  = import "kit.atm"
+val data = import "data.atm"
 
 val CITY = &['%', x=0.5, y=0.89, w=0.8, h=0.096, anchor=:S]
 

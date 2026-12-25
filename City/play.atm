@@ -4,26 +4,9 @@ pin letters = tasks()
 
 var score = 0
 
-val SENTENCES = &[
-    "type this sentence to start",
-    "great now keep typing",
-    "save the city from the bomb",
-    "the city is being evacuated right now",
-    "so each keystroke is saving lives",
-    "oh we have zome kommuncation ichues",
-    "can yu styll haer us",
-    "ze bomb iz cosyng interrrfrances",
-    "kip tyipng ur diong a good zob",
-    "yuo svaed allmoost eevrinoe",
-    "quysd skjlij qsiap apzokh z",
-    "faondzakjazhedluyedanljlcquef lol",
-    "- you are not supposed to see this -",
-    " - are you a hacker? - ",
-]
-
 val task Bomb () {
-    set pub.rect = pico.get.image(sprites.bomb, '%') ++ [x=0.5, y=-0.08]
-    spawn kit.Sprite(pub, sprites.bomb)
+    set pub.rect = pico.get.image(data.bomb, '%') ++ [x=0.5, y=-0.08]
+    spawn kit.Sprite(pub, data.bomb)
     await :start
     spawn kit.Move(pub.rect, &[y=0.18])
     loop on :collided {
@@ -58,7 +41,7 @@ val task Letter (char, x, delay) {
     }
 }
 
-spawn kit.Sprite(&[rect=CITY, frame=0], sprites.city)
+spawn kit.Sprite(&[rect=CITY, frame=0], data.city)
 
 spawn kit.Collisions([bomb], letters)
 
@@ -83,7 +66,7 @@ spawn {
 
 ;; each sentence is typed letter by letter
 spawn {
-    loop _, s in SENTENCES {
+    loop _, s in data.sentences {
         pin sentence = []
         loop j, c in s {
             if c != ' ' {
