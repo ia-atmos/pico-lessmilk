@@ -74,8 +74,7 @@ spawn kit.Collisions([[bad]], [rabbits])
 
 ;; each key makes the next rabbit jump
 spawn {
-    loop {
-        await Press()
+    loop on Press() {
         loop r in rabbits {
             if r ?? ::ready:: {
                 emit @r :jump
