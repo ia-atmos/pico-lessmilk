@@ -83,10 +83,7 @@ spawn {
 
 ;; each sentence is typed letter by letter
 spawn {
-    loop i, s in SENTENCES {
-        if i == 1 {
-            emit @bomb :start
-        }
+    loop _, s in SENTENCES {
         pin sentence = []
         loop j, c in s {
             if c != ' ' {
@@ -99,6 +96,7 @@ spawn {
             emit @l :typed
             set score += 5
         }
+        emit @bomb :start       ;; only the first one matters
     }
 }
 
