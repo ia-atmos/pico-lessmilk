@@ -108,6 +108,6 @@ await Menu()
 var record = 0
 loop {
     val score = await Play()
-    set record = math.max(record, score)
+    set record = (record, score) -> math.max
     await End(score, record)
 }
