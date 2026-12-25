@@ -186,25 +186,18 @@ task Animate (obj, frames, dur) {
 ;; * Returns:
 ;;    * `never`: runs forever
 ;; * Receives:
-;;    * `as`, `bs`: the sides, each a list of groups
-;;       * a group is a pool, or a list of tasks
+;;    * `as`, `bs`: the sides, each a pool, or a list of tasks
 ;;       * each task has a `rect`
-;;    * a task in both sides does not collide with itself
 ;; * Emits:
 ;;    * `:collided, other`: at both tasks, with the other one
 ;;;
 task Collisions (as, bs) {
     loop on :clock {
-        loop _, ga in as {
-            loop _, gb in bs {
-                loop a in iter.v(ga) {
-                    loop b in iter.v(gb) {
-                        if (a != b) && pico.vs.rect.rect(a.rect, b.rect) {
-                            emit @a :collided, b
-                            emit @b :collided, a
-                        }
-                        until a ?? ::done::     ;; it does not collide any more
-                    }
+        loop a in iter.v(as) {
+            loop b in iter.v(bs) {
+                if pico.vs.rect.rect(a.rect, b.rect) {
+                    emit @a :collided, b
+                    emit @b :collided, a
                 }
             }
         }

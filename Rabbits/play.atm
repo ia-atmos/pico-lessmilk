@@ -70,7 +70,7 @@ spawn {
     await kit.Tween(hint, &[alpha=0], 500ms)
 }
 
-spawn kit.Collisions([[bad]], [rabbits])
+spawn kit.Collisions([bad], rabbits)
 
 ;; each key makes the next rabbit jump
 spawn {
