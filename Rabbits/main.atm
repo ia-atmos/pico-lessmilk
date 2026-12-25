@@ -29,14 +29,6 @@ task Press () {
     await <:key.dn &[key=:Space] || :mouse.button.dn>
 }
 
-task Pulse (obj) {
-    set obj.scale = 1
-    loop {
-        await kit.Tween(obj, &[scale=1.1], 300ms)
-        await kit.Tween(obj, &[scale=1], 300ms)
-    }
-}
-
 task Menu () {
     ;; the enemy, which only walks in place
     spawn {
@@ -61,8 +53,8 @@ task Menu () {
         &['%', x=0.5, y=0.5, h=0.045],
     )
     spawn kit.Texts(lines)
-    spawn Pulse(lines[0])
-    spawn Pulse(lines[1])
+    spawn kit.Swing(lines[0], &[scale=1], &[scale=1.1], 300ms)
+    spawn kit.Swing(lines[1], &[scale=1], &[scale=1.1], 300ms)
 
     await Press()
 }

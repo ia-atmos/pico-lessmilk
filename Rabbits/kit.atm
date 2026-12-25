@@ -107,6 +107,26 @@ task Tween (obj, dst, dur) {
 }
 
 ;;;
+;; Swing: changes fields of an object between two values, back and forth.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to change
+;;    * `src`: the values at the start, and at each return
+;;    * `dst`: the values at the other end, of the same fields
+;;    * `dur`: the duration of each way
+;;;
+task Swing (obj, src, dst, dur) {
+    loop k, v in src {
+        set obj[k] = v
+    }
+    loop {
+        await Tween(obj, dst, dur)
+        await Tween(obj, src, dur)
+    }
+}
+
+;;;
 ;; Move: changes fields of an object at a constant speed.
 ;; * Returns:
 ;;    * `never`: runs forever
@@ -196,6 +216,7 @@ task Collisions (as, bs) {
     Text       = Text,
     Texts      = Texts,
     Tween      = Tween,
+    Swing      = Swing,
     Move       = Move,
     Animate    = Animate,
     Orbit      = Orbit,
