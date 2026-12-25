@@ -8,6 +8,9 @@ How it was measured:
 
 - The original is only available minified, together with Phaser: the game was
   taken out of it and indented again, so that tokens say more than lines.
+- What the game has only in the original is taken out of it before the count: the
+  loading screen (the images, the sounds, and the color of the window stay) and the
+  volume of the sounds.
 - Lines do not count comments and empty lines.
 - Tokens are counted by a single rule for both languages, which knows nothing about
   their operators:
@@ -38,8 +41,8 @@ await :key.dn &[key=:Arrow.Up]      await : key . dn & [ key = : Arrow . Up ]   
 | score      | 11 | 9 | 81 | 66 | -19% |
 | hint       | 12 | 12 | 117 | 82 | -30% |
 | collisions | 5 | 3 | 64 | 19 | -70% |
-| game over  | 16 | 15 | 164 | 86 | -48% |
-| **whole game** | **149** | **126** | **1471** | **1117** | **-24%** |
+| game over  | 16 | 15 | 158 | 86 | -46% |
+| **whole game** | **135** | **126** | **1364** | **1117** | **-18%** |
 
 The whole game also has what is in no part, such as the window and the images.
 
@@ -47,7 +50,7 @@ The whole game also has what is in no part, such as the window and the images.
 
 | Excerpt | Lines: js | atm | Tokens: js | atm | |
 |---|--:|--:|--:|--:|--:|
-| change of screens         | 9 | 4 | 102 | 15 | -85% |
+| change of screens         | 7 | 4 | 78 | 15 | -81% |
 | wait in the game over     | 3 | 2 | 58 | 16 | -72% |
 | pool and birth of enemies | 8 | 3 | 102 | 29 | -72% |
 | hint that fades           | 7 | 2 | 62 | 30 | -52% |
