@@ -49,6 +49,28 @@ task Text (obj) {
 }
 
 ;;;
+;; lines: places lines of text, one below the other.
+;; * Returns:
+;;    * `list`: a `[text, rect]` for each line, as `Text` receives
+;; * Receives:
+;;    * `rect`: `x`,`y` are the center of all lines, and `h` is the height of one line
+;;    * `texts`: list of strings, from top to bottom (`""`: an empty line)
+;;;
+func lines (rect, texts) {
+    val y0 = rect.y - (((#texts - 1) / 2) * rect.h)
+    val objs = []
+    loop i, text in texts {
+        if #text > 0 {
+            set objs[+] = [
+                text = text,
+                rect = ['%', x=rect.x, y=y0+(i*rect.h), h=rect.h],
+            ]
+        }
+    }
+    objs
+}
+
+;;;
 ;; Texts: draws many texts.
 ;; * Returns:
 ;;    * `never`: runs forever
@@ -181,6 +203,7 @@ task Collisions (as, bs) {
 [
     Sprite     = Sprite,
     Text       = Text,
+    lines      = lines,
     Texts      = Texts,
     Tween      = Tween,
     Move       = Move,

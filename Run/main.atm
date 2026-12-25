@@ -32,23 +32,13 @@ pin sprites = [
 ]
 
 task Over (score) {
-    spawn kit.Texts <- [
-        &[
-            text = "Game Over",
-            rect = ['%', x=0.5, y=0.2, h=0.09],
-        ],
-        [
-            text = "Score: " ++ to.string(score),
-            rect = &['%', x=0.5, y=0.4, h=0.09],
-        ],
-        &[
-            text = "press the UP arrow key",
-            rect = ['%', x=0.5, y=0.6, h=0.09],
-        ],
-        &[
-            text = "to restart",
-            rect = ['%', x=0.5, y=0.7, h=0.09],
-        ],
+    spawn kit.Texts <-- kit.lines &['%', x=0.5, y=0.5, h=0.09] <- [
+        "Game Over",
+        "",
+        "Score: " ++ to.string(score),
+        "",
+        "press the UP arrow key",
+        "to restart",
     ]
     await 800ms
     await :key.dn &[key=:Arrow.Up]

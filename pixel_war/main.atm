@@ -33,23 +33,13 @@ task Intro () {
 }
 
 task Over (score) {
-    spawn kit.Texts <- [
-        &[
-            text = "game over",
-            rect = ['%', x=0.5, y=0.3, h=0.06],
-        ],
-        [
-            text = "score: " ++ to.string(score),
-            rect = &['%', x=0.5, y=0.45, h=0.06],
-        ],
-        &[
-            text = "press the UP arrow",
-            rect = ['%', x=0.5, y=0.6, h=0.06],
-        ],
-        &[
-            text = "key to restart",
-            rect = ['%', x=0.5, y=0.7, h=0.06],
-        ],
+    spawn kit.Texts <-- kit.lines &['%', x=0.5, y=0.5, h=0.06] <- [
+        "game over",
+        "",
+        "score: " ++ to.string(score),
+        "",
+        "press the UP arrow",
+        "key to restart",
     ]
     await 800ms
     await :key.dn &[key=:Arrow.Up]

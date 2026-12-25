@@ -22,7 +22,7 @@ await :key.dn &[key=:Arrow.Up]      await key dn key Arrow Up       6 words
 await 250ms                         await 250ms                     2 words
 ```
 
-- Not counted: Phaser, on one side, and `kit.atm`, on the other (93 lines, 274
+- Not counted: Phaser, on one side, and `kit.atm`, on the other (107 lines, 317
   words).
 
 ## Size
@@ -34,8 +34,8 @@ await 250ms                         await 250ms                     2 words
 | score      |  11 |   9 |   37 |   31 | -16% |
 | hint       |  12 |  12 |   51 |   34 | -33% |
 | collisions |   5 |   3 |   30 |    7 | -77% |
-| game over  |  16 |  22 |   67 |   57 | -15% |
-| **whole game** | **149** | **133** | **654** | **507** | **-22%** |
+| game over  |  16 |  12 |   67 |   32 | -52% |
+| **whole game** | **149** | **123** | **654** | **482** | **-26%** |
 
 The whole game also has what is in no part, such as the window and the images.
 
@@ -48,8 +48,10 @@ The whole game also has what is in no part, such as the window and the images.
 | pool and birth of enemies |  8 | 3 | 47 | 16 | -66% |
 | hint that fades           |  7 | 2 | 28 | 13 | -54% |
 | from arrows to speed      | 15 | 8 | 84 | 48 | -43% |
+| texts of the game over    |  6 | 8 | 24 | 21 | -12% |
 
-They are all about time, sequence, and lifetime. In the wait of the game over,
+They are about time, sequence, and lifetime, but for the texts, whose lines
+`kit.lines` places as Phaser does with a string with `\n`. In the wait of the game over,
 Phaser needs two functions, and a variable between them:
 
 ```
@@ -74,13 +76,9 @@ await :key.dn &[key=:Arrow.Up]
 
 | Excerpt | Lines: js | atm | Words: js | atm | |
 |---|--:|--:|--:|--:|--:|
-| texts of the game over | 6 | 18 | 24 | 46 |  +92% |
 | walls of the player    | 1 |  5 |  5 | 23 | +360% |
 
-They are about data, or about what Phaser gives ready:
-
-- texts: a single string with `\n`, against four tables, each with its `rect`
-- walls: `collideWorldBounds = true`, against the limits of each axis (`lim`)
+Phaser gives it ready: `collideWorldBounds = true`, against the limits of each axis (`lim`)
 
 ## Control variables
 

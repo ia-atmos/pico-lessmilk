@@ -45,8 +45,8 @@ numbers. It compares the screenshots and the sounds:
 
 | Game | Frames | Equal shots | Mean diff | Worst diff | Sounds |
 |---|--:|--:|--:|--:|--:|
-| `Run`              |  4000 | 294/400 | 0.50% | 8.02% | 3/3     |
-| `pixel_war`        |  6000 | 410/600 | 0.05% | 6.98% | 84/84   |
+| `Run`              |  4000 | 294/400 | 0.51% | 8.34% | 3/3     |
+| `pixel_war`        |  6000 | 410/600 | 0.05% | 7.00% | 84/84   |
 | `box_jump`         |  7600 | 155/380 | 0.02% | 0.51% | 55/55   |
 | `man_penguins`     | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `fill_the_holes`   |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
@@ -101,7 +101,7 @@ The differences that remain:
   With both arrows held, left prevails; the original ignores the second one. The
   ship moves 1 frame after the key, which may turn into a hit, or not, during a
   kick; the script has a seed with no such case. The final screen comes 1 frame
-  later: the 6.98% are from a screenshot in that frame.
+  later: the 7.00% are from a screenshot in that frame.
   From 2000 points on, the original hangs, as the wait between two bullets gets
   to 0; the port creates one per frame, up to 25 at a time, as lessmilk.com.
 - `box_jump`: as in lessmilk.com, a key that is held jumps again at the ground. In
@@ -117,6 +117,9 @@ The differences that remain:
 - `Run`, `pixel_war`: the sizes are those of the images, as in lessmilk.com, and
   the other numbers are round, such as the heights of the texts. The scripts put
   them in the original too.
+- `Run`, `pixel_war`, `box_jump`: the lines of the final screen are one right below
+  the other, around the center, as in lessmilk.com. The scripts put them so in the
+  original too.
 - `save_the_city`: after the first explosion, the original leaves the scene 1
   pixel off; the port restores it.
 - `connected`, `fill_the_holes`: the particles of the final screen, and the tiles

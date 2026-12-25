@@ -13,7 +13,11 @@ SEED=3          # the ship takes a bonus, and shoots three before a hit
 # the line of the ship, the turn of the bonus, and the heights of the texts are the
 # same too
 # the sizes are those of the images in both, as `pico.get.image` gives them
-SED_REF='s/Player (0.5, 0.86)/Player (0.5, 0.85)/
+SED_REF='s/y=0.3, h=0.06 /y=0.35, h=0.06 /
+s/y=0.45, h=0.06 /y=0.47, h=0.06 /
+s/y=0.6, h=0.06 /y=0.59, h=0.06 /
+s/y=0.7, h=0.06 /y=0.65, h=0.06 /
+s/Player (0.5, 0.86)/Player (0.5, 0.85)/
 s/y=0.05, h=0.075/y=0.05, h=0.07/
 s/\/ 3500/\/ 3600/
 s/w = 0.023, h = 0.016/w = 0.026666667312384, h = 0.016000000759959/

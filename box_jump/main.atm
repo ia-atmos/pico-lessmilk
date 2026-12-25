@@ -23,19 +23,13 @@ pin sprites = [
 ]
 
 task End (deaths) {
-    spawn kit.Texts <- [
-        &[
-            text = "you finished the game! :-D",
-            rect = ['%', x=0.5, y=0.3, h=0.175],
-        ],
-        [
-            text = to.stringf("and died %d times", deaths),
-            rect = &['%', x=0.5, y=0.5, h=0.125],
-        ],
-        &[
-            text = "can you do better?",
-            rect = ['%', x=0.5, y=0.6, h=0.125],
-        ],
+    spawn kit.Text <- [
+        text = "you finished the game! :-D",
+        rect = &['%', x=0.5, y=0.4, h=0.175],
+    ]
+    spawn kit.Texts <-- kit.lines &['%', x=0.5, y=0.6, h=0.125] <- [
+        to.stringf("and died %d times", deaths),
+        "can you do better?",
     ]
     await(false)
 }
