@@ -1,35 +1,9 @@
 import math, to
 
 val kit = import "kit.atm"
+pin R   = import "res.atm"
 
-pico.open &[
-    title = "Run (Atmos)",
-    dim   = ['!', w=350, h=350],
-]
 math.randomseed()
-
-pico.set.effect &[color=[r=52, g=73, b=94]]
-pico.set.pencil &[
-    color = :white,
-    text  = [font="media/Arial.ttf", smooth=true],
-]
-
-pin sprites = [
-    player = pico.layer.images &[
-        path  = "media/player.png",
-        sheet = ['#', w=2, h=4],
-    ],
-    enemies = [
-        pico.layer.images &[
-            path  = "media/enemy1.png",
-            sheet = ['#', w=2, h=1],
-        ],
-        pico.layer.images &[
-            path  = "media/enemy2.png",
-            sheet = ['#', w=2, h=1],
-        ],
-    ],
-]
 
 task Over (score) {
     spawn kit.Texts <-- pico.get.lines (
