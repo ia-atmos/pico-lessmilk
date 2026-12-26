@@ -1,6 +1,6 @@
 # Run: Atmos and Phaser
 
-A comparison of the game in Atmos (`main.atm`, `play.atm`, and `res.atm`, with the
+A comparison of the game in Atmos (`main.atm` and `play.atm`, with the
 tasks of `kit.atm`) with the original of [lessmilk.com](https://www.lessmilk.com/run/), in
 Phaser 1.1.3.
 
@@ -43,7 +43,7 @@ await :key.dn &[key=:Arrow.Up]      await : key.dn & [ key = : Arrow.Up ]       
 | hint       | 12 | 12 | 77 | 74 | -4% |
 | collisions | 5 | 3 | 40 | 17 | -57% |
 | game over  | 16 | 15 | 108 | 74 | -31% |
-| **whole game** | **135** | **130** | **918** | **956** | **+4%** |
+| **whole game** | **135** | **126** | **918** | **940** | **+2%** |
 
 The whole game also has what is in no part, such as the window and the images.
 

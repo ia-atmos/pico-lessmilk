@@ -15,11 +15,8 @@ original code. The files of the originals come with no license.
 | `Rabbits` | [I Hate Rabbits](https://www.lessmilk.com/i-hate-rabbits/) |
 | `City`    | [Save the City](https://www.lessmilk.com/save-the-city/) |
 
-Each game has two files, as in Atmos:
-
-- `res.js`: the window, the colors, the font, the images, the sounds, the sentences, and the
-  levels (`res.atm`)
-- `game.js`: the game (`main.atm`, `play.atm`, and `over.atm`)
+Each game is a single `game.js` (`main.atm`, `play.atm`, and `over.atm`), and `Jump`
+also has the levels in `maps.js` (`maps.atm`), as in Atmos.
 
 What changes from the originals:
 
@@ -31,6 +28,6 @@ The games play the same: with the same keys and the same random numbers, the
 screens and the sounds are those of the originals, except for the fade of the
 hints and the phase of some animations.
 
-To run them, a page loads Phaser 1.1.3, `res.js`, and `game.js`, in this order,
+To run them, a page loads Phaser 1.1.3, `maps.js`, if any, and `game.js`, in this order,
 next to the directories `images/` and `sounds/` of the original, which are not
 here.

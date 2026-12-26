@@ -2,18 +2,32 @@ pin rabbits = tasks()
 
 var score = 65      ;; all the rabbits
 
+val MAP = &[
+    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0],
+    [0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0],
+    [1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+    [0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1],
+    [0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1],
+    [0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1],
+    [0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0],
+    [0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+]
+
+val VOWELS = &["media/a.mp3", "media/e.mp3", "media/i.mp3", "media/o.mp3", "media/u.mp3"]
+
 val task Bad () {
-    set pub.rect  = pico.get.image(R.bad[0], '%')
+    set pub.rect  = pico.get.image(sprites.bad[0], '%')
     set pub.angle = 0
     set pub.dist  = 0.313
     spawn kit.Animate(pub, &[0, 1], 200ms)
     spawn kit.Move(pub, &[angle=72])    ;; a turn in 5s
     spawn kit.Orbit(pub, CENTER)
-    await kit.Sprite(pub, R.bad)
+    await kit.Sprite(pub, sprites.bad)
 }
 
 val task Rabbit (angle) {
-    set pub.rect  = pico.get.image(R.rabbit, '%')
+    set pub.rect  = pico.get.image(sprites.rabbit, '%')
     set pub.angle = angle
     set pub.dist  = 0.82
     set pub.alpha = 255
@@ -22,27 +36,27 @@ val task Rabbit (angle) {
         ::ready::
         await :jump
         ::jumped::
-        pico.output.sound(math.random(R.vowels))
+        pico.output.sound(math.random(VOWELS))
         await kit.Tween(pub, &[dist=0.52], 400ms)
         await kit.Tween(pub, &[dist=0.32], 600ms)
     }
     spawn kit.Orbit(pub, CENTER)
-    spawn kit.Sprite(pub, R.rabbit)
+    spawn kit.Sprite(pub, sprites.rabbit)
 
     par :any {
         await :collided
         set score -= 1
-        pico.output.sound(R.sounds.haho)
+        pico.output.sound "media/haho.mp3"
     } with {
         await :save
         await kit.Tween(pub, &[alpha=0], 300ms)
     }
 }
 
-pico.output.sound(R.sounds.music)
+pico.output.sound "media/music.wav"
 
 pin bad = spawn Bad()
-spawn kit.Sprite(&[rect=CENTER], R.circle)
+spawn kit.Sprite(&[rect=CENTER], sprites.circle)
 
 ;; the hint, which fades after the first turn
 spawn {
@@ -70,9 +84,9 @@ spawn {
     }
 }
 
-loop i, row in R.levels {
+loop i, row in MAP {
     spawn kit.Text <- [
-        text = to.string(#R.levels - i),
+        text = to.string(#MAP - i),
         rect = &['%', x=0.5, y=0.5, h=0.18],
     ]
     loop j, v in row {
@@ -84,5 +98,5 @@ loop i, row in R.levels {
     emit @rabbits :save
 }
 
-pico.output.sound(R.sounds.yeah)
+pico.output.sound "media/yeah.mp3"
 score

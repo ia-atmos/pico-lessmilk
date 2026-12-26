@@ -24,8 +24,7 @@ The games were originally created by Thomas Palef, in Phaser, for
 Each game is a single `main.atm`, plus the maps in some of them, but in
 `Run`, `War`, `Jump`, `Rabbits`, and `City` the match, with its tasks, is in
 `play.atm`, which `main.atm` imports as a task. In `City`, so is the final screen
-(`over.atm`). The window, the images, the sounds, and the levels of those five
-are in `res.atm`.
+(`over.atm`).
 `lib/` has the auxiliary modules `motion`, `tween`, and `easing`, and those
 five games have their own, `kit`, with tasks analogous to those of Phaser.
 `js/` has the originals of the same five in JavaScript, adapted for the comparison;
@@ -187,12 +186,8 @@ Neither Phaser nor `kit.atm` counts.
 | Metric | js | atm | |
 |---|--:|--:|--:|
 | **Size** | | | |
-| tokens, without `res` | 4588 | 4509 | -2% |
-| tokens, only `res` | 2149 | 2190 | +2% |
-| tokens, with `res` | 6737 | 6699 | -1% |
-| lines, without `res` | 625 | 666 | +7% |
-| lines, only `res` | 188 | 179 | -5% |
-| lines, with `res` | 813 | 845 | +4% |
+| tokens | 6737 | 6567 | -3% |
+| lines | 813 | 818 | +1% |
 | **State** | | | |
 | control variables | 21 | 1 | -95% |
 | functions that use each one, on average | 2.3 | - | |
@@ -213,28 +208,18 @@ Each group is explained below.
 
 ### Size
 
-`res` is `res.js` and `res.atm`, which hold the same: the window, the colors, the font,
-the images, the sounds, the sentences, and the levels.
+The images, the sounds, the sentences, and the levels count in both.
 The rule for the tokens is in [Run/README.md](Run/README.md), which compares `Run`
 with the original as it was published, and so has other numbers.
 
-| Tokens | without `res` | | only `res` | | with `res` | |
+| | Tokens: js | atm | | Lines: js | atm | |
 |---|--:|--:|--:|--:|--:|--:|
-| `Run` | 803 / 786 | -2% | 125 / 170 | +36% | 928 / 956 | +3% |
-| `War` | 1017 / 1157 | +14% | 197 / 207 | +5% | 1214 / 1364 | +12% |
-| `Jump` | 757 / 715 | -6% | 1117 / 1126 | +1% | 1874 / 1841 | -2% |
-| `Rabbits` | 1125 / 970 | -14% | 503 / 466 | -7% | 1628 / 1436 | -12% |
-| `City` | 886 / 881 | -1% | 207 / 221 | +7% | 1093 / 1102 | +1% |
-| **total** | **4588 / 4509** | **-2%** | **2149 / 2190** | **+2%** | **6737 / 6699** | **-1%** |
-
-| Lines | without `res` | | only `res` | | with `res` | |
-|---|--:|--:|--:|--:|--:|--:|
-| `Run` | 103 / 102 | -1% | 22 / 28 | +27% | 125 / 130 | +4% |
-| `War` | 149 / 188 | +26% | 30 / 28 | -7% | 179 / 216 | +21% |
-| `Jump` | 112 / 108 | -4% | 54 / 50 | -7% | 166 / 158 | -5% |
-| `Rabbits` | 148 / 145 | -2% | 41 / 34 | -17% | 189 / 179 | -5% |
-| `City` | 113 / 123 | +9% | 41 / 39 | -5% | 154 / 162 | +5% |
-| **total** | **625 / 666** | **+7%** | **188 / 179** | **-5%** | **813 / 845** | **+4%** |
+| `Run` | 928 | 940 | +1% | 125 | 126 | +1% |
+| `War` | 1214 | 1324 | +9% | 179 | 208 | +16% |
+| `Jump` | 1874 | 1821 | -3% | 166 | 155 | -7% |
+| `Rabbits` | 1628 | 1408 | -14% | 189 | 173 | -8% |
+| `City` | 1093 | 1074 | -2% | 154 | 156 | +1% |
+| **total** | **6737** | **6567** | **-3%** | **813** | **818** | **+1%** |
 
 #### Examples
 
@@ -295,7 +280,7 @@ loop _, n on :score {
 }
 ```
 
-`res`: an image with many frames and a sound, in `Run` (2 lines / 7).
+The resources: an image with many frames and a sound, in `Run` (2 lines / 5).
 
 ```
 // js
@@ -310,9 +295,7 @@ player = pico.layer.images &[
     sheet = ['#', w=2, h=4],
 ],
 ...
-sounds = &[
-    hit = "media/hit.wav",
-],
+pico.output.sound "media/hit.wav"
 ```
 
 ### Control variables
@@ -352,7 +335,7 @@ loop {
 
 - In `Rabbits`, the label `::ready::`, which `r ?? ::ready::` tests, has the role of
   `jumped` and `enter`, but nothing has to update it.
-- The index of a loop (`loop i, level in R.levels`) does not count, since only the
+- The index of a loop (`loop i, level in MAP.levels`) does not count, since only the
   loop updates it.
 
 ### Structure
@@ -365,7 +348,8 @@ loop {
 | conditions, with each `until` | 46 | 29 |
 
 - Names: the fields of `Play`, 11 of which are sounds, and the variables of the
-  outermost block of `play.atm`. Tasks and functions do not count.
+  outermost block of `play.atm`. Tasks, functions, and constant data (the sentences and
+  the levels) do not count.
 - Conditions: each `if`, and each branch of `ifs` with a condition.
 
 By game:
@@ -415,7 +399,7 @@ if (k == 0) return;
 ```
 ;; atm
 if k != 0 {
-    spawn @cubes Cube(j, R.kinds[k])
+    spawn @cubes Cube(j, MAP.kinds[k])
 }
 ```
 
@@ -529,7 +513,7 @@ levels[this.level].forEach(function(k, i) {             // newLevel
 
 ```
 ;; atm
-loop i, level in R.levels {
+loop i, level in MAP.levels {
 ```
 
 | | js: variables | in 2 or more | in 3 or more | atm: variables | in 2 or more | in 3 or more |
@@ -542,8 +526,8 @@ loop i, level in R.levels {
 | **total** | **165** | **75** | **28** | **128** | **33** | **11** |
 
 They are the fields of `this`, the globals, the local variables, and the parameters,
-and, in Atmos, `pub` as one variable per task. `res` and what belongs to the
-libraries do not count.
+and, in Atmos, `pub` as one variable per task. What belongs to the libraries does
+not count, and neither do the size of the window, the images, and the constant data.
 
 The distance in lines from the first to the last use of each variable is not here,
 since it depends on the order of the functions: the best one found for the
@@ -571,7 +555,7 @@ ends, and what it started (the image and the movement) dies with it:
 ;; atm
 val task Shot :Shot (x, y) {
     ...
-    spawn kit.Sprite(pub, R.fire)
+    spawn kit.Sprite(pub, sprites.fire)
     spawn kit.Move(pub.rect, &[y=-1])
     par :any {
         await kit.Out(pub.rect)
@@ -615,6 +599,6 @@ takeBonus: function(player, bonus) {
 ```
 ;; atm
 await :collided
-pico.output.sound(R.sounds.bonus)
+pico.output.sound "media/bonus.wav"
 emit @game :score, 100
 ```

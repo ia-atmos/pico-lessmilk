@@ -2,7 +2,7 @@ pin enemies = tasks(30)
 var score = 0
 
 val task Player () {
-    set pub.rect = pico.get.image(R.player[0], '%') ++ &[x=0.5, y=0.5]
+    set pub.rect = pico.get.image(sprites.player[0], '%') ++ &[x=0.5, y=0.5]
     set pub.frame = 2
     val lim = [
         x = [pub.rect.w/2, 1 - (pub.rect.w/2)],
@@ -11,7 +11,7 @@ val task Player () {
     pin vel  = [x=0, y=0]
     pin step = [frame=0]
 
-    spawn kit.Sprite(pub, R.player)
+    spawn kit.Sprite(pub, sprites.player)
     spawn kit.Animate(step, &[0, 1], 100ms)
     spawn kit.Move(pub.rect, vel, lim)
 
@@ -77,7 +77,7 @@ watching player {
     } with {
         ;; the enemies, from a random side
         loop on 500ms {
-            val sprite = math.random(R.enemies)
+            val sprite = math.random(sprites.enemies)
             val dim = pico.get.image(sprite[0], '%')
             val w, h = (dim.w, dim.h)
             ;; from out of the screen to out of the other side
@@ -92,5 +92,5 @@ watching player {
     }
 }
 
-pico.output.sound(R.sounds.hit)
+pico.output.sound "media/hit.wav"
 score
