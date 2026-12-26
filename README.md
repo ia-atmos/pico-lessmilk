@@ -269,3 +269,37 @@ By game:
 | `Jump`    | 13 | 4 | 9  | 4 | 9 |
 | `Rabbits` | 10 | 3 | 8  | 2 | 4 |
 | `City`    | 14 | 3 | 11 | 1 | 4 |
+
+### What the conditions read
+
+The same conditions, with each `until`, by the widest scope of what they read:
+
+- screen: the state of the whole screen (a field of `this`, or a variable of the
+  outermost block of a file), which any function or task may change
+- local: only of the task, the function, or the loop, or an object received
+- keyboard: comes from the library
+
+| | js: screen | local | keyboard | atm: screen | local | keyboard |
+|---|--:|--:|--:|--:|--:|--:|
+| `Run`     | 3 | 0 | 4 | 0 | 1 | 4 |
+| `War`     | 6 | 2 | 3 | 1 | 3 | 3 |
+| `Jump`    | 6 | 2 | 1 | 2 | 6 | 1 |
+| `Rabbits` | 5 | 3 | 0 | 2 | 2 | 0 |
+| `City`    | 9 | 1 | 1 | 3 | 1 | 0 |
+| **total** | **29** | **8** | **9** | **8** | **13** | **8** |
+| | 63% | 17% | 20% | 28% | 45% | 28% |
+
+The end of a level of `Jump`, for instance:
+
+```
+// js: this.player, in update
+if (this.player.x >= w - 60) this.nextLevel();
+```
+
+```
+;; atm: the rectangle of the task Player itself
+await :clock until pub.rect.x >= 0.95
+```
+
+In `Rabbits`, `r ?? ::ready::` counts as local, since `r` is of the loop, but it
+reads the state of another task.
