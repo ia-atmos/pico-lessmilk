@@ -1,4 +1,4 @@
-;; The resources of the game: the window, the colors, the images, and the levels.
+;; The resources of the game: the window, the colors, the font, the images, the sounds, and the levels.
 
 pico.open &[
     title = "Box Jump (Atmos)",
@@ -16,6 +16,12 @@ pico.set.pencil &[
     cube   = pico.layer.image &[path="media/cube.png"],
     line   = pico.layer.image &[path="media/line.png"],
     pixel  = pico.layer.image &[path="media/pixel.png"],
+
+    sounds = &[
+        hit   = "media/hit.wav",
+        jump  = "media/jump.wav",
+        music = "media/music.wav",
+    ],
 
     ;; the cubes of each level, as indexes in kinds (0: none)
     levels = &[

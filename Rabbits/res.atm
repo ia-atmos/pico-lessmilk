@@ -1,7 +1,7 @@
-;; The resources of the game: the window, the colors, the images, the levels, and the sounds.
+;; The resources of the game: the window, the colors, the font, the images, the sounds, and the levels.
 
 pico.open &[
-    title = "I hate Rabbits (Atmos)",
+    title = "I Hate Rabbits (Atmos)",
     dim   = ['!', w=450, h=450],
 ]
 
@@ -32,5 +32,10 @@ pico.set.pencil &[
         [0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     ],
 
+    sounds = &[
+        music = "media/music.wav",
+        yeah  = "media/yeah.mp3",
+        haho  = "media/haho.mp3",
+    ],
     vowels = &["media/a.mp3", "media/e.mp3", "media/i.mp3", "media/o.mp3", "media/u.mp3"],
 ]

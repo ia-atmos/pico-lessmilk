@@ -48,9 +48,8 @@ var Play = {
         this.lives = 3;
         this.evolution = 0;
         score = 0;
-        var style = { font: "30px Arial", fill: "#fff" };
-        this.livesLabel = this.add.text(w - 25, 10, this.lives, style);
-        this.scoreLabel = this.add.text(10, 10, "0", style);
+        this.livesLabel = this.add.text(w - 25, 10, this.lives, style(30));
+        this.scoreLabel = this.add.text(10, 10, "0", style(30));
     },
 
     update: function() {
@@ -151,11 +150,7 @@ var Play = {
 
 var Over = {
     create: function() {
-        var label = this.add.text(w / 2, h / 2, "game over\n\nscore: " + score + "\n\npress the UP arrow\nkey to restart", {
-            font: "30px Arial",
-            fill: "#fff",
-            align: "center"
-        });
+        var label = this.add.text(w / 2, h / 2, "game over\n\nscore: " + score + "\n\npress the UP arrow\nkey to restart", style(30));
         label.anchor.setTo(.5, .5);
         this.cursor = this.input.keyboard.createCursorKeys();
         this.readyTime = this.time.now + 800;

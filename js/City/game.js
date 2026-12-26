@@ -8,11 +8,7 @@ var Play = {
         this.fireSound = this.add.audio("fire");
         this.expSound = this.add.audio("exp");
         this.hitSound = this.add.audio("hit");
-        this.hint = this.add.text(w / 2, h / 2 - 80, "use your keyboad\nto type the sentence below", {
-            font: "25px Courier",
-            fill: "#fff",
-            align: "center"
-        });
+        this.hint = this.add.text(w / 2, h / 2 - 80, "use your keyboad\nto type the sentence below", style(25));
         this.hint.anchor.setTo(.5, .5);
         this.level = 0;
         this.score = 0;
@@ -50,10 +46,7 @@ var Play = {
         for (var i = 0; i < this.sentence.length; i++) {
             if (this.sentence[i] != " ") {
                 var x = (w - this.sentence.length * 13) / 2 + i * 13;
-                var text = this.add.text(x, h - 40, this.sentence[i], {
-                    font: "20px Courier",
-                    fill: "#fff"
-                });
+                var text = this.add.text(x, h - 40, this.sentence[i], style(20));
                 text.alpha = 0;
                 this.add.tween(text).delay(i * 20).to({ alpha: 1 }, 200).start();
                 this.letters.add(text);
@@ -112,10 +105,7 @@ var Play = {
 
     showScore: function() {
         this.city.frame = 1;
-        var text = this.add.text(w / 2, 100, "the city is gone. you saved " + this.score + " lives", {
-            font: "18px Courier",
-            fill: "#fff"
-        });
+        var text = this.add.text(w / 2, 100, "the city is gone. you saved " + this.score + " lives", style(18));
         text.anchor.setTo(.5, 0);
         text.alpha = 0;
         this.add.tween(text).delay(1000).to({ alpha: 1 }, 1000).start();

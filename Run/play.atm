@@ -92,5 +92,5 @@ watching player {
     }
 }
 
-pico.output.sound "media/hit.wav"
+pico.output.sound(R.sounds.hit)
 score

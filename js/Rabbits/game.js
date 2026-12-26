@@ -14,11 +14,7 @@ function orbit(angle, dist) {
 }
 
 function newLabel(state, x, y, size, text) {
-    var label = state.add.text(x, y, text, {
-        font: size + "px Arial",
-        fill: "#fff",
-        align: "center"
-    });
+    var label = state.add.text(x, y, text, style(size));
     label.anchor.setTo(.5, .5);
     return label;
 }
@@ -69,7 +65,7 @@ var Play = {
         this.hint = newLabel(this, w / 2 + .5, 30, 20, "try to save the rabbits by pressing space");
         this.label = newLabel(this, w / 2, h / 2, 80, "");
         this.hitSound = this.add.audio("haho");
-        this.jumpSounds = ["a", "e", "i", "o", "u"].map(function(key) {
+        this.jumpSounds = vowels.map(function(key) {
             return this.add.audio(key);
         }, this);
         this.add.audio("music").play();
@@ -130,7 +126,7 @@ var Play = {
         }, this);
         if (!next || next.enter.isRunning) return;
         next.jumped = true;
-        this.jumpSounds[rand(5)].play();
+        this.jumpSounds[rand(vowels.length)].play();
         this.add.tween(next)
             .to(orbit(next.rotation, this.radius + 90), 400)
             .to({ x: next.x, y: next.y }, 600)

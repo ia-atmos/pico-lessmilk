@@ -1,7 +1,16 @@
-// The resources of the game: the window, the color, the images, and the sound.
+// The resources of the game: the window, the colors, the font, the images, and the sound.
 
 var w = 350;
 var h = 350;
+document.title = "Run";
+
+function style(size) {
+    return {
+        font: size + "px Arial",
+        fill: "#fff",
+        align: "center"
+    };
+}
 
 var Load = {
     preload: function() {

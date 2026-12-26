@@ -29,12 +29,12 @@ val task Player () {
             if init {
                 set init = false
                 set vel.x = 0.28
-                pico.output.sound "media/music.wav"
+                pico.output.sound(R.sounds.music)
             }
 
             ::jumping::
             set vel.y = -1.225
-            pico.output.sound "media/jump.wav"
+            pico.output.sound(R.sounds.jump)
             watching :clock until pub.rect.y >= 0.65 {
                 await kit.Move(pub, &[angle=257])   ;; half a turn in each jump
             }
@@ -52,7 +52,7 @@ val task Player () {
             speed = [0.1, 0.7],
             dur   = 250ms,
         ])
-        pico.output.sound "media/hit.wav"
+        pico.output.sound(R.sounds.hit)
         false
     }
 }

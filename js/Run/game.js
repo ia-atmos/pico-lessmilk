@@ -14,14 +14,8 @@ var Play = {
         this.player.animations.add("up", [4, 5], 10, true);
         this.player.animations.add("left", [6, 7], 10, true);
         this.enemies = [this.newGroup("enemy1"), this.newGroup("enemy2")];
-        this.label = this.add.text(15, 10, "score: 0", {
-            font: "20px Arial",
-            fill: "#fff"
-        });
-        this.hint = this.add.text(w / 2 + 1, h - 50, "use the arrow keys to move", {
-            font: "20px Arial",
-            fill: "#fff"
-        });
+        this.label = this.add.text(15, 10, "score: 0", style(20));
+        this.hint = this.add.text(w / 2 + 1, h - 50, "use the arrow keys to move", style(20));
         this.hint.anchor.setTo(.5, 1);
         this.cursor.up.onDown.addOnce(this.hideHint, this);
         this.enemyTime = 0;
@@ -102,11 +96,7 @@ var Play = {
 
 var Over = {
     create: function() {
-        var label = this.add.text(w / 2, h / 2, "game over\n\nscore: " + score + "\n\npress the UP arrow key\nto restart", {
-            font: "30px Arial",
-            fill: "#fff",
-            align: "center"
-        });
+        var label = this.add.text(w / 2, h / 2, "game over\n\nscore: " + score + "\n\npress the UP arrow key\nto restart", style(30));
         label.anchor.setTo(.5, .5);
         this.cursor = this.input.keyboard.createCursorKeys();
         this.readyTime = this.time.now + 800;

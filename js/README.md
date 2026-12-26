@@ -17,7 +17,7 @@ original code. The files of the originals come with no license.
 
 Each game has two files, as in Atmos:
 
-- `res.js`: the window, the color, the images, the sounds, the texts, and the
+- `res.js`: the window, the colors, the font, the images, the sounds, the sentences, and the
   levels (`res.atm`)
 - `game.js`: the game (`main.atm`, `play.atm`, and `over.atm`)
 

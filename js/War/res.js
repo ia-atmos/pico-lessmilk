@@ -1,7 +1,16 @@
-// The resources of the game: the window, the color, the images, and the sounds.
+// The resources of the game: the window, the colors, the font, the images, and the sounds.
 
 var w = 300;
 var h = 500;
+document.title = "Pixel War";
+
+function style(size) {
+    return {
+        font: size + "px Arial",
+        fill: "#fff",
+        align: "center"
+    };
+}
 
 var Load = {
     preload: function() {

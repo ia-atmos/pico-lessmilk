@@ -1,4 +1,4 @@
-;; The resources of the game: the window, the colors, and the images.
+;; The resources of the game: the window, the colors, the font, the images, and the sounds.
 
 pico.open &[
     title = "Pixel War (Atmos)",
@@ -21,5 +21,13 @@ pico.set.pencil &[
     bullet = pico.layer.images &[
         path  = "media/bullet.png",
         sheet = ['#', w=2, h=1],
+    ],
+
+    sounds = &[
+        hit   = "media/hit.wav",
+        fire  = "media/fire.wav",
+        exp   = "media/exp.wav",
+        dead  = "media/dead.wav",
+        bonus = "media/bonus.wav",
     ],
 ]

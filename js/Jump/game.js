@@ -39,10 +39,7 @@ var Play = {
     },
 
     newLabel: function(x, y, text) {
-        var label = this.add.text(x, y, text, {
-            font: "18px Arial",
-            fill: "#fff"
-        });
+        var label = this.add.text(x, y, text, style(18));
         label.anchor.setTo(.5, .5);
         return label;
     },
@@ -114,15 +111,9 @@ var Play = {
 
 var Over = {
     create: function() {
-        var title = this.add.text(w / 2, h / 2 - 20, "you finished the game! :-D", {
-            font: "30px Arial",
-            fill: "#fff"
-        });
+        var title = this.add.text(w / 2, h / 2 - 20, "you finished the game! :-D", style(30));
         title.anchor.setTo(.5, .5);
-        var label = this.add.text(w / 2, h / 2 + 20, "and died " + deaths + " times\ncan you do better?", {
-            font: "20px Arial",
-            fill: "#fff"
-        });
+        var label = this.add.text(w / 2, h / 2 + 20, "and died " + deaths + " times\ncan you do better?", style(20));
         label.anchor.setTo(.5, .5);
     }
 };

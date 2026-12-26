@@ -1,7 +1,16 @@
-// The resources of the game: the window, the color, the images, the sounds, and the levels.
+// The resources of the game: the window, the colors, the font, the images, the sounds, and the levels.
 
 var w = 450;
 var h = 450;
+document.title = "I Hate Rabbits";
+
+function style(size) {
+    return {
+        font: size + "px Arial",
+        fill: "#fff",
+        align: "center"
+    };
+}
 
 // the rabbits of each level, around the circle
 var levels = [
@@ -15,6 +24,9 @@ var levels = [
     [0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0],
     [0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 ];
+
+// the sounds of the jumps
+var vowels = ["a", "e", "i", "o", "u"];
 
 var Load = {
     preload: function() {

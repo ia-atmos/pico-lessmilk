@@ -1,7 +1,16 @@
-// The resources of the game: the window, the color, the images, the sounds, and the sentences.
+// The resources of the game: the window, the colors, the font, the images, the sounds, and the sentences.
 
 var w = 500;
 var h = 500;
+document.title = "Save the City";
+
+function style(size) {
+    return {
+        font: size + "px Courier",
+        fill: "#fff",
+        align: "center"
+    };
+}
 
 var sentences = [
     "type this sentence to start",

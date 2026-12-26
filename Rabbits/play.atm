@@ -32,14 +32,14 @@ val task Rabbit (angle) {
     par :any {
         await :collided
         set score -= 1
-        pico.output.sound "media/haho.mp3"
+        pico.output.sound(R.sounds.haho)
     } with {
         await :save
         await kit.Tween(pub, &[alpha=0], 300ms)
     }
 }
 
-pico.output.sound "media/music.wav"
+pico.output.sound(R.sounds.music)
 
 pin bad = spawn Bad()
 spawn kit.Sprite(&[rect=CENTER], R.circle)
@@ -84,5 +84,5 @@ loop i, row in R.levels {
     emit @rabbits :save
 }
 
-pico.output.sound "media/yeah.mp3"
+pico.output.sound(R.sounds.yeah)
 score

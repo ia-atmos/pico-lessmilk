@@ -58,7 +58,7 @@ val task Player () {
             loop _, dx in SHOTS[evolution] {
                 spawn @shots Shot(top.x + (dx*top.w), top.y)
             }
-            pico.output.sound "media/fire.wav"
+            pico.output.sound(R.sounds.fire)
 
             ::kicking::
             await Kick(pub.rect, 0.86, 50ms)
@@ -75,7 +75,7 @@ val task Player () {
         ;; is hit
         loop on :collided until \(_, obj) { !(obj ?? :Bonus) } {
             set evolution = 0
-            pico.output.sound "media/hit.wav"
+            pico.output.sound(R.sounds.hit)
             emit @game :hit
             await Kick(pub.rect, 0.90, 100ms)
         }
@@ -103,7 +103,7 @@ val task Enemy () {
                 speed = [0.1, 0.35],
                 dur   = 300ms,
             ])
-            pico.output.sound "media/exp.wav"
+            pico.output.sound(R.sounds.exp)
             emit @game :score, 10
         }
     }
@@ -131,7 +131,7 @@ val task Bonus :Bonus () {
         await kit.Out(pub.rect)
     } with {
         await :collided
-        pico.output.sound "media/bonus.wav"
+        pico.output.sound(R.sounds.bonus)
         emit @game :score, 100
     }
 }
@@ -184,5 +184,5 @@ spawn {
 ;; must be after internal :hit reaction
 await :hit until (lives == 0)
 
-pico.output.sound "media/dead.wav"
+pico.output.sound(R.sounds.dead)
 score

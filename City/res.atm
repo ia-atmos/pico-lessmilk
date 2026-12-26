@@ -1,4 +1,4 @@
-;; The resources of the game: the window, the colors, the images, and the sentences.
+;; The resources of the game: the window, the colors, the font, the images, the sounds, and the sentences.
 
 pico.open &[
     title = "Save the City (Atmos)",
@@ -18,6 +18,12 @@ pico.set.pencil &[
     city      = pico.layer.images &[
         path  = "media/city.png",
         sheet = ['#', w=1, h=2],
+    ],
+
+    sounds = &[
+        fire = "media/fire.wav",
+        exp  = "media/exp.wav",
+        hit  = "media/hit.wav",
     ],
 
     sentences = &[

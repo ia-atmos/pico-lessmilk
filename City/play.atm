@@ -10,7 +10,7 @@ val task Bomb () {
     await :start
     spawn kit.Move(pub.rect, &[y=0.18])
     loop on :collided {
-        pico.output.sound "media/hit.wav"
+        pico.output.sound(R.sounds.hit)
         await kit.Tween(pub.rect, [y=pub.rect.y-0.04], 50ms)
     }
 }
@@ -30,7 +30,7 @@ val task Letter (char, x, delay) {
     }
     spawn {
         await :typed
-        pico.output.sound "media/fire.wav"
+        pico.output.sound(R.sounds.fire)
         val dur = ((pub.rect.y - bomb.rect.y) * 1500ms) // 1      ;; a screen in 1.5s
         await kit.Tween(pub.rect, [x=bomb.rect.x, y=bomb.rect.y], dur)
     }
@@ -84,5 +84,5 @@ spawn {
 }
 
 await :clock until pico.vs.rect.rect(bomb.rect, CITY)
-pico.output.sound "media/exp.wav"
+pico.output.sound(R.sounds.exp)
 score

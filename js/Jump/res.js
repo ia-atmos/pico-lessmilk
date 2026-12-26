@@ -1,7 +1,15 @@
-// The resources of the game: the window, the color, the images, the sounds, and the levels.
+// The resources of the game: the window, the colors, the font, the images, the sounds, and the levels.
 
 var w = 600;
 var h = 200;
+document.title = "Box Jump";
+
+function style(size) {
+    return {
+        font: size + "px Arial",
+        fill: "#fff"
+    };
+}
 
 // the cubes of each level, as indexes in kinds (0: none)
 var levels = [
