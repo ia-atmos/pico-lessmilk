@@ -236,6 +236,85 @@ with the original as it was published, and so has other numbers.
 | `City` | 113 / 123 | +9% | 41 / 39 | -5% | 154 / 162 | +5% |
 | **total** | **625 / 666** | **+7%** | **188 / 179** | **-5%** | **813 / 845** | **+4%** |
 
+#### Examples
+
+Tokens, where Atmos is shorter: the wait in the final screen of `Run`
+(19 tokens / 12).
+
+```
+// js
+this.readyTime = this.time.now + 800;                                       // create
+if (this.time.now > this.readyTime && this.cursor.up.isDown) this.game.state.start("Play");     // update
+```
+
+```
+;; atm
+await 800ms
+await :key.dn &[key=:Arrow.Up]
+```
+
+Tokens, where Atmos is longer: the walls of `Run`, which Phaser has ready
+(3 / 46).
+
+```
+// js
+this.player.body.collideWorldBounds = true;
+```
+
+```
+;; atm
+val lim = [
+    x = [pub.rect.w/2, 1 - (pub.rect.w/2)],
+    y = [pub.rect.h/2, 1 - (pub.rect.h/2)],
+]
+spawn kit.Move(pub.rect, vel, lim)
+```
+
+Lines: the score of `War` (5 lines / 8). The tables with one field per line
+are what makes Atmos longer.
+
+```
+// js
+this.scoreLabel = this.add.text(10, 10, "0", style(30));     // create
+...
+addScore: function(n) {
+    score += n;
+    this.scoreLabel.content = score;
+}
+```
+
+```
+;; atm
+pin label = spawn kit.Text <- [
+    text = "0",
+    rect = &['%', x=0.1, y=0.05, h=0.07],
+]
+loop _, n on :score {
+    set score += n
+    emit @label :text, to.string(score)
+}
+```
+
+`res`: an image with many frames and a sound, in `Run` (2 lines / 7).
+
+```
+// js
+this.load.spritesheet("player", "images/player.png", 20, 24);
+this.load.audio("hit", "sounds/hit.wav");
+```
+
+```
+;; atm
+player = pico.layer.images &[
+    path  = "media/player.png",
+    sheet = ['#', w=2, h=4],
+],
+...
+sounds = &[
+    hit = "media/hit.wav",
+],
+```
+
 ### Control variables
 
 Only those that exist for the code to know where it is: clocks, flags, and
@@ -299,6 +378,74 @@ By game:
 | `Rabbits` | 10 | 3 | 8  | 2 | 4 |
 | `City`    | 14 | 3 | 11 | 1 | 4 |
 
+#### Examples
+
+Names seen in the whole match: the text of the lives, in `War`. In Phaser, it is a
+field, since one function creates it and another one changes it. In Atmos, it is only
+seen in the branch of the `par` that shows it.
+
+```
+// js
+this.livesLabel = this.add.text(w - 25, 10, this.lives, style(30));     // create
+this.livesLabel.content = this.lives;                                   // playerHit
+```
+
+```
+;; atm
+} with {
+    ;; the lives
+    pin label = spawn kit.Text <- [
+        text = to.string(lives),
+        rect = &['%', x=0.9, y=0.05, h=0.07],
+    ]
+    loop on :hit {
+        set lives -= 1
+        emit @label :text, to.string(lives)
+    }
+```
+
+Conditions, without `until`: some are the same in both, as the empty places of a level
+of `Jump`:
+
+```
+// js
+if (k == 0) return;
+```
+
+```
+;; atm
+if k != 0 {
+    spawn @cubes Cube(j, R.kinds[k])
+}
+```
+
+and others are not needed in Atmos, as the time for the next enemy of `War`:
+
+```
+// js
+if (this.time.now > this.enemyTime) this.newEnemy();
+```
+
+```
+;; atm
+loop on 250ms {
+    spawn @enemies Enemy()
+}
+```
+
+Conditions, with `until`: the end of the match in `War`, which is an `if` in Phaser and
+an `until` in Atmos.
+
+```
+// js
+if (this.lives == 0) this.game.state.start("Over");
+```
+
+```
+;; atm
+await :hit until (lives == 0)
+```
+
 ### What the conditions read
 
 The same conditions, with each `until`, by the widest scope of what they read:
@@ -318,7 +465,23 @@ The same conditions, with each `until`, by the widest scope of what they read:
 | **total** | **29** | **8** | **9** | **8** | **13** | **8** |
 | | 63% | 17% | 20% | 28% | 45% | 28% |
 
-The end of a level of `Jump`, for instance:
+#### Examples
+
+Screen in both: the first jump of `Jump`.
+
+```
+// js
+if (!this.started) {
+    this.started = true;
+```
+
+```
+;; atm
+if init {
+    set init = false
+```
+
+Screen in Phaser, and local in Atmos: the end of a level of `Jump`.
 
 ```
 // js: this.player, in update
@@ -328,6 +491,23 @@ if (this.player.x >= w - 60) this.nextLevel();
 ```
 ;; atm: the rectangle of the task Player itself
 await :clock until pub.rect.x >= 0.95
+```
+
+Keyboard: the arrows of `War`, which are much the same.
+
+```
+// js
+if (this.cursor.left.isDown) this.player.body.velocity.x = -350;
+else if (this.cursor.right.isDown) this.player.body.velocity.x = 350;
+```
+
+```
+;; atm
+set vel.x = ifs {
+    keys[:Arrow.Left]  => -1.2
+    keys[:Arrow.Right] =>  1.2
+    else => 0
+}
 ```
 
 In `Rabbits`, `r ?? ::ready::` counts as local, since `r` is of the loop, but it
@@ -380,7 +560,7 @@ the group, revives it, and dies in two other places:
 // js
 group.setAll("outOfBoundsKill", true);                  // newGroup: dies out of the screen
 var fire = this.fires.getFirstExists(false);            // fire: takes a dead one
-fire.reset(x, y);                                       // fire: revives it
+fire.reset(this.player.x + this.player.width * dx - fire.width / 2, this.player.y - fire.height);    // fire: revives it
 fire.kill();                                            // enemyHit: dies with a hit
 ```
 
@@ -417,14 +597,24 @@ change of screens.
 
 The functions handed over to be called later, or by a loop, with the object that is
 their `this`: 3 in `Run`, 5 in `War`, 3 in `Jump`, 8 in `Rabbits`, and 4 in `City`.
-In Atmos, they are the 2 filters of events of `War`.
+In Atmos, they are the 2 filters of events of `War`
+(`loop on :collided until \(_, obj) { obj ?? :Bonus }`).
+
+What happens as a bonus of `War` is taken, for instance, is a function handed over to
+Phaser, or the next lines of the task of the bonus:
 
 ```
 // js
-this.physics.overlap(this.player, this.bonuses, this.takeBonus, null, this);
+this.physics.overlap(this.player, this.bonuses, this.takeBonus, null, this);     // update
+...
+takeBonus: function(player, bonus) {
+    bonus.kill();
+    this.bonusSound.play();
 ```
 
 ```
 ;; atm
-loop on :collided until \(_, obj) { obj ?? :Bonus } {
+await :collided
+pico.output.sound(R.sounds.bonus)
+emit @game :score, 100
 ```
