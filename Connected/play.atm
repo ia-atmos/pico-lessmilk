@@ -1,0 +1,120 @@
+val N = 6       ;; the grid is N x N
+
+pin dots  = tasks()
+pin combo = []          ;; the dots connected so far
+
+var score = 0
+var moves = 0
+
+;; the multiplier of the combo
+spawn {
+    val bar = pico.get.image(sprites.bar, '%')
+    pin progress = [
+        rect = pico.get.image(sprites.progress, '%') ++ [x=0.5-(bar.w/2), y=0.9, w=0.005, anchor=:W],
+    ]
+    spawn kit.Sprite(progress, sprites.progress)
+    spawn kit.Sprite([rect=bar ++ &[x=0.5, y=0.9]], sprites.bar)
+    loop {
+        val w = (#combo * 0.07, bar.w) -> math.min
+        await kit.Tween(progress.rect, [w=w+0.005], 100ms)
+    }
+}
+
+pin label_score = spawn kit.Text <- [
+    text = "0",
+    rect = &['%', x=0.12, y=0.065, h=0.04],
+]
+pin label_moves = spawn kit.Text <- [
+    text = to.stringf("0/%d", MOVES),
+    rect = &['%', x=0.87, y=0.065, h=0.04],
+]
+
+;; the help, up to the next click
+spawn {
+    val rect = pico.get.image(sprites.question, '%') ++ &[x=0.5, y=0.06]
+    spawn kit.Sprite([rect=rect], sprites.question)
+    loop on :mouse.button.dn until over(it, rect) {
+        watching :mouse.button.dn {
+            await kit.Sprite(&[rect=['%', x=0.5, y=0.5]], sprites.tuto)
+        }
+    }
+}
+
+;; how many dots of the combo are below the line `i` of the column `j`
+val func below (i, j) {
+    var n = 0
+    loop _, dot in combo {
+        if (dot.j == j) && (dot.i > i) {
+            set n += 1
+        }
+    }
+    n
+}
+
+;; `dot` has the color of the last one of the combo, and is next to it
+val func linked (dot) {
+    val last = combo[#]
+    val dist = math.abs(dot.i-last.i) + math.abs(dot.j-last.j)
+    (dot.color == last.color) && (dist == 1)
+}
+
+loop i in N {
+    loop j in N {
+        spawn @dots Dot(i, j, math.random(4), (j+1)*100ms)
+    }
+}
+
+loop {
+    var evt = await :mouse.button.dn
+    watching :mouse.button.up {
+        loop {
+            val dot = touched(dots, evt)
+            if dot {
+                if (#combo > 0) && !linked(dot) {
+                    emit @dots :reset
+                    loop in #combo {
+                        set combo[#] = nil
+                    }
+                    await(false)        ;; up to the release
+                }
+                set combo[+] = dot
+                emit @dot :select, #combo
+            }
+            set evt = await :mouse.motion
+        }
+    }
+
+    if #combo > 1 {
+        ;; the dots above the combo fall, and others are born at the top
+        loop dot in dots {
+            if dot ?? ::free:: {
+                set dot.i += below(dot.i, dot.j)
+            }
+        }
+        loop j in N {
+            loop i in below(-1, j) {
+                spawn @dots Dot(i, j, math.random(4), 400ms)
+            }
+        }
+        loop _, dot in combo {
+            emit @dot :kill
+        }
+
+        set score += #combo * (ifs {
+            #combo < 5 => 1
+            #combo < 9 => 5
+            else       => 10
+        })
+        set moves += 1
+        emit @label_score :text, to.string(score)
+        emit @label_moves :text, to.stringf("%d/%d", moves, MOVES)
+        sound "media/combo.wav"
+    } else {
+        emit @dots :reset
+    }
+    loop in #combo {
+        set combo[#] = nil
+    }
+    until moves == MOVES
+}
+score

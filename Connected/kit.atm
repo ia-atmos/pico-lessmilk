@@ -1,0 +1,202 @@
+import math
+
+;;;
+;; Sprite: draws a layer at a rectangle.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to draw, read at each frame
+;;       * `rect`: where to draw
+;;       * `frame`: index of the layer in `layers`, if it is a list
+;;       * `angle`: rotation around the center, in degrees (default: none)
+;;       * `alpha`: opacity, from 0 to 255 (default: opaque)
+;;    * `layers`: a layer, or a list of layers, one for each frame of the animation
+;;;
+task Sprite (obj, layers) {
+    loop on :draw {
+        val layer = if layers ?? :table => layers[obj.frame] => layers
+        pico.set.layer(layer)
+        pico.set.effect <- [
+            alpha  = (obj.alpha || 255) // 1,
+            rotate = [angle=(obj.angle || 0)//1, anchor=:C],
+        ]
+        pico.set.layer(pico.layer.world)
+        pico.output.draw.layer(layer, obj.rect)
+    }
+}
+
+;;;
+;; Text: draws a text.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the text to draw
+;;       * `text`: the string
+;;       * `rect`: `x`,`y` are the center, and `h` is the height of the font
+;;       * `scale`: factor of the size (default: 1)
+;;       * `alpha`: opacity, from 0 to 255 (default: opaque)
+;;    * `:text, str`: event that changes the text to `str`
+;;;
+task Text (obj) {
+    loop {
+        pin layer = pico.layer.text <- [
+            dim  = ['%', h=obj.rect.h],
+            text = obj.text,
+        ]
+        val dim = pico.get.image(layer, '%')
+        spawn {
+            loop on :draw {
+                pico.set.layer(layer)
+                pico.set.effect <- [alpha=(obj.alpha || 255)//1]
+                pico.set.layer(pico.layer.world)
+                pico.output.draw.layer(layer) <-- [
+                    '%',
+                    x = obj.rect.x,
+                    y = obj.rect.y,
+                    w = dim.w * (obj.scale || 1),
+                    h = dim.h * (obj.scale || 1),
+                ]
+            }
+        }
+        val _, text = await :text
+        set obj.text = text
+    }
+}
+
+;;;
+;; Texts: draws many texts.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `objs`: list of objects, each as in `Text`
+;;;
+task Texts (objs) {
+    pin texts = tasks()
+    loop _, obj in objs {
+        spawn @texts Text(obj)
+    }
+    await(false)
+}
+
+;;;
+;; Tween: changes fields of an object up to given values, at a constant rate.
+;; * Returns:
+;;    * `nil`: terminates after `dur`
+;; * Receives:
+;;    * `obj`: the object to change
+;;    * `dst`: the final values, only of the fields to change
+;;    * `dur`: the duration
+;;;
+task Tween (obj, dst, dur) {
+    pin src = []
+    loop k in dst {
+        set src[k] = obj[k]
+    }
+    watching dur {
+        var now = 0
+        loop us on :clock {
+            set now += us
+            loop k, v in dst {
+                set obj[k] = src[k] + (((v - src[k]) * now) / dur)
+            }
+        }
+    }
+    loop k, v in dst {
+        set obj[k] = v
+    }
+}
+
+;;;
+;; Swing: changes fields of an object between two values, back and forth.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to change
+;;    * `src`: the values at the start, and at each return
+;;    * `dst`: the values at the other end, of the same fields
+;;    * `dur`: the duration of each way
+;;;
+task Swing (obj, src, dst, dur) {
+    loop k, v in src {
+        set obj[k] = v
+    }
+    loop {
+        await Tween(obj, dst, dur)
+        await Tween(obj, src, dur)
+    }
+}
+
+;;;
+;; Move: changes fields of an object at a constant speed.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `obj`: the object to change
+;;    * `vel`: the change per second, only of the fields to change
+;;;
+task Move (obj, vel) {
+    loop us on :clock {
+        loop k, v in vel {
+            set obj[k] += (v * us) / 1s
+        }
+    }
+}
+
+;;;
+;; Emitter: a stream of particles, which rise or fall, and spin.
+;; * Returns:
+;;    * `never`: runs forever
+;; * Receives:
+;;    * `pos`: `x`,`y` are the point where the particles are born
+;;    * `layer`: the layer of the particles, which gives their size
+;;    * `cfg`: the configuration
+;;       * `every`: the time between two particles
+;;       * `speed`: `[min, max]` of the random speeds, in screens per second
+;;       * `gravity`: acceleration down, in screens per second, per second
+;;       * `spin`: `[min, max]` of the random spins, in degrees per second
+;;       * `dur`: the duration of each particle
+;;;
+task Emitter (pos, layer, cfg) {
+    pin parts = tasks()
+    loop {
+        spawn @parts Particle(pos, layer, cfg)
+        await(cfg.every)
+    }
+}
+
+;;;
+;; Particle: one of the `Emitter`, to a random direction.
+;; * Returns:
+;;    * `number`: after `cfg.dur`, returns the time past it (`late`)
+;; * Receives:
+;;    * `pos`, `layer`, `cfg`: as in `Emitter`
+;;;
+task Particle (pos, layer, cfg) {
+    val ang   = math.random() * 2 * math.pi
+    val speed = cfg.speed -> between
+    pin vel   = [x=speed*math.cos(ang), y=speed*math.sin(ang)]
+    pin obj   = [
+        rect  = pico.get.image(layer, '%') ++ [x=pos.x, y=pos.y],
+        angle = math.random() * 360,
+    ]
+    spawn Sprite(obj, layer)
+    spawn Move(vel, [y=cfg.gravity])
+    spawn Move(obj.rect, vel)
+    spawn Move(obj, [angle=cfg.spin -> between])
+    await(cfg.dur)
+}
+
+;; a random number in `[min, max]`
+func between (lim) {
+    lim[0] + (math.random() * (lim[1] - lim[0]))
+}
+
+[
+    Sprite  = Sprite,
+    Text    = Text,
+    Texts   = Texts,
+    Tween   = Tween,
+    Swing   = Swing,
+    Move    = Move,
+    Emitter = Emitter,
+]
