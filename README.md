@@ -204,7 +204,7 @@ Neither Phaser nor `kit.atm` counts.
 | that read only local state | 8 | 13 | +63% |
 | that read the keyboard | 9 | 8 | -11% |
 | **Behavior** | | | |
-| variables used by more than one function | 75 of 165 (45%) | 33 of 128 (26%) | -42% |
+| variables used by more than one function | 75 of 165 (45%) | 33 of 128 (26%) | -43% |
 | functions per variable, on average | 1.7 | 1.4 | -18% |
 | operations of lifetime by hand | 30 | 0 | -100% |
 | callbacks | 23 | 2 | -91% |
