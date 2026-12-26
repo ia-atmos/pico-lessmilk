@@ -4,9 +4,8 @@ The JavaScript of five games of [lessmilk.com](https://www.lessmilk.com/), in
 Phaser 1.1.3, adapted for the comparison with the versions in Atmos.
 
 **These files are not under the MIT license of this repository.**
-They derive from the games below, whose author is that of lessmilk.com, and all
-the rights over the original code are of the author. The files of the originals
-come with no license.
+They derive from the games below, by Thomas Palef, who holds the rights over the
+original code. The files of the originals come with no license.
 
 | Directory | Original |
 |---|---|
