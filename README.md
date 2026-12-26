@@ -176,3 +176,98 @@ tst/compare.sh -v Run       # results in build/cmp/Run
 tst/web.sh Run
 tst/side.py Run 100 300     # build/cmp/Run/side.png
 ```
+
+## The code: JavaScript and Atmos
+
+The originals of `js/`, adapted, against the versions in Atmos (js / atm).
+Neither Phaser nor `kit.atm` counts.
+
+### Size
+
+`res` is `res.js` and `res.atm`: the window, the images, the texts, and the levels.
+The rule for the tokens is in [Run/README.md](Run/README.md), which compares `Run`
+with the original as it was published, and so has other numbers.
+
+| Tokens | without `res` | | only `res` | | with `res` | |
+|---|--:|--:|--:|--:|--:|--:|
+| `Run`     | 1194 / 942  | -21% | 117 / 180   | +54% | 1311 / 1122 | -14% |
+| `War`     | 1586 / 1367 | -14% | 221 / 209   | -5%  | 1807 / 1576 | -13% |
+| `Jump`    | 1184 / 847  | -28% | 1127 / 1128 | 0%   | 2311 / 1975 | -15% |
+| `Rabbits` | 1506 / 1120 | -26% | 499 / 464   | -7%  | 2005 / 1584 | -21% |
+| `City`    | 1265 / 1039 | -18% | 211 / 223   | +6%  | 1476 / 1262 | -14% |
+| **total** | **6735 / 5315** | **-21%** | **2175 / 2204** | **+1%** | **8910 / 7519** | **-16%** |
+
+| Lines | without `res` | | only `res` | with `res` | |
+|---|--:|--:|--:|--:|--:|
+| `Run`     | 113 / 102 | -10% | 14 / 25 | 127 / 127 | 0%   |
+| `War`     | 154 / 188 | +22% | 22 / 21 | 176 / 209 | +19% |
+| `Jump`    | 121 / 108 | -11% | 47 / 45 | 168 / 153 | -9%  |
+| `Rabbits` | 152 / 145 | -5%  | 32 / 29 | 184 / 174 | -5%  |
+| `City`    | 123 / 123 | 0%   | 33 / 34 | 156 / 157 | +1%  |
+| **total** | **663 / 666** | **0%** | **148 / 154** | **811 / 820** | **+1%** |
+
+`res.js` loads all the sounds, while in Atmos most of them are used by their path
+in `play.atm`.
+
+### Control variables
+
+Only those that exist for the code to know where it is: clocks, flags, and
+indexes. The data of the game (`score`, `lives`, `evolution`) does not count.
+
+| | js | atm |
+|---|---|---|
+| `Run`     | 3: `enemyTime`, `scoreTime`, `readyTime` | 0 |
+| `War`     | 5: `fireTime`, `enemyTime`, `bulletTime`, `bonusTime`, `readyTime` | 0 |
+| `Jump`    | 4: `started`, `alive`, `rotation`, `level` | 1: `init` |
+| `Rabbits` | 5: `turned`, `level`, `jumped`, `enter`, `readyTime` | 0 |
+| `City`    | 4: `held`, `dead`, `i`, `level` | 0 |
+| **total** | **21** | **1** |
+
+In Atmos, this state is the point of the code where the task is. The time between
+two shots of `War`, for instance, is a variable in three functions, or an `await`:
+
+```
+// js
+this.fireTime = 0;                                                         // create
+if (this.cursor.up.isDown && this.time.now > this.fireTime) this.fire();   // update
+this.fireTime = this.time.now + 300;                                       // fire
+```
+
+```
+;; atm
+loop {
+    ::ready::
+    await :clock until pico.get.keyboard().keys[:Arrow.Up]
+    ...                                     ;; shoots
+    await Kick(pub.rect, 0.86, 50ms)        ;; 100ms
+    await 200ms
+}
+```
+
+- In `Rabbits`, the label `::ready::`, which `r ?? ::ready::` tests, has the role of
+  `jumped` and `enter`, but nothing has to update it.
+- The index of a loop (`loop i, level in R.levels`) does not count, since only the
+  loop updates it.
+
+### Structure
+
+| | js | atm |
+|---|--:|--:|
+| functions that use each control variable, on average | 2.3 | - |
+| names seen in the whole match | 64 | 22 |
+| conditions | 46 | 15 |
+| conditions, with each `until` | 46 | 29 |
+
+- Names: the fields of `Play`, 11 of which are sounds, and the variables of the
+  outermost block of `play.atm`. Tasks and functions do not count.
+- Conditions: each `if`, and each branch of `ifs` with a condition.
+
+By game:
+
+| | names: js | atm | conditions: js | atm | with `until` |
+|---|--:|--:|--:|--:|--:|
+| `Run`     | 7  | 3 | 7  | 5 | 5 |
+| `War`     | 20 | 9 | 11 | 3 | 7 |
+| `Jump`    | 13 | 4 | 9  | 4 | 9 |
+| `Rabbits` | 10 | 3 | 8  | 2 | 4 |
+| `City`    | 14 | 3 | 11 | 1 | 4 |
