@@ -182,6 +182,34 @@ tst/side.py Run 100 300     # build/cmp/Run/side.png
 The originals of `js/`, adapted, against the versions in Atmos (js / atm).
 Neither Phaser nor `kit.atm` counts.
 
+### Summary
+
+| Metric | js | atm | |
+|---|--:|--:|--:|
+| **Size** | | | |
+| tokens, without `res` | 4588 | 4509 | -2% |
+| tokens, only `res` | 2149 | 2190 | +2% |
+| tokens, with `res` | 6737 | 6699 | -1% |
+| lines, without `res` | 625 | 666 | +7% |
+| lines, only `res` | 188 | 179 | -5% |
+| lines, with `res` | 813 | 845 | +4% |
+| **State** | | | |
+| control variables | 21 | 1 | -95% |
+| functions that use each one, on average | 2.3 | - | |
+| names seen in the whole match | 64 | 22 | -66% |
+| **Conditions** | | | |
+| without `until` | 46 | 15 | -67% |
+| with `until` | 46 | 29 | -37% |
+| that read the state of the screen | 29 | 8 | -72% |
+| that read only local state | 8 | 13 | +63% |
+| that read the keyboard | 9 | 8 | -11% |
+| **Behavior** | | | |
+| lines from the start to the end of the hint | 186 | 39 | -79% |
+| operations of lifetime by hand | 30 | 0 | -100% |
+| callbacks | 23 | 2 | -91% |
+
+Each group is explained below.
+
 ### Size
 
 `res` is `res.js` and `res.atm`, which hold the same: the window, the colors, the font,
@@ -303,3 +331,106 @@ await :clock until pub.rect.x >= 0.95
 
 In `Rabbits`, `r ?? ::ready::` counts as local, since `r` is of the loop, but it
 reads the state of another task.
+
+### Distance
+
+How many lines there are from the start to the end of a single behavior: here, the
+hint that shows up and goes away, from the line that creates it to the last one
+that uses it. In `Jump`, these are two functions, with 66 lines from one to the
+other:
+
+```
+// js
+create: function() {
+    ...
+    this.hint = this.newLabel(w / 2 + .5, h - 34.5, "press space to jump");
+    ...                                     // 64 lines
+nextLevel: function() {
+    ...
+    this.hint.content = "";
+```
+
+In Atmos, the hint is in the block of the level, and goes away with it: no line
+hides it.
+
+```
+;; atm
+loop i, level in R.levels {
+    ...
+    pin hint = if i == 0 {
+        spawn kit.Text &[
+            text = "press space to jump",
+            rect = ['%', x=0.5, y=0.825, h=0.1],
+        ]
+    }
+```
+
+| | js | atm |
+|---|--:|--:|
+| `Run`     | 29 | 10 |
+| `Jump`    | 66 | 6  |
+| `Rabbits` | 34 | 8  |
+| `City`    | 57 | 15 |
+| **total** | **186** | **39** |
+
+`War` has no hint.
+
+### Lifetime by hand
+
+The operations that make an object of the game start or end: `getFirstExists`,
+`getFirstDead`, `reset`, `kill`, `outOfBoundsKill`, `stop` (of a tween), and the
+fields `alive` and `visible`. A shot of `War`, for instance, takes a dead sprite of
+the group, revives it, and dies in two other places:
+
+```
+// js
+group.setAll("outOfBoundsKill", true);                  // newGroup: dies out of the screen
+var fire = this.fires.getFirstExists(false);            // fire: takes a dead one
+fire.reset(x, y);                                       // fire: revives it
+fire.kill();                                            // enemyHit: dies with a hit
+```
+
+In Atmos, the shot is a task, whose body has its whole life. It dies as the body
+ends, and what it started (the image and the movement) dies with it:
+
+```
+;; atm
+val task Shot :Shot (x, y) {
+    ...
+    spawn kit.Sprite(pub, R.fire)
+    spawn kit.Move(pub.rect, &[y=-1])
+    par :any {
+        await kit.Out(pub.rect)
+    } with {
+        await :collided
+    }
+}
+```
+
+| | js | atm |
+|---|--:|--:|
+| `Run`     | 3  | 0 |
+| `War`     | 13 | 0 |
+| `Jump`    | 7  | 0 |
+| `Rabbits` | 4  | 0 |
+| `City`    | 3  | 0 |
+| **total** | **30** | **0** |
+
+What only creates a group (`createMultiple`, `tasks`) does not count, nor does the
+change of screens.
+
+### Callbacks
+
+The functions handed over to be called later, or by a loop, with the object that is
+their `this`: 3 in `Run`, 5 in `War`, 3 in `Jump`, 8 in `Rabbits`, and 4 in `City`.
+In Atmos, they are the 2 filters of events of `War`.
+
+```
+// js
+this.physics.overlap(this.player, this.bonuses, this.takeBonus, null, this);
+```
+
+```
+;; atm
+loop on :collided until \(_, obj) { obj ?? :Bonus } {
+```
