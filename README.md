@@ -186,8 +186,8 @@ Neither Phaser nor `kit.atm` counts.
 | Metric | js | atm | |
 |---|--:|--:|--:|
 | **Size** | | | |
-| tokens | 6737 | 6567 | -3% |
-| lines | 813 | 818 | +1% |
+| tokens | 6737 | 6578 | -2% |
+| lines | 813 | 819 | +1% |
 | **State** | | | |
 | control variables | 21 | 1 | -95% |
 | functions that use each one, on average | 2.3 | - | |
@@ -199,7 +199,7 @@ Neither Phaser nor `kit.atm` counts.
 | that read only local state | 8 | 13 | +63% |
 | that read the keyboard | 9 | 8 | -11% |
 | **Behavior** | | | |
-| variables used by more than one function | 75 of 165 (45%) | 33 of 128 (26%) | -43% |
+| variables used by more than one function | 75 of 165 (45%) | 33 of 129 (26%) | -43% |
 | functions per variable, on average | 1.7 | 1.4 | -18% |
 | operations of lifetime by hand | 30 | 0 | -100% |
 | callbacks | 23 | 2 | -91% |
@@ -218,8 +218,8 @@ with the original as it was published, and so has other numbers.
 | `War` | 1214 | 1324 | +9% | 179 | 208 | +16% |
 | `Jump` | 1874 | 1821 | -3% | 166 | 155 | -7% |
 | `Rabbits` | 1628 | 1408 | -14% | 189 | 173 | -8% |
-| `City` | 1093 | 1074 | -2% | 154 | 156 | +1% |
-| **total** | **6737** | **6567** | **-3%** | **813** | **818** | **+1%** |
+| `City` | 1093 | 1085 | -1% | 154 | 157 | +2% |
+| **total** | **6737** | **6578** | **-2%** | **813** | **819** | **+1%** |
 
 #### Examples
 
@@ -522,8 +522,8 @@ loop i, level in MAP.levels {
 | `War`     | 44 | 25 | 11 | 35 | 15 | 5 |
 | `Jump`    | 27 | 15 | 5  | 20 | 4  | 1 |
 | `Rabbits` | 44 | 11 | 3  | 23 | 5  | 2 |
-| `City`    | 28 | 14 | 5  | 27 | 7  | 3 |
-| **total** | **165** | **75** | **28** | **128** | **33** | **11** |
+| `City`    | 28 | 14 | 5  | 28 | 7  | 3 |
+| **total** | **165** | **75** | **28** | **129** | **33** | **11** |
 
 They are the fields of `this`, the globals, the local variables, and the parameters,
 and, in Atmos, `pub` as one variable per task. What belongs to the libraries does

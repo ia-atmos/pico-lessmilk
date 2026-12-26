@@ -3,8 +3,9 @@ import to
 val score = ...
 
 pin city = [rect=CITY, frame=0]
+val dim = pico.get.image(sprites.explosion, '%')
 pin explosion = [
-    rect  = ['%', x=0.5, y=0.89, w=0.24, h=0.1128, anchor=:S],
+    rect  = ['%', x=0.5, y=0.89, w=0.3*dim.w, h=0.3*dim.h, anchor=:S],
     alpha = 255,
 ]
 pin text = [
@@ -13,7 +14,7 @@ pin text = [
     alpha = 0,
 ]
 pin restart = [
-    rect  = &['%', x=0.5, y=0.4, w=0.3, h=0.08],
+    rect  = pico.get.image(sprites.restart, '%') ++ &[x=0.5, y=0.4],
     alpha = 0,
 ]
 pin scene = ['!', x=0, y=0, w=500, h=500, anchor=:NW]
@@ -29,7 +30,7 @@ spawn {
 }
 
 ;; the explosion grows, while the screen shakes
-spawn kit.Tween(explosion.rect, &[w=0.8, h=0.376], 500ms)
+spawn kit.Tween(explosion.rect, [w=dim.w, h=dim.h], 500ms)
 loop _, y in &[15, 15, 7.5] {
     await kit.Tween(scene, [y=y], 50ms)
     await kit.Tween(scene, [y=-y], 100ms)
