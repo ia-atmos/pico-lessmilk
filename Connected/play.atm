@@ -10,23 +10,23 @@ var moves = 0
 spawn {
     val bar = pico.get.image(sprites.bar, '%')
     pin progress = [
-        rect = pico.get.image(sprites.progress, '%') ++ [x=0.5-(bar.w/2), y=0.9, w=0.005, anchor=:W],
+        rect = pico.get.image(sprites.progress, '%') ++ [x=0.5-(bar.w/2), y=0.9, w=0.01, anchor=:W],
     ]
     spawn kit.Sprite(progress, sprites.progress)
     spawn kit.Sprite([rect=bar ++ &[x=0.5, y=0.9]], sprites.bar)
     loop {
-        val w = (#combo * 0.07, bar.w) -> math.min
-        await kit.Tween(progress.rect, [w=w+0.005], 100ms)
+        val w = (#combo * 0.07, 0.82) -> math.min
+        await kit.Tween(progress.rect, [w=0.01+w], 100ms)   ;; 0 would be the whole image
     }
 }
 
 pin label_score = spawn kit.Text <- [
     text = "0",
-    rect = &['%', x=0.12, y=0.065, h=0.04],
+    rect = &['%', x=0.1, y=0.06, h=0.04],
 ]
 pin label_moves = spawn kit.Text <- [
     text = to.stringf("0/%d", MOVES),
-    rect = &['%', x=0.87, y=0.065, h=0.04],
+    rect = &['%', x=0.9, y=0.06, h=0.04],
 ]
 
 ;; the help, up to the next click
@@ -51,11 +51,17 @@ val func below (i, j) {
     n
 }
 
-;; `dot` has the color of the last one of the combo, and is next to it
-val func linked (dot) {
-    val last = combo[#]
-    val dist = math.abs(dot.i-last.i) + math.abs(dot.j-last.j)
-    (dot.color == last.color) && (dist == 1)
+;; they are next to each other, and have the same color
+val func linked (a, b) {
+    val dist = math.abs(a.i-b.i) + math.abs(a.j-b.j)
+    (a.color == b.color) && (dist == 1)
+}
+
+val func clear () {
+    emit @dots :reset
+    loop in #combo {
+        set combo[#] = nil
+    }
 }
 
 loop i in N {
@@ -65,22 +71,21 @@ loop i in N {
 }
 
 loop {
-    var evt = await :mouse.button.dn
+    await Press()
     watching :mouse.button.up {
+        var last = nil
         loop {
-            val dot = touched(dots, evt)
+            val dot = touched(dots)
             if dot {
-                if (#combo > 0) && !linked(dot) {
-                    emit @dots :reset
-                    loop in #combo {
-                        set combo[#] = nil
-                    }
-                    await(false)        ;; up to the release
+                if !last || linked(dot, last) {
+                    set last = dot
+                    set combo[+] = dot
+                    emit @dot :select, #combo
+                } else {
+                    clear()
                 }
-                set combo[+] = dot
-                emit @dot :select, #combo
             }
-            set evt = await :mouse.motion
+            await :clock
         }
     }
 
@@ -109,12 +114,9 @@ loop {
         emit @label_score :text, to.string(score)
         emit @label_moves :text, to.stringf("%d/%d", moves, MOVES)
         sound "media/combo.wav"
-    } else {
-        emit @dots :reset
     }
-    loop in #combo {
-        set combo[#] = nil
-    }
+    clear()
     until moves == MOVES
+    await 300ms
 }
 score

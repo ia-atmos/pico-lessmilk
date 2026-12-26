@@ -54,7 +54,7 @@ numbers. It compares the screenshots and the sounds:
 | `Penguins`         | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `Holes`            |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
 | `Princess`         |  5000 | 418/500 | 0.11% | 0.98% | 24/24   |
-| `Connected`        | 11400 | 514/570 | 0.06% | 1.92% | 270/270 |
+| `Connected`        | 14040 | 645/702 | 0.03% | 1.44% | 257/257 |
 | `City`             |  4000 | 351/400 | 0.02% | 1.62% | 110/110 |
 | `Rabbits`          |  5200 | 444/520 | 0.03% | 2.88% | 113/113 |
 | `Blue` (5 levels) | 13000 | 1300/1300 | 0 | 0   | 133/133 |
@@ -63,7 +63,7 @@ numbers. It compares the screenshots and the sounds:
 
 A frame is 10ms, but 1ms in `Penguins`. *Diff* is the percentage of pixels
 that differ. All sounds are the same, in the same order, and at most 1 frame
-apart, but in `Run` and `Connected` (see below).
+apart, but in `Run` (see below).
 
 Most scripts press random keys, but `Snake` and `Hearts` are
 played by a program (`tst/snake.py` and `tst/hearts.py`), up to all the effects
@@ -137,11 +137,13 @@ The differences that remain:
   `tst/scripts/City.sh` changes the original in the same way. It also restores the
   scene after the explosion, which the original leaves 1 pixel off. The 1.62% are
   from the explosion, which is now behind the city, as in lessmilk.com.
-- `Connected`: as in lessmilk.com, the color and the places of the texts, and a particle
-  each 200ms in the final screen. `tst/scripts/Connected.sh` changes the original in the
-  same way. The dots fall 1 frame later, so that one of them is selected 3 frames
-  apart. A dot that has to fall again while it falls does so; in the original it stops
-  halfway, and leaves a hole in the grid.
+- `Connected`: as in lessmilk.com, the mouse touches only the middle of a dot; a wrong
+  dot undoes the combo, which may start again with no release; and a combo waits 300ms
+  for the next one. So are the color, the places of the texts of the final screen, and
+  its particles, one each 200ms. `tst/scripts/Connected.sh` changes the original in the
+  same way, but for the 300ms, which its presses respect. The dots fall 1 frame later.
+  A dot that has to fall again while it falls does so; in the original it stops halfway,
+  and leaves a hole in the grid.
 - `Connected`, `Holes`: the particles of the final screen, and the tiles
   that slide away at the end of a level, are 1 frame
   ahead.

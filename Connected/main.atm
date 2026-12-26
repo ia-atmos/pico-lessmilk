@@ -53,7 +53,7 @@ task Dot (i, j, color, delay) {
     set pub.j     = j
     set pub.color = color
     set pub.frame = color * 2
-    set pub.rect  = ['%', x=0.125+(j*0.15), y=y(), w=dim.w, h=dim.h]
+    set pub.rect  = ['%', x=0.5+((j-2.5)*0.15), y=y(), w=dim.w, h=dim.h]
 
     spawn kit.Sprite(pub, sprites.dots)
 
@@ -98,13 +98,19 @@ task Dot (i, j, color, delay) {
     await kit.Tween(pub.rect, [w=2*dim.w, h=2*dim.h], 300ms)
 }
 
-;; the free dot under the mouse, if any
-func touched (dots, evt) {
+;; the free dot under the mouse, if any, close to its center
+func touched (dots) {
+    val pos = pico.get.mouse('%')
     loop dot in dots {
-        if (dot ?? ::free::) && over(evt, dot.rect) {
+        val rect = dot.rect ++ [w=0.6*dot.rect.w, h=0.6*dot.rect.h]
+        if (dot ?? ::free::) && pico.vs.pos.rect(pos, rect) {
             break(dot)
         }
     }
+}
+
+task Press () {
+    await :clock until pico.get.mouse('%').left
 }
 
 task Menu () {
@@ -134,14 +140,14 @@ task Menu () {
     val dot1 = spawn @dots Dot(3, 2, 0, nil)
     val dot2 = spawn @dots Dot(3, 3, 0, nil)
     loop {
-        var evt = await :mouse.button.dn
+        await Press()
         watching :mouse.button.up {
             loop {
-                val dot = touched(dots, evt)
+                val dot = touched(dots)
                 if dot {
                     emit @dot :select, 1
                 }
-                set evt = await :mouse.motion
+                await :clock
             }
         }
         until (dot1 ?? ::selected::) && (dot2 ?? ::selected::)
