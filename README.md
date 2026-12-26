@@ -24,7 +24,7 @@ The games were originally created by Thomas Palef, in Phaser, for
 Each game is a single `main.atm`, plus the maps in some of them, but in
 `Run`, `War`, `Jump`, `Rabbits`, and `City` the match, with its tasks, is in
 `play.atm`, which `main.atm` imports as a task. In `City`, so is the final screen
-(`over.atm`). The window, the colors, the images, and the levels of those five
+(`over.atm`). The window, the images, the sounds, and the levels of those five
 are in `res.atm`.
 `lib/` has the auxiliary modules `motion`, `tween`, and `easing`, and those
 five games have their own, `kit`, with tasks analogous to those of Phaser.
@@ -184,30 +184,28 @@ Neither Phaser nor `kit.atm` counts.
 
 ### Size
 
-`res` is `res.js` and `res.atm`: the window, the images, the texts, and the levels.
+`res` is `res.js` and `res.atm`, which hold the same: the window, the colors, the font,
+the images, the sounds, the sentences, and the levels.
 The rule for the tokens is in [Run/README.md](Run/README.md), which compares `Run`
 with the original as it was published, and so has other numbers.
 
 | Tokens | without `res` | | only `res` | | with `res` | |
 |---|--:|--:|--:|--:|--:|--:|
-| `Run`     | 1194 / 942  | -21% | 117 / 180   | +54% | 1311 / 1122 | -14% |
-| `War`     | 1586 / 1367 | -14% | 221 / 209   | -5%  | 1807 / 1576 | -13% |
-| `Jump`    | 1184 / 847  | -28% | 1127 / 1128 | 0%   | 2311 / 1975 | -15% |
-| `Rabbits` | 1506 / 1120 | -26% | 499 / 464   | -7%  | 2005 / 1584 | -21% |
-| `City`    | 1265 / 1039 | -18% | 211 / 223   | +6%  | 1476 / 1262 | -14% |
-| **total** | **6735 / 5315** | **-21%** | **2175 / 2204** | **+1%** | **8910 / 7519** | **-16%** |
+| `Run` | 803 / 786 | -2% | 125 / 170 | +36% | 928 / 956 | +3% |
+| `War` | 1017 / 1157 | +14% | 197 / 207 | +5% | 1214 / 1364 | +12% |
+| `Jump` | 757 / 715 | -6% | 1117 / 1126 | +1% | 1874 / 1841 | -2% |
+| `Rabbits` | 1125 / 970 | -14% | 503 / 466 | -7% | 1628 / 1436 | -12% |
+| `City` | 886 / 881 | -1% | 207 / 221 | +7% | 1093 / 1102 | +1% |
+| **total** | **4588 / 4509** | **-2%** | **2149 / 2190** | **+2%** | **6737 / 6699** | **-1%** |
 
-| Lines | without `res` | | only `res` | with `res` | |
-|---|--:|--:|--:|--:|--:|
-| `Run`     | 113 / 102 | -10% | 14 / 25 | 127 / 127 | 0%   |
-| `War`     | 154 / 188 | +22% | 22 / 21 | 176 / 209 | +19% |
-| `Jump`    | 121 / 108 | -11% | 47 / 45 | 168 / 153 | -9%  |
-| `Rabbits` | 152 / 145 | -5%  | 32 / 29 | 184 / 174 | -5%  |
-| `City`    | 123 / 123 | 0%   | 33 / 34 | 156 / 157 | +1%  |
-| **total** | **663 / 666** | **0%** | **148 / 154** | **811 / 820** | **+1%** |
-
-`res.js` loads all the sounds, while in Atmos most of them are used by their path
-in `play.atm`.
+| Lines | without `res` | | only `res` | | with `res` | |
+|---|--:|--:|--:|--:|--:|--:|
+| `Run` | 103 / 102 | -1% | 22 / 28 | +27% | 125 / 130 | +4% |
+| `War` | 149 / 188 | +26% | 30 / 28 | -7% | 179 / 216 | +21% |
+| `Jump` | 112 / 108 | -4% | 54 / 50 | -7% | 166 / 158 | -5% |
+| `Rabbits` | 148 / 145 | -2% | 41 / 34 | -17% | 189 / 179 | -5% |
+| `City` | 113 / 123 | +9% | 41 / 39 | -5% | 154 / 162 | +5% |
+| **total** | **625 / 666** | **+7%** | **188 / 179** | **-5%** | **813 / 845** | **+4%** |
 
 ### Control variables
 

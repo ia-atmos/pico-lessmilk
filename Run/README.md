@@ -1,7 +1,7 @@
 # Run: Atmos and Phaser
 
-A comparison of the game in Atmos (`main.atm` and `play.atm`, with the tasks of
-`kit.atm`) with the original of [lessmilk.com](https://www.lessmilk.com/run/), in
+A comparison of the game in Atmos (`main.atm`, `play.atm`, and `res.atm`, with the
+tasks of `kit.atm`) with the original of [lessmilk.com](https://www.lessmilk.com/run/), in
 Phaser 1.1.3.
 
 How it was measured:
@@ -14,7 +14,8 @@ How it was measured:
 - Lines do not count comments and empty lines.
 - Tokens are counted by a single rule for both languages, which knows nothing about
   their operators:
-    - letters and digits in sequence are one (`this`, `300ms`, `1.1`)
+    - letters and digits in sequence are one (`this`, `300ms`, `1.1`), and so are
+      names joined by dots (`this.cursor.up`)
     - each of `( ) [ ] { }` is one
     - other symbols in sequence are one (`+=`, `<--`), but a prefix (one of
       `: - & ! # @`), next to what comes after it, starts another
@@ -24,25 +25,25 @@ How it was measured:
 
 ```
 score += 10                         score  +=  10                                     3
-if (this.cursor.up.isDown)          if ( this . cursor . up . isDown )               10
-await :key.dn &[key=:Arrow.Up]      await : key . dn & [ key = : Arrow . Up ]        14
+if (this.cursor.up.isDown)          if ( this.cursor.up.isDown )                      4
+await :key.dn &[key=:Arrow.Up]      await : key.dn & [ key = : Arrow.Up ]            10
 "game over\n\nscore: " + score      "  game over  \n  \n  score:  "  +  score              8
 ```
 
-- Not counted: Phaser, on one side, and `kit.atm`, on the other (93 lines, 562
+- Not counted: Phaser, on one side, and `kit.atm`, on the other (93 lines, 468
   tokens).
 
 ## Size
 
 | Part | Lines: js | atm | Tokens: js | atm | |
 |---|--:|--:|--:|--:|--:|
-| player     | 22 | 28 | 309 | 289 | -6% |
-| enemies    | 44 | 20 | 406 | 331 | -18% |
-| score      | 11 | 9 | 81 | 66 | -19% |
-| hint       | 12 | 12 | 117 | 82 | -30% |
-| collisions | 5 | 3 | 64 | 19 | -70% |
-| game over  | 16 | 15 | 158 | 86 | -46% |
-| **whole game** | **135** | **126** | **1364** | **1117** | **-18%** |
+| player     | 22 | 28 | 163 | 226 | +39% |
+| enemies    | 44 | 20 | 304 | 271 | -11% |
+| score      | 11 | 9 | 55 | 62 | +13% |
+| hint       | 12 | 12 | 77 | 74 | -4% |
+| collisions | 5 | 3 | 40 | 17 | -57% |
+| game over  | 16 | 15 | 108 | 74 | -31% |
+| **whole game** | **135** | **130** | **918** | **956** | **+4%** |
 
 The whole game also has what is in no part, such as the window and the images.
 
@@ -50,11 +51,10 @@ The whole game also has what is in no part, such as the window and the images.
 
 | Excerpt | Lines: js | atm | Tokens: js | atm | |
 |---|--:|--:|--:|--:|--:|
-| change of screens         | 7 | 4 | 78 | 15 | -81% |
-| wait in the game over     | 3 | 2 | 58 | 16 | -72% |
-| pool and birth of enemies | 8 | 3 | 102 | 29 | -72% |
-| hint that fades           | 7 | 2 | 62 | 30 | -52% |
-| from arrows to speed      | 15 | 8 | 177 | 102 | -42% |
+| change of screens         | 7 | 4 | 50 | 15 | -70% |
+| pool and birth of enemies | 8 | 3 | 66 | 25 | -62% |
+| wait in the game over     | 3 | 2 | 24 | 12 | -50% |
+| hint that fades           | 7 | 2 | 36 | 24 | -33% |
 
 They are about time, sequence, and lifetime. In the wait of the game over, Phaser
 needs two functions, and a variable between them:
@@ -81,14 +81,15 @@ await :key.dn &[key=:Arrow.Up]
 
 | Excerpt | Lines: js | atm | Tokens: js | atm | |
 |---|--:|--:|--:|--:|--:|
-| walls of the player    | 1 | 5 | 9 | 55 | +511% |
-| side where an enemy is born | 22 | 8 | 158 | 182 | +15% |
+| walls of the player    | 1 | 5 | 3 | 39 | +1200% |
+| side where an enemy is born | 22 | 8 | 142 | 156 | +10% |
+| from arrows to speed   | 15 | 8 | 75 | 78 | +4% |
 
 Phaser gives the walls ready: `collideWorldBounds = true`, against the limits of
 each axis (`lim`). The sides are a table of rectangles, in fewer lines, but with
 more symbols than the assignments of Phaser.
 
-The texts of the game over are the same (63 tokens in both): `pico.get.lines`
+The texts of the game over are the same (55 tokens in both): `pico.get.lines`
 places the lines as Phaser does with a string with `\n`.
 
 ## Control variables
