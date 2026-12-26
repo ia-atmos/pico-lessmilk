@@ -1,4 +1,5 @@
-val N = 6       ;; the grid is N x N
+val N     = 6       ;; the grid is N x N
+val MOVES = 20
 
 pin dots  = tasks()
 pin combo = []          ;; the dots connected so far

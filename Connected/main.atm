@@ -29,8 +29,6 @@ pin sprites = [
     ],
 ]
 
-val MOVES = 20
-
 var SOUND = true
 
 func sound (path) {
