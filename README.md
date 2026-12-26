@@ -204,7 +204,8 @@ Neither Phaser nor `kit.atm` counts.
 | that read only local state | 8 | 13 | +63% |
 | that read the keyboard | 9 | 8 | -11% |
 | **Behavior** | | | |
-| lines from the start to the end of the hint | 186 | 39 | -79% |
+| variables used by more than one function | 75 of 165 (45%) | 33 of 128 (26%) | -42% |
+| functions per variable, on average | 1.7 | 1.4 | -18% |
 | operations of lifetime by hand | 30 | 0 | -100% |
 | callbacks | 23 | 2 | -91% |
 
@@ -332,48 +333,41 @@ await :clock until pub.rect.x >= 0.95
 In `Rabbits`, `r ?? ::ready::` counts as local, since `r` is of the loop, but it
 reads the state of another task.
 
-### Distance
+### Functions per variable
 
-How many lines there are from the start to the end of a single behavior: here, the
-hint that shows up and goes away, from the line that creates it to the last one
-that uses it. In `Jump`, these are two functions, with 66 lines from one to the
-other:
+In how many functions each variable is used: to understand a variable, one has to
+read all of them. In Atmos, each task, each `spawn { }`, and each branch of `par`
+counts as a function. The number of the level of `Jump`, for instance, is a field in
+three functions, or the index of a loop:
 
 ```
 // js
-create: function() {
-    ...
-    this.hint = this.newLabel(w / 2 + .5, h - 34.5, "press space to jump");
-    ...                                     // 64 lines
-nextLevel: function() {
-    ...
-    this.hint.content = "";
+this.level = 0;                                         // create
+this.level += 1;                                        // nextLevel
+levels[this.level].forEach(function(k, i) {             // newLevel
 ```
-
-In Atmos, the hint is in the block of the level, and goes away with it: no line
-hides it.
 
 ```
 ;; atm
 loop i, level in R.levels {
-    ...
-    pin hint = if i == 0 {
-        spawn kit.Text &[
-            text = "press space to jump",
-            rect = ['%', x=0.5, y=0.825, h=0.1],
-        ]
-    }
 ```
 
-| | js | atm |
-|---|--:|--:|
-| `Run`     | 29 | 10 |
-| `Jump`    | 66 | 6  |
-| `Rabbits` | 34 | 8  |
-| `City`    | 57 | 15 |
-| **total** | **186** | **39** |
+| | js: variables | in 2 or more | in 3 or more | atm: variables | in 2 or more | in 3 or more |
+|---|--:|--:|--:|--:|--:|--:|
+| `Run`     | 22 | 10 | 4  | 23 | 2  | 0 |
+| `War`     | 44 | 25 | 11 | 35 | 15 | 5 |
+| `Jump`    | 27 | 15 | 5  | 20 | 4  | 1 |
+| `Rabbits` | 44 | 11 | 3  | 23 | 5  | 2 |
+| `City`    | 28 | 14 | 5  | 27 | 7  | 3 |
+| **total** | **165** | **75** | **28** | **128** | **33** | **11** |
 
-`War` has no hint.
+They are the fields of `this`, the globals, the local variables, and the parameters,
+and, in Atmos, `pub` as one variable per task. `res` and what belongs to the
+libraries do not count.
+
+The distance in lines from the first to the last use of each variable is not here,
+since it depends on the order of the functions: the best one found for the
+JavaScript takes the average from 27 to 18 lines, against 21 in Atmos, as it is.
 
 ### Lifetime by hand
 
