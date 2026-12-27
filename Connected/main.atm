@@ -55,12 +55,10 @@ task Dot (i, j, color, delay) {
 
     spawn kit.Sprite(pub, sprites.dots)
 
-    if delay {
-        set pub.rect.w = 0.01 * dim.w
-        set pub.rect.h = 0.01 * dim.h
-    }
     spawn {
         if delay {
+            set pub.rect.w = 0.01 * dim.w
+            set pub.rect.h = 0.01 * dim.h
             await(delay)
             await kit.Tween(pub.rect, [w=dim.w, h=dim.h], 400ms)
         }
