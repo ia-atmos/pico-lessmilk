@@ -47,11 +47,14 @@ task Dot (i, j, color, delay) {
     val func y () {
         0.16 + (pub.i * 0.12)
     }
-    set pub.i     = i
-    set pub.j     = j
-    set pub.color = color
-    set pub.frame = color * 2
-    set pub.rect  = ['%', x=0.5+((j-2.5)*0.15), y=y(), w=dim.w, h=dim.h]
+    set pub = [
+        i     = i,
+        j     = j,
+        color = color,
+        frame = color * 2,
+        rect  = ['%', x=0.5+((j-2.5)*0.15), w=dim.w, h=dim.h],
+    ]
+    set pub.rect.y = y()
 
     spawn kit.Sprite(pub, sprites.dots)
 
