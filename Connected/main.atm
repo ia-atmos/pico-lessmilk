@@ -100,15 +100,11 @@ task Dot (i, j, color, delay) {
 func touched (dots) {
     val pos = pico.get.mouse('%')
     loop dot in dots {
-        val rect = dot.rect ++ [w=0.6*dot.rect.w, h=0.6*dot.rect.h]
-        if (dot ?? ::free::) && pico.vs.pos.rect(pos, rect) {
-            break(dot)
+        if (dot ?? ::free::) && pico.vs.pos.rect(pos, dot.rect) {
+            val rect = dot.rect ++ [w=0.6*dot.rect.w, h=0.6*dot.rect.h]
+            until pico.vs.pos.rect(pos, rect), dot
         }
     }
-}
-
-task Press () {
-    await :clock until pico.get.mouse('%').left
 }
 
 task Menu () {
@@ -138,10 +134,10 @@ task Menu () {
     val dot1 = spawn @dots Dot(3, 2, 0, nil)
     val dot2 = spawn @dots Dot(3, 3, 0, nil)
     loop {
-        await Press()
-        watching :mouse.button.up {
+        await :mouse.button.dn [left=true]
+        watching :mouse.button.up [left=false] {
             loop {
-                val dot = touched(dots)
+                val dot = dots -> touched
                 if dot {
                     emit @dot :select, 1
                 }

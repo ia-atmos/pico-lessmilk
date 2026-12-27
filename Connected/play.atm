@@ -72,11 +72,11 @@ loop i in N {
 }
 
 loop {
-    await Press()
-    watching :mouse.button.up {
+    await :mouse.button.dn [left=true]
+    watching :mouse.button.up [left=false] {
         var last = nil
         loop {
-            val dot = touched(dots)
+            val dot = dots -> touched
             if dot {
                 if !last || linked(dot, last) {
                     set last = dot
@@ -118,6 +118,5 @@ loop {
     }
     clear()
     until moves == MOVES
-    await 300ms
 }
 score
