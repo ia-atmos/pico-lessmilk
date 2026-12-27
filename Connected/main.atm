@@ -58,15 +58,6 @@ task Dot (i, j, color, delay) {
 
     spawn kit.Sprite(pub, sprites.dots)
 
-    spawn {
-        if delay {
-            set pub.rect.w = 0.01 * dim.w
-            set pub.rect.h = 0.01 * dim.h
-            await(delay)
-            await kit.Tween(pub.rect, [w=dim.w, h=dim.h], 400ms)
-        }
-    }
-
     ;; falls to its line, whenever it changes
     spawn {
         loop on :clock until pub.rect.y != y() {
@@ -74,6 +65,13 @@ task Dot (i, j, color, delay) {
             await 100ms
             await kit.Tween(pub.rect, [y=y()], (n * 100ms) // 1)
         }
+    }
+
+    if delay {
+        set pub.rect.w = 0.01 * dim.w
+        set pub.rect.h = 0.01 * dim.h
+        await(delay)
+        await kit.Tween(pub.rect, [w=dim.w, h=dim.h], 400ms)
     }
 
     watching :kill {

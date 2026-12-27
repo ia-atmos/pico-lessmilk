@@ -93,7 +93,7 @@ loop {
     if #combo > 1 {
         ;; the dots above the combo fall, and others are born at the top
         loop dot in dots {
-            if dot ?? ::free:: {
+            if !(dot ?? ::selected::) {
                 set dot.i += below(dot.i, dot.j)
             }
         }
