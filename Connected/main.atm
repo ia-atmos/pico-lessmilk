@@ -41,29 +41,37 @@ func over (evt, rect) {
     pico.vs.pos.rect(pico.layer.window, evt, nil, rect)
 }
 
-;; a dot at the line `i` and the column `j` of the grid, which grows after `delay`, if any
-task Dot (i, j, color, delay) {
+;; a dot at the line `lin` and the column `col` of the grid, which grows after `delay`, if any
+task Dot (lin, col, color, delay) {
     val dim = pico.get.image(sprites.dots[0], '%')
+    val dot = pub
     val func y () {
-        0.16 + (pub.i * 0.12)
+        0.16 + (dot.lin * 0.12)
     }
     set pub = [
-        i     = i,
-        j     = j,
+        lin   = lin,
+        col   = col,
         color = color,
         frame = color * 2,
-        rect  = ['%', x=0.5+((j-2.5)*0.15), w=dim.w, h=dim.h],
+        rect  = ['%', x=0.5+((col-2.5)*0.15), w=dim.w, h=dim.h],
     ]
     set pub.rect.y = y()
 
     spawn kit.Sprite(pub, sprites.dots)
 
-    ;; falls to its line, whenever it changes
+    ;; falls `n` lines, and maybe others meanwhile
     spawn {
-        loop on :clock until pub.rect.y != y() {
-            val n = (y() - pub.rect.y) / 0.12
-            await 100ms
-            await kit.Tween(pub.rect, [y=y()], (n * 100ms) // 1)
+        pin falls = tasks(1)
+        loop _, n on :fall {
+            set dot.lin += n
+            spawn @falls (task () {
+                loop {
+                    until dot.rect.y == y()
+                    await 100ms
+                    val d = (y() - dot.rect.y) / 0.12
+                    await kit.Tween(dot.rect, [y=y()], (d * 100ms) // 1)
+                }
+            }) ()
         }
     }
 

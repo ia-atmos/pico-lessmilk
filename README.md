@@ -54,7 +54,7 @@ numbers. It compares the screenshots and the sounds:
 | `Penguins`         | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `Holes`            |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
 | `Princess`         |  5000 | 418/500 | 0.11% | 0.98% | 24/24   |
-| `Connected`        | 14040 | 666/702 | 0.02% | 1.44% | 257/257 |
+| `Connected`        | 14040 | 677/702 | 0.01% | 0.73% | 257/257 |
 | `City`             |  4000 | 351/400 | 0.02% | 1.62% | 110/110 |
 | `Rabbits`          |  5200 | 444/520 | 0.03% | 2.88% | 113/113 |
 | `Blue` (5 levels) | 13000 | 1300/1300 | 0 | 0   | 133/133 |
@@ -141,7 +141,7 @@ The differences that remain:
   wrong dot undoes the combo, which may start again with no release. So are the color,
   the places of the texts of the final screen, and its particles, one each 200ms.
   `tst/scripts/Connected.sh` changes the original in the same way. In lessmilk.com, a
-  combo also waits 300ms for the next one. The dots fall 1 frame later.
+  combo also waits 300ms for the next one.
   A dot that has to fall again while it falls does so; in the original it stops halfway,
   and leaves a hole in the grid.
 - `Connected`, `Holes`: the particles of the final screen, and the tiles

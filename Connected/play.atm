@@ -41,11 +41,11 @@ spawn {
     }
 }
 
-;; how many dots of the combo are below the line `i` of the column `j`
-val func below (i, j) {
+;; how many dots of the combo are below the line `lin` of the column `col`
+val func below (lin, col) {
     var n = 0
     loop _, dot in combo {
-        if (dot.j == j) && (dot.i > i) {
+        if (dot.col == col) && (dot.lin > lin) {
             set n += 1
         }
     }
@@ -54,7 +54,7 @@ val func below (i, j) {
 
 ;; they are next to each other, and have the same color
 val func linked (a, b) {
-    val dist = math.abs(a.i-b.i) + math.abs(a.j-b.j)
+    val dist = math.abs(a.lin-b.lin) + math.abs(a.col-b.col)
     (a.color == b.color) && (dist == 1)
 }
 
@@ -65,9 +65,9 @@ val func clear () {
     }
 }
 
-loop i in N {
-    loop j in N {
-        spawn @dots Dot(i, j, math.random(4), (j+1)*100ms)
+loop lin in N {
+    loop col in N {
+        spawn @dots Dot(lin, col, math.random(4), (col+1)*100ms)
     }
 }
 
@@ -94,12 +94,12 @@ loop {
         ;; the dots above the combo fall, and others are born at the top
         loop dot in dots {
             if !(dot ?? ::selected::) {
-                set dot.i += below(dot.i, dot.j)
+                emit @dot :fall, below(dot.lin, dot.col)
             }
         }
-        loop j in N {
-            loop i in below(-1, j) {
-                spawn @dots Dot(i, j, math.random(4), 400ms)
+        loop col in N {
+            loop lin in below(-1, col) {
+                spawn @dots Dot(lin, col, math.random(4), 400ms)
             }
         }
         loop _, dot in combo {
