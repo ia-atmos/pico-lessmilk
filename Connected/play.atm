@@ -78,24 +78,27 @@ loop lin in N {
 loop {
     await :mouse.button.dn [left=true]
     watching :mouse.button.up [left=false] {
+        ;; the first combo starts from any dot
         var last = loop {
             until dots -> touched
             await :clock
         }
-        connect(last)
         loop {
-            await :clock
-            ;; connects dots, until a wrong one, which undoes the combo
-            loop {
-                val dot = dots -> touched
-                until dot && !linked(dot, last)
-                if dot {
-                    set last = dot
-                    connect(dot)
-                }
+            connect(last)
+            var dot = loop {
                 await :clock
+                until dots -> touched
             }
-            clear()
+            ;; a wrong dot: the next combo starts from a neighbour of the last one
+            if !linked(dot, last) {
+                clear()
+                set dot = loop {
+                    val d = dots -> touched
+                    until d && linked(d, last), d
+                    await :clock
+                }
+            }
+            set last = dot
         }
     }
 
