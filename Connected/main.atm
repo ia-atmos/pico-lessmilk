@@ -64,9 +64,9 @@ task Dot (lin, col, color, delay) {
         loop _, n on :fall {
             set pub.lin += n
             spawn @falls {
+                await 100ms
                 loop {
                     until pub.rect.y == y()
-                    await 100ms
                     val d = (y() - pub.rect.y) / 0.12
                     await kit.Tween(pub.rect, [y=y()], (d * 100ms) // 1)
                 }
