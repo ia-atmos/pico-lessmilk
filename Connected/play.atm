@@ -61,9 +61,7 @@ val func linked (a, b) {
 
 val func clear () {
     emit @dots :reset
-    loop in #combo {
-        set combo[#] = nil
-    }
+    vector.clear(combo)
 }
 
 loop lin in N {
