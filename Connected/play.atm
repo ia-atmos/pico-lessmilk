@@ -59,11 +59,6 @@ val func linked (a, b) {
     (a.color == b.color) && (dist == 1)
 }
 
-val func connect (dot) {
-    set combo[+] = dot
-    emit @dot :select, #combo
-}
-
 val func clear () {
     emit @dots :reset
     vector.clear(combo)
@@ -78,27 +73,20 @@ loop lin in N {
 loop {
     await :mouse.button.dn [left=true]
     watching :mouse.button.up [left=false] {
-        ;; the first combo starts from any dot
-        var last = loop {
-            until dots -> touched
-            await :clock
-        }
+        var last = nil
         loop {
-            connect(last)
-            var dot = loop {
-                await :clock
+            val dot = loop {
                 until dots -> touched
+                await :clock
             }
-            ;; a wrong dot: the next combo starts from a neighbour of the last one
-            if !linked(dot, last) {
+            if !last || linked(dot, last) {
+                set last = dot
+                set combo[+] = dot
+                emit @dot :select, #combo
+            } else {
                 clear()
-                set dot = loop {
-                    val d = dots -> touched
-                    until d && linked(d, last), d
-                    await :clock
-                }
             }
-            set last = dot
+            await :clock
         }
     }
 
