@@ -88,7 +88,7 @@ spawn {
         loop j, c in s {
             if c != ' ' {
                 val x = 0.5 + ((j + 0.5 - (#s / 2)) * 0.026)
-                set sentence[+] = spawn @letters Letter(c, x, j * 20ms)
+                set :out sentence[+] = spawn @letters Letter(c, x, j * 20ms)
             }
         }
         loop _, l in sentence {

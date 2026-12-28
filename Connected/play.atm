@@ -80,8 +80,8 @@ loop {
                 await :clock
             }
             if !last || linked(dot, last) {
-                set last = dot
-                set combo[+] = dot
+                set :out last = dot
+                set :out combo[+] = dot
                 emit @dot :select, #combo
             } else {
                 clear()
@@ -97,8 +97,10 @@ loop {
             if (n > 0) && !(dot ?? ::selected::) {
                 set dot.lin += n
                 spawn @falls {
-                    await 100ms
-                    await kit.Tween(dot.rect, [y=dot.rect.y+(n*0.12)], n * 100ms)
+                    watching dot {
+                        await 100ms
+                        await kit.Tween(dot.rect, [y=dot.rect.y+(n*0.12)], n * 100ms)
+                    }
                 }
             }
         }

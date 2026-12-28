@@ -253,7 +253,11 @@ task Level (n) {
         ;; all slide to the left
         pin slides = tasks()
         loop t in iter.chain(iter.v(boxes), iter.v(holes), iter.v(walls)) {
-            spawn @slides tween.to(t.rect, [x=t.rect.x-1.2], 600, easing.Quadratic.In)
+            spawn @slides {
+                watching t {            ;; it ends out of the screen
+                    await tween.to(t.rect, [x=t.rect.x-1.2], 600, easing.Quadratic.In)
+                }
+            }
         }
         await tween.to(hint, [x=hint.x-1.2], 600, easing.Quadratic.In)
         true
