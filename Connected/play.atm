@@ -2,6 +2,7 @@ val N     = 6       ;; the grid is N x N
 val MOVES = 20
 
 pin dots  = tasks()
+pin falls = tasks()
 pin combo = []          ;; the dots connected so far
 
 var score = 0
@@ -93,8 +94,13 @@ loop {
     if #combo > 1 {
         ;; the dots above the combo fall, and others are born at the top
         loop dot in dots {
-            if !(dot ?? ::selected::) {
-                emit @dot :fall, below(dot.lin, dot.col)
+            val n = below(dot.lin, dot.col)
+            if (n > 0) && !(dot ?? ::selected::) {
+                set dot.lin += n
+                spawn @falls {
+                    await 100ms
+                    await kit.Tween(dot.rect, [y=dot.rect.y+(n*0.12)], n * 100ms)
+                }
             }
         }
         loop col in N {
@@ -118,5 +124,6 @@ loop {
     }
     clear()
     until moves == MOVES
+    await :all falls
 }
 score

@@ -141,9 +141,9 @@ The differences that remain:
   wrong dot undoes the combo, which may start again with no release. So are the color,
   the places of the texts of the final screen, and its particles, one each 200ms.
   `tst/scripts/Connected.sh` changes the original in the same way. In lessmilk.com, a
-  combo also waits 300ms for the next one.
-  A dot that has to fall again while it falls does so; in the original it stops halfway,
-  and leaves a hole in the grid.
+  combo also waits 300ms for the next one; here, it waits until the dots have fallen.
+  In the original, nothing waits, and a dot that has to fall again while it falls stops
+  halfway, and leaves a hole in the grid.
 - `Connected`, `Holes`: the particles of the final screen, and the tiles
   that slide away at the end of a level, are 1 frame
   ahead.

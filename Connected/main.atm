@@ -44,35 +44,15 @@ func over (evt, rect) {
 ;; a dot at the line `lin` and the column `col` of the grid, which grows after `delay`, if any
 task Dot (lin, col, color, delay) {
     val dim = pico.get.image(sprites.dots[0], '%')
-    val func y () {
-        0.16 + (pub.lin * 0.12)
-    }
     set pub = [
         lin   = lin,
         col   = col,
         color = color,
         frame = color * 2,
-        rect  = ['%', x=0.5+((col-2.5)*0.15), w=dim.w, h=dim.h],
+        rect  = ['%', x=0.5+((col-2.5)*0.15), y=0.16+(lin*0.12), w=dim.w, h=dim.h],
     ]
-    set pub.rect.y = y()
 
     spawn kit.Sprite(pub, sprites.dots)
-
-    ;; falls `n` lines, and maybe others meanwhile
-    spawn {
-        pin falls = tasks(1)
-        loop _, n on :fall {
-            set pub.lin += n
-            spawn @falls {
-                await 100ms
-                loop {
-                    until pub.rect.y == y()
-                    val d = (y() - pub.rect.y) / 0.12
-                    await kit.Tween(pub.rect, [y=y()], (d * 100ms) // 1)
-                }
-            }
-        }
-    }
 
     if delay {
         set pub.rect.w = 0.01 * dim.w
