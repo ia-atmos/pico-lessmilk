@@ -34,6 +34,7 @@ task Sprite (obj, layers) {
 ;;       * `text`: the string
 ;;       * `rect`: `x`,`y` are the center, and `h` is the height of the font
 ;;       * `scale`: factor of the size (default: 1)
+;;       * `angle`: rotation around the center, in degrees (default: none)
 ;;       * `alpha`: opacity, from 0 to 255 (default: opaque)
 ;;    * `:text, str`: event that changes the text to `str`
 ;;;
@@ -47,7 +48,10 @@ task Text (obj) {
         spawn {
             loop on :draw {
                 pico.set.layer(layer)
-                pico.set.effect <- [alpha=(obj.alpha || 255)//1]
+                pico.set.effect <- [
+                    alpha  = (obj.alpha || 255) // 1,
+                    rotate = [angle=(obj.angle || 0)//1, anchor=:C],
+                ]
                 pico.set.layer(pico.layer.world)
                 pico.output.draw.layer(layer) <-- [
                     '%',

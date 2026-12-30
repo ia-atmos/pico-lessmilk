@@ -54,7 +54,7 @@ numbers. It compares the screenshots and the sounds:
 | `Penguins`         | 12000 |   8/120 | 0.01% | 0.21% | 13/13   |
 | `Holes`            |  2530 |   0/253 | 0.67% | 1.84% | 18/18   |
 | `Princess`         |  5000 | 418/500 | 0.11% | 0.98% | 24/24   |
-| `Connected`        | 14040 | 677/702 | 0.01% | 0.73% | 257/257 |
+| `Connected`        | 14400 | 661/720 | 0.04% | 1.59% | 269/269 |
 | `City`             |  4000 | 351/400 | 0.02% | 1.62% | 110/110 |
 | `Rabbits`          |  5200 | 444/520 | 0.03% | 2.88% | 113/113 |
 | `Blue` (5 levels) | 13000 | 1300/1300 | 0 | 0   | 133/133 |
@@ -144,6 +144,9 @@ The differences that remain:
   combo also waits 300ms for the next one; here, it waits until the dots have fallen.
   In the original, nothing waits, and a dot that has to fall again while it falls stops
   halfway, and leaves a hole in the grid.
+  The texts that swing start at once, while in the original they wait 300ms. The
+  particles of its final screen also leave their rotation in the blue dots of the next
+  game.
 - `Connected`, `Holes`: the particles of the final screen, and the tiles
   that slide away at the end of a level, are 1 frame
   ahead.
